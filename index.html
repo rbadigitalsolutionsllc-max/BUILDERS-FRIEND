@@ -106,6 +106,7 @@
         background: var(--card); border: 1px solid var(--line);
         border-radius: 14px; margin-top: 14px; overflow: hidden;
       }
+      .group-label { font-size: 15px; font-weight: 700; color: var(--muted); letter-spacing: .05em; margin: 26px 2px 0; }
       details.card > summary {
         list-style: none; display: flex; align-items: center; justify-content: space-between;
         gap: 10px; padding: 14px 16px; min-height: 58px; cursor: pointer;
@@ -425,6 +426,7 @@
         <div class="alt-note" id="altDims"></div>
       </div>
 
+      <div class="group-label">Design It</div>
       <!-- SIZE & STYLE -->
       <details class="card" open>
         <summary><span class="sec-title">Size &amp; Roof Style</span><span class="chev">&#9662;</span></summary>
@@ -621,6 +623,91 @@
           <div class="row">
             <span class="lab">Overhead door openers<small>One opener per overhead door</small></span>
             <span class="ctl"><span class="seg" data-key="opener" data-type="bool">
+              <button type="button" data-val="true">Yes</button>
+              <button type="button" data-val="false">No</button>
+            </span></span>
+          </div>
+        </div>
+      </details>
+
+      <!-- COOL EXTRAS — DOORS -->
+      <details class="card">
+        <summary><span class="sec-title">Cool Extras — Doors</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <div class="row">
+            <span class="lab">Hydraulic one-piece doors<small>The whole door lifts up and out in one piece, hangar style — great for wide, tall openings</small></span>
+            <span class="ctl"><span class="stepper" data-step="hydraulic.count" data-min="0" data-max="2">
+              <button type="button" data-dir="-1" aria-label="Fewer hydraulic doors">&minus;</button><span class="val">0</span><button type="button" data-dir="1" aria-label="More hydraulic doors">+</button>
+            </span></span>
+          </div>
+          <div class="row">
+            <span class="lab">Hydraulic door size</span>
+            <span class="ctl"><select id="hydSize">
+              <option value="12x12">12 &times; 12 ft</option>
+              <option value="14x14">14 &times; 14 ft</option>
+              <option value="16x14" selected>16 &times; 14 ft</option>
+              <option value="20x16">20 &times; 16 ft</option>
+            </select></span>
+          </div>
+          <div class="row">
+            <span class="lab">Hydraulic doors on</span>
+            <span class="ctl"><select id="hydWall">
+              <option value="front" selected>Front end</option>
+              <option value="back">Back end</option>
+              <option value="left">Left side</option>
+              <option value="right">Right side</option>
+            </select></span>
+          </div>
+          <div class="row">
+            <span class="lab">Bi-fold doors<small>Folds in half as it lifts — a little cheaper than hydraulic, still a wide clear opening</small></span>
+            <span class="ctl"><span class="stepper" data-step="bifold.count" data-min="0" data-max="2">
+              <button type="button" data-dir="-1" aria-label="Fewer bi-fold doors">&minus;</button><span class="val">0</span><button type="button" data-dir="1" aria-label="More bi-fold doors">+</button>
+            </span></span>
+          </div>
+          <div class="row">
+            <span class="lab">Bi-fold door size</span>
+            <span class="ctl"><select id="bfSize">
+              <option value="12x12">12 &times; 12 ft</option>
+              <option value="14x14">14 &times; 14 ft</option>
+              <option value="16x14" selected>16 &times; 14 ft</option>
+              <option value="20x16">20 &times; 16 ft</option>
+            </select></span>
+          </div>
+          <div class="row">
+            <span class="lab">Bi-fold doors on</span>
+            <span class="ctl"><select id="bfWall">
+              <option value="front" selected>Front end</option>
+              <option value="back">Back end</option>
+              <option value="left">Left side</option>
+              <option value="right">Right side</option>
+            </select></span>
+          </div>
+          <div class="row">
+            <span class="lab">Roll-up / coiling doors<small>Rolls up into a coil above the opening — no tracks across the ceiling</small></span>
+            <span class="ctl"><span class="stepper" data-step="rollup.count" data-min="0" data-max="4">
+              <button type="button" data-dir="-1" aria-label="Fewer roll-up doors">&minus;</button><span class="val">0</span><button type="button" data-dir="1" aria-label="More roll-up doors">+</button>
+            </span></span>
+          </div>
+          <div class="row">
+            <span class="lab">Roll-up door size</span>
+            <span class="ctl"><select id="ruSize">
+              <option value="10x10">10 &times; 10 ft</option>
+              <option value="12x12" selected>12 &times; 12 ft</option>
+              <option value="14x14">14 &times; 14 ft</option>
+            </select></span>
+          </div>
+          <div class="row">
+            <span class="lab">Roll-up doors on</span>
+            <span class="ctl"><select id="ruWall">
+              <option value="front" selected>Front end</option>
+              <option value="back">Back end</option>
+              <option value="left">Left side</option>
+              <option value="right">Right side</option>
+            </select></span>
+          </div>
+          <div class="row">
+            <span class="lab">Glass panel row in overhead doors<small>A row of windows across one panel of each overhead door</small></span>
+            <span class="ctl"><span class="seg" data-key="glassRow" data-type="bool">
               <button type="button" data-val="true">Yes</button>
               <button type="button" data-val="false">No</button>
             </span></span>
@@ -917,86 +1004,73 @@
         </div>
       </details>
 
-      <!-- COOL EXTRAS — DOORS -->
+      <!-- COOL EXTRAS — LOOK & EXTERIOR -->
       <details class="card">
-        <summary><span class="sec-title">Cool Extras — Doors</span><span class="chev">&#9662;</span></summary>
+        <summary><span class="sec-title">Cool Extras — Look &amp; Exterior</span><span class="chev">&#9662;</span></summary>
         <div class="card-body">
           <div class="row">
-            <span class="lab">Hydraulic one-piece doors<small>The whole door lifts up and out in one piece, hangar style — great for wide, tall openings</small></span>
-            <span class="ctl"><span class="stepper" data-step="hydraulic.count" data-min="0" data-max="2">
-              <button type="button" data-dir="-1" aria-label="Fewer hydraulic doors">&minus;</button><span class="val">0</span><button type="button" data-dir="1" aria-label="More hydraulic doors">+</button>
+            <span class="lab">Dormers<small>Little roofed pop-outs on the front roof slope</small></span>
+            <span class="ctl"><span class="stepper" data-step="dormers" data-min="0" data-max="4">
+              <button type="button" data-dir="-1" aria-label="Fewer dormers">&minus;</button><span class="val">0</span><button type="button" data-dir="1" aria-label="More dormers">+</button>
             </span></span>
           </div>
           <div class="row">
-            <span class="lab">Hydraulic door size</span>
-            <span class="ctl"><select id="hydSize">
-              <option value="12x12">12 &times; 12 ft</option>
-              <option value="14x14">14 &times; 14 ft</option>
-              <option value="16x14" selected>16 &times; 14 ft</option>
-              <option value="20x16">20 &times; 16 ft</option>
-            </select></span>
-          </div>
-          <div class="row">
-            <span class="lab">Hydraulic doors on</span>
-            <span class="ctl"><select id="hydWall">
-              <option value="front" selected>Front end</option>
-              <option value="back">Back end</option>
-              <option value="left">Left side</option>
-              <option value="right">Right side</option>
-            </select></span>
-          </div>
-          <div class="row">
-            <span class="lab">Bi-fold doors<small>Folds in half as it lifts — a little cheaper than hydraulic, still a wide clear opening</small></span>
-            <span class="ctl"><span class="stepper" data-step="bifold.count" data-min="0" data-max="2">
-              <button type="button" data-dir="-1" aria-label="Fewer bi-fold doors">&minus;</button><span class="val">0</span><button type="button" data-dir="1" aria-label="More bi-fold doors">+</button>
+            <span class="lab">Skylights / translucent roof panels</span>
+            <span class="ctl"><span class="stepper" data-step="skylights" data-min="0" data-max="6">
+              <button type="button" data-dir="-1" aria-label="Fewer skylights">&minus;</button><span class="val">0</span><button type="button" data-dir="1" aria-label="More skylights">+</button>
             </span></span>
           </div>
           <div class="row">
-            <span class="lab">Bi-fold door size</span>
-            <span class="ctl"><select id="bfSize">
-              <option value="12x12">12 &times; 12 ft</option>
-              <option value="14x14">14 &times; 14 ft</option>
-              <option value="16x14" selected>16 &times; 14 ft</option>
-              <option value="20x16">20 &times; 16 ft</option>
-            </select></span>
-          </div>
-          <div class="row">
-            <span class="lab">Bi-fold doors on</span>
-            <span class="ctl"><select id="bfWall">
-              <option value="front" selected>Front end</option>
-              <option value="back">Back end</option>
-              <option value="left">Left side</option>
-              <option value="right">Right side</option>
-            </select></span>
-          </div>
-          <div class="row">
-            <span class="lab">Roll-up / coiling doors<small>Rolls up into a coil above the opening — no tracks across the ceiling</small></span>
-            <span class="ctl"><span class="stepper" data-step="rollup.count" data-min="0" data-max="4">
-              <button type="button" data-dir="-1" aria-label="Fewer roll-up doors">&minus;</button><span class="val">0</span><button type="button" data-dir="1" aria-label="More roll-up doors">+</button>
-            </span></span>
-          </div>
-          <div class="row">
-            <span class="lab">Roll-up door size</span>
-            <span class="ctl"><select id="ruSize">
-              <option value="10x10">10 &times; 10 ft</option>
-              <option value="12x12" selected>12 &times; 12 ft</option>
-              <option value="14x14">14 &times; 14 ft</option>
-            </select></span>
-          </div>
-          <div class="row">
-            <span class="lab">Roll-up doors on</span>
-            <span class="ctl"><select id="ruWall">
-              <option value="front" selected>Front end</option>
-              <option value="back">Back end</option>
-              <option value="left">Left side</option>
-              <option value="right">Right side</option>
-            </select></span>
-          </div>
-          <div class="row">
-            <span class="lab">Glass panel row in overhead doors<small>A row of windows across one panel of each overhead door</small></span>
-            <span class="ctl"><span class="seg" data-key="glassRow" data-type="bool">
+            <span class="lab">Snow guards / snow retention bar<small>Stops roof snow from sliding off in one sheet — priced per foot of eave, both eaves</small></span>
+            <span class="ctl"><span class="seg" data-key="snowGuards" data-type="bool">
               <button type="button" data-val="true">Yes</button>
               <button type="button" data-val="false">No</button>
+            </span></span>
+          </div>
+          <div class="row">
+            <span class="lab">Standing seam roof upgrade<small>Hidden-fastener premium roof — metal roofing only</small></span>
+            <span class="ctl"><span class="seg" data-key="standingSeam" data-type="bool">
+              <button type="button" data-val="true">Yes</button>
+              <button type="button" data-val="false">No</button>
+            </span></span>
+          </div>
+          <div class="row">
+            <span class="lab">Board-and-batten siding style<small>Wide vertical boards with narrow battens over the seams</small></span>
+            <span class="ctl"><span class="seg" data-key="boardBatten" data-type="bool">
+              <button type="button" data-val="true">Yes</button>
+              <button type="button" data-val="false">No</button>
+            </span></span>
+          </div>
+          <div class="row">
+            <span class="lab">Stone veneer wainscot<small>Replaces the steel wainscot band — the steel wainscot charge comes off, no double count</small></span>
+            <span class="ctl"><span class="seg" data-key="stoneVeneer" data-type="bool">
+              <button type="button" data-val="true">Yes</button>
+              <button type="button" data-val="false">No</button>
+            </span></span>
+          </div>
+          <div class="row">
+            <span class="lab">Weathervane for the cupola<small>Only with a cupola picked above</small></span>
+            <span class="ctl"><span class="seg" data-key="weathervane">
+              <button type="button" data-val="none">None</button>
+              <button type="button" data-val="rooster">Rooster</button>
+              <button type="button" data-val="horse">Horse</button>
+              <button type="button" data-val="arrow">Arrow</button>
+            </span></span>
+          </div>
+          <div class="row">
+            <span class="lab">Window grids / grilles<small>Grid pattern added to every window</small></span>
+            <span class="ctl"><span class="seg" data-key="windowGrids" data-type="bool">
+              <button type="button" data-val="true">Yes</button>
+              <button type="button" data-val="false">No</button>
+            </span></span>
+          </div>
+          <div class="row">
+            <span class="lab">Concrete apron<small>Poured pad in front of the doors, as deep as you pick, across the front of the barn</small></span>
+            <span class="ctl"><span class="seg" data-key="apronDepth" data-type="num">
+              <button type="button" data-val="0">None</button>
+              <button type="button" data-val="8">8 ft deep</button>
+              <button type="button" data-val="12">12 ft deep</button>
+              <button type="button" data-val="16">16 ft deep</button>
             </span></span>
           </div>
         </div>
@@ -1101,88 +1175,8 @@
         </div>
       </details>
 
-      <!-- COOL EXTRAS — LOOK & EXTERIOR -->
-      <details class="card">
-        <summary><span class="sec-title">Cool Extras — Look &amp; Exterior</span><span class="chev">&#9662;</span></summary>
-        <div class="card-body">
-          <div class="row">
-            <span class="lab">Dormers<small>Little roofed pop-outs on the front roof slope</small></span>
-            <span class="ctl"><span class="stepper" data-step="dormers" data-min="0" data-max="4">
-              <button type="button" data-dir="-1" aria-label="Fewer dormers">&minus;</button><span class="val">0</span><button type="button" data-dir="1" aria-label="More dormers">+</button>
-            </span></span>
-          </div>
-          <div class="row">
-            <span class="lab">Skylights / translucent roof panels</span>
-            <span class="ctl"><span class="stepper" data-step="skylights" data-min="0" data-max="6">
-              <button type="button" data-dir="-1" aria-label="Fewer skylights">&minus;</button><span class="val">0</span><button type="button" data-dir="1" aria-label="More skylights">+</button>
-            </span></span>
-          </div>
-          <div class="row">
-            <span class="lab">Snow guards / snow retention bar<small>Stops roof snow from sliding off in one sheet — priced per foot of eave, both eaves</small></span>
-            <span class="ctl"><span class="seg" data-key="snowGuards" data-type="bool">
-              <button type="button" data-val="true">Yes</button>
-              <button type="button" data-val="false">No</button>
-            </span></span>
-          </div>
-          <div class="row">
-            <span class="lab">Standing seam roof upgrade<small>Hidden-fastener premium roof — metal roofing only</small></span>
-            <span class="ctl"><span class="seg" data-key="standingSeam" data-type="bool">
-              <button type="button" data-val="true">Yes</button>
-              <button type="button" data-val="false">No</button>
-            </span></span>
-          </div>
-          <div class="row">
-            <span class="lab">Board-and-batten siding style<small>Wide vertical boards with narrow battens over the seams</small></span>
-            <span class="ctl"><span class="seg" data-key="boardBatten" data-type="bool">
-              <button type="button" data-val="true">Yes</button>
-              <button type="button" data-val="false">No</button>
-            </span></span>
-          </div>
-          <div class="row">
-            <span class="lab">Stone veneer wainscot<small>Replaces the steel wainscot band — the steel wainscot charge comes off, no double count</small></span>
-            <span class="ctl"><span class="seg" data-key="stoneVeneer" data-type="bool">
-              <button type="button" data-val="true">Yes</button>
-              <button type="button" data-val="false">No</button>
-            </span></span>
-          </div>
-          <div class="row">
-            <span class="lab">Weathervane for the cupola<small>Only with a cupola picked above</small></span>
-            <span class="ctl"><span class="seg" data-key="weathervane">
-              <button type="button" data-val="none">None</button>
-              <button type="button" data-val="rooster">Rooster</button>
-              <button type="button" data-val="horse">Horse</button>
-              <button type="button" data-val="arrow">Arrow</button>
-            </span></span>
-          </div>
-          <div class="row">
-            <span class="lab">Window grids / grilles<small>Grid pattern added to every window</small></span>
-            <span class="ctl"><span class="seg" data-key="windowGrids" data-type="bool">
-              <button type="button" data-val="true">Yes</button>
-              <button type="button" data-val="false">No</button>
-            </span></span>
-          </div>
-          <div class="row">
-            <span class="lab">Concrete apron<small>Poured pad in front of the doors, as deep as you pick, across the front of the barn</small></span>
-            <span class="ctl"><span class="seg" data-key="apronDepth" data-type="num">
-              <button type="button" data-val="0">None</button>
-              <button type="button" data-val="8">8 ft deep</button>
-              <button type="button" data-val="12">12 ft deep</button>
-              <button type="button" data-val="16">16 ft deep</button>
-            </span></span>
-          </div>
-        </div>
-      </details>
-
       <!-- ============ HOUSE UI ============ -->
       <div id="houseUI" class="alt-ui" style="display:none;">
-      <details class="card" id="ranchCard">
-        <summary><span class="sec-title">Ranch Floor Plans</span><span class="chev">&#9662;</span></summary>
-        <div class="card-body">
-          <p class="steps-intro">Tap a plan to load it — footprint, bedrooms, bathrooms, roof, porch and garage all set to match, and the Blueprint, 3D, Inside / Cutaway and price sheets rebuild from it. Every ranch is one story with a long, low footprint. Tweak anything afterward and the layout becomes your own custom design.</p>
-          <p class="fineprint" id="ranchCurrent">No plan picked — the standard house layout is in use.</p>
-          <div id="ranchList" class="ranch-list"></div>
-        </div>
-      </details>
       <details class="card" open>
         <summary><span class="sec-title">House — Size, Rooms &amp; Style</span><span class="chev">&#9662;</span></summary>
         <div class="card-body">
@@ -1203,21 +1197,12 @@
           <div class="row"><span class="lab">Roof material</span><span class="ctl"><select id="hRoofMat"><option value="shingle" selected>Shingles</option><option value="metal">Metal panels</option><option value="standing">Standing seam metal</option></select></span></div>
         </div>
       </details>
-      <details class="card" open>
-        <summary><span class="sec-title">House — Siding, Foundation &amp; Finish</span><span class="chev">&#9662;</span></summary>
+      <details class="card" id="ranchCard">
+        <summary><span class="sec-title">Ranch Floor Plans</span><span class="chev">&#9662;</span></summary>
         <div class="card-body">
-          <div class="row"><span class="lab">Siding material</span><span class="ctl"><select id="hSiding"><option value="vinyl" selected>Vinyl siding</option><option value="fiber">Fiber cement boards</option><option value="wood">Wood siding</option><option value="brick">Brick veneer</option><option value="steel">Steel panels</option></select></span></div>
-          <div class="sw-group"><div class="sw-head"><span class="lab">Siding color</span><span class="picked" id="hColorName">Barn Red</span></div><div class="swatches" id="hSwatches"></div></div>
-          <div class="row"><span class="lab">Foundation</span><span class="ctl"><select id="hFound"><option value="slab" selected>Concrete slab</option><option value="crawl">Crawl space</option><option value="basement">Full basement</option></select></span></div>
-          <div class="row"><span class="lab">Porch</span><span class="ctl"><select id="hPorch"><option value="none">None</option><option value="front" selected>Front porch</option><option value="wrap">Wrap-around porch</option></select></span></div>
-          <div class="row"><span class="lab">Attached garage<small>Exact width and depth are sized in Size the Pieces below</small></span><span class="ctl"><select id="hGarage"><option value="0" selected>None</option><option value="1">1-car attached</option><option value="2">2-car attached</option><option value="3">3-car attached</option></select></span></div>
-          <div class="row"><span class="lab">Style preset<small>From the farmhouse photos: black siding, black standing-seam roof, stone accents, timber porch posts, wood front door</small></span><span class="ctl"><button class="chipbtn" type="button" id="hStyleBF">Black Farmhouse</button><span class="picked" id="hStyleBFState"></span></span></div>
-          <div class="row"><span class="lab">Finish level<small>Drives kitchen, bath, flooring and trim pricing</small></span><span class="ctl"><select id="hFinish"><option value="basic">Basic</option><option value="standard" selected>Standard</option><option value="premium">Premium</option></select></span></div>
-          <div class="row"><span class="lab">Kitchen level</span><span class="ctl"><select id="hKitchen"><option value="basic">Basic</option><option value="standard" selected>Standard</option><option value="premium">Premium</option></select></span></div>
-          <div class="row"><span class="lab">Heating</span><span class="ctl"><select id="hHeat"><option value="forced">Forced air furnace</option><option value="pump" selected>Heat pump</option><option value="radiant">Radiant floor heat</option></select></span></div>
-          <div class="row"><span class="lab">Windows</span><span class="ctl"><span class="astepper" data-hstep="windows" data-min="4" data-max="24"><button type="button" data-dir="-1">&minus;</button><span class="val">10</span><button type="button" data-dir="1">+</button></span></span></div>
-          <div class="row"><span class="lab">Exterior doors<small>Front, back and side entry doors</small></span><span class="ctl"><span class="astepper" data-hstep="doors" data-min="1" data-max="4"><button type="button" data-dir="-1">&minus;</button><span class="val">2</span><button type="button" data-dir="1">+</button></span></span></div>
-          <p class="fineprint">Tip: tap <b>Blueprint — Floor 1</b> above the preview to see the floor plan, or <b>Inside</b> / <b>Cutaway</b> to walk through the same rooms in 3D. Rooms re-layout when you change the footprint, bedrooms, bathrooms or stories. With 2 stories, living spaces sit on Floor 1 and bedrooms move to Floor 2 — use the Floor toggle in Inside / Cutaway to switch floors.</p>
+          <p class="steps-intro">Tap a plan to load it — footprint, bedrooms, bathrooms, roof, porch and garage all set to match, and the Blueprint, 3D, Inside / Cutaway and price sheets rebuild from it. Every ranch is one story with a long, low footprint. Tweak anything afterward and the layout becomes your own custom design.</p>
+          <p class="fineprint" id="ranchCurrent">No plan picked — the standard house layout is in use.</p>
+          <div id="ranchList" class="ranch-list"></div>
         </div>
       </details>
       <details class="card" id="housePiecesCard">
@@ -1250,8 +1235,21 @@
         </div>
       </details>
       <details class="card" open>
-        <summary><span class="sec-title">House Build Steps — Start to Finish</span><span class="chev">&#9662;</span></summary>
-        <div class="card-body"><p class="steps-intro">Tap a step to open it. Numbers match the house you designed above. General guide only — a house needs permitted plans and inspections at each stage.</p><div id="houseSteps"></div></div>
+        <summary><span class="sec-title">House — Siding, Foundation &amp; Finish</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <div class="row"><span class="lab">Siding material</span><span class="ctl"><select id="hSiding"><option value="vinyl" selected>Vinyl siding</option><option value="fiber">Fiber cement boards</option><option value="wood">Wood siding</option><option value="brick">Brick veneer</option><option value="steel">Steel panels</option></select></span></div>
+          <div class="sw-group"><div class="sw-head"><span class="lab">Siding color</span><span class="picked" id="hColorName">Barn Red</span></div><div class="swatches" id="hSwatches"></div></div>
+          <div class="row"><span class="lab">Foundation</span><span class="ctl"><select id="hFound"><option value="slab" selected>Concrete slab</option><option value="crawl">Crawl space</option><option value="basement">Full basement</option></select></span></div>
+          <div class="row"><span class="lab">Porch</span><span class="ctl"><select id="hPorch"><option value="none">None</option><option value="front" selected>Front porch</option><option value="wrap">Wrap-around porch</option></select></span></div>
+          <div class="row"><span class="lab">Attached garage<small>Exact width and depth are sized in Size the Pieces below</small></span><span class="ctl"><select id="hGarage"><option value="0" selected>None</option><option value="1">1-car attached</option><option value="2">2-car attached</option><option value="3">3-car attached</option></select></span></div>
+          <div class="row"><span class="lab">Style preset<small>From the farmhouse photos: black siding, black standing-seam roof, stone accents, timber porch posts, wood front door</small></span><span class="ctl"><button class="chipbtn" type="button" id="hStyleBF">Black Farmhouse</button><span class="picked" id="hStyleBFState"></span></span></div>
+          <div class="row"><span class="lab">Finish level<small>Drives kitchen, bath, flooring and trim pricing</small></span><span class="ctl"><select id="hFinish"><option value="basic">Basic</option><option value="standard" selected>Standard</option><option value="premium">Premium</option></select></span></div>
+          <div class="row"><span class="lab">Kitchen level</span><span class="ctl"><select id="hKitchen"><option value="basic">Basic</option><option value="standard" selected>Standard</option><option value="premium">Premium</option></select></span></div>
+          <div class="row"><span class="lab">Heating</span><span class="ctl"><select id="hHeat"><option value="forced">Forced air furnace</option><option value="pump" selected>Heat pump</option><option value="radiant">Radiant floor heat</option></select></span></div>
+          <div class="row"><span class="lab">Windows</span><span class="ctl"><span class="astepper" data-hstep="windows" data-min="4" data-max="24"><button type="button" data-dir="-1">&minus;</button><span class="val">10</span><button type="button" data-dir="1">+</button></span></span></div>
+          <div class="row"><span class="lab">Exterior doors<small>Front, back and side entry doors</small></span><span class="ctl"><span class="astepper" data-hstep="doors" data-min="1" data-max="4"><button type="button" data-dir="-1">&minus;</button><span class="val">2</span><button type="button" data-dir="1">+</button></span></span></div>
+          <p class="fineprint">Tip: tap <b>Blueprint — Floor 1</b> above the preview to see the floor plan, or <b>Inside</b> / <b>Cutaway</b> to walk through the same rooms in 3D. Rooms re-layout when you change the footprint, bedrooms, bathrooms or stories. With 2 stories, living spaces sit on Floor 1 and bedrooms move to Floor 2 — use the Floor toggle in Inside / Cutaway to switch floors.</p>
+        </div>
       </details>
       </div>
 
@@ -1293,7 +1291,6 @@
           <p class="fineprint" id="gpTotal" style="font-size:15px;color:var(--ink);"></p>
         </div>
       </details>
-      <details class="card" open><summary><span class="sec-title">Garage Build Steps</span><span class="chev">&#9662;</span></summary><div class="card-body"><div id="garageSteps"></div></div></details>
       </div>
 
       <!-- ============ SHED UI ============ -->
@@ -1333,7 +1330,6 @@
           <p class="fineprint" id="spTotal" style="font-size:15px;color:var(--ink);"></p>
         </div>
       </details>
-      <details class="card" open><summary><span class="sec-title">Shed Build Steps</span><span class="chev">&#9662;</span></summary><div class="card-body"><div id="shedSteps"></div></div></details>
       </div>
 
       <!-- ============ CARPORT UI ============ -->
@@ -1370,7 +1366,6 @@
           <p class="fineprint" id="cpTotal" style="font-size:15px;color:var(--ink);"></p>
         </div>
       </details>
-      <details class="card" open><summary><span class="sec-title">Carport Build Steps</span><span class="chev">&#9662;</span></summary><div class="card-body"><div id="carportSteps"></div></div></details>
       </div>
 
       <!-- ============ BARNDO UI ============ -->
@@ -1406,9 +1401,9 @@
           </div>
         </div>
       </details>
-      <details class="card" open><summary><span class="sec-title">Barndominium Build Steps</span><span class="chev">&#9662;</span></summary><div class="card-body"><div id="barndoSteps"></div></div></details>
       </div>
 
+      <div class="group-label">Price It</div>
       <!-- PRICE SHEET -->
       <details class="card" open id="priceCard">
         <summary><span class="sec-title">Price Sheets — Material &amp; Material with Labor</span><span class="chev">&#9662;</span></summary>
@@ -1469,6 +1464,7 @@
         </div>
       </details>
 
+      <div class="group-label">Plan &amp; Build</div>
       <!-- LOT VIEW -->
       <details class="card" id="lotCard">
         <summary><span class="sec-title">Put It on Your Lot</span><span class="chev">&#9662;</span></summary>
@@ -1491,33 +1487,6 @@
           </span></div>
           <div id="lotMsg"></div>
           <div class="lot-read" id="lotRead"></div>
-        </div>
-      </details>
-
-      <!-- ABOUT THESE PRICES -->
-      <details class="card" open>
-        <summary><span class="sec-title">About These Prices</span><span class="chev">&#9662;</span></summary>
-        <div class="card-body">
-          <p class="fineprint" style="padding-top:12px;">The rates in this builder come from general published 2026 U.S. pole barn / post-frame price ranges — material kit prices, builder price ranges, and per-item costs. They are estimates only: prices change with your location, lumber and steel prices, snow &amp; wind loads, and local labor, and a real local quote is always the final word. &ldquo;Material Pricing Sheet&rdquo; = materials / kit list only. &ldquo;Material with Labor Pricing Sheet&rdquo; = materials + erection labor ($5&ndash;$11 per sq ft) + slab where selected.</p>
-          <table class="compare">
-            <tr><th>Typical published example</th><th class="hide-sm">What&rsquo;s in it</th><th style="text-align:right;">Price</th><th style="text-align:right;">$/sq ft</th></tr>
-            <tr><td>Material kit, 50&times;90&times;16</td><td class="hide-sm">Materials only — 2 steel overhead doors, 3 entry doors, 4 windows, eave lights, cupola with weathervane, 1 ft overhangs, ribbed steel panels</td><td class="amt">$44,898</td><td class="amt">$9.98</td></tr>
-            <tr><td>Material kit, 36&times;45&times;12 + 6 ft lean-to</td><td class="hide-sm">Materials only — two 12&times;12 sliding doors, prehung steel entry door, Dutch door, 4 windows</td><td class="amt">$24,191</td><td class="amt">$14.93</td></tr>
-            <tr><td>Material kit, 40&times;81&times;16</td><td class="hide-sm">Materials only — 20&times;16 sliding door, entry door with glass, 1 window, 36 in wainscot</td><td class="amt">$29,519</td><td class="amt">$9.11</td></tr>
-            <tr><td>Material kit, 30&times;45&times;12</td><td class="hide-sm">Materials only — 14&times;12 sliding door, entry door, 1 window, 36 in wainscot on 4 sides</td><td class="amt">$14,522</td><td class="amt">$10.76</td></tr>
-            <tr><td>Base kit, 40&times;60&times;12</td><td class="hide-sm">Materials only, base excludes doors / windows / overhangs</td><td class="amt">about $23,800</td><td class="amt">$9.92</td></tr>
-            <tr><td>Loaded kit, 40&times;60&times;12</td><td class="hide-sm">Overhead door, entry door, wainscot, engineering + delivery</td><td class="amt">about $38,000</td><td class="amt">$15.93</td></tr>
-            <tr><td>Loaded kit, 30&times;40&times;12</td><td class="hide-sm">Doors, 2 windows, cupola, ridge vent, condensation control membrane, 12 in overhangs</td><td class="amt">about $35,800</td><td class="amt">$29.85</td></tr>
-            <tr><td>Built 30&times;40, premium turnkey</td><td class="hide-sm">Premium turnkey built price, for comparison</td><td class="amt">$52,000&ndash;$84,000</td><td class="amt">$43&ndash;$70</td></tr>
-            <tr><td>Built 40&times;60, premium turnkey</td><td class="hide-sm">Premium turnkey built price, for comparison</td><td class="amt">$96,000&ndash;$155,000</td><td class="amt">$40&ndash;$65</td></tr>
-          </table>
-          <ul class="src-list">
-            <li><b>Material kits</b> generally run $10&ndash;$30 per sq ft (median about $10.50 for 1,200+ sq ft). A material kit is <b>materials only</b>: lumber, steel, trusses, doors and fasteners — no labor, no concrete. Steel is typically 29-gauge ribbed panels standard with a 26-gauge premium upgrade. Columns: solid treated 6&times;6, 3-ply / 4-ply laminated, or precast concrete.</li>
-            <li><b>Built prices:</b> a built shell generally runs $25&ndash;$45 per sq ft (standard shell about $28, premium about $42), and premium turnkey builds run higher. Concrete slab $5&ndash;$10 per sq ft; erection labor $5&ndash;$11 per sq ft; overhead doors about $1,500 (8&times;7) to $4,000+ (12&times;10); entry door $400&ndash;$1,200 (about $700 typical); windows $250&ndash;$400 standard; insulation $2&ndash;$7 per sq ft of floor by type.</li>
-            <li><b>Foundations:</b> concrete collar / backfill $75&ndash;$150 per post; post protector sleeves about $50 per post (about $800 on a 16-post 30&times;40); concrete piers with wet-set brackets about $175 per post in materials, full drilled piers $350&ndash;$1,000 each installed (pier ranges run up to $1,000&ndash;$3,000 installed per pier for steel buildings); precast concrete columns about $242 per column plus about $100 freight each (installed range $200&ndash;$400+ per post); monolithic turndown slab $6&ndash;$12 per sq ft installed (basic 4 in $7&ndash;$10, 6 in reinforced $10&ndash;$14); stem / frost wall $45&ndash;$55 per linear ft for the wall, full system $7&ndash;$14 per sq ft plus interior slab; pier &amp; grade beam $35&ndash;$60 per linear ft (complete 30&times;40 system roughly $8,000&ndash;$18,000); helical piles $15&ndash;$40 per linear ft installed equivalent; frost-protected shallow foundation $11&ndash;$16.50 per sq ft. Add-ons: vapor barrier $0.50&ndash;$1.00 per sq ft, rebar over wire mesh +$1.40&ndash;$4.00 per sq ft. Frost depth in northern states runs 36&ndash;48 in.</li>
-            <li><b>Houses &amp; living space:</b> finished living space generally runs far above a barn shell — general 2026 U.S. ranges put a complete house at roughly $110&ndash;$220 per sq ft with labor depending on finish level, with basements, kitchens and bathrooms the biggest per-room costs. The house and barndominium living-side prices here use the same two-sheet split: materials on the Material Pricing Sheet, labor portions on the Material with Labor Pricing Sheet. Garages price like a small barn shell plus a slab; sheds and carports use simple per-sq-ft shell rates.</li>
-            <li><b>How this builder prices it:</b> shell materials start at $12.25 per sq ft (inside the published kit range, above the bare-base kits because trim, fasteners and standard openings are allowed for), then each door, window and option is added at its published-range price. The labor sheet adds $8.00 per sq ft erection labor and concrete at $6.25 (4 in) / $9.50 (6 in) per sq ft. Still an estimate — lumber, steel and local labor prices change, so confirm with a real local quote.</li>
-          </ul>
         </div>
       </details>
 
@@ -1736,6 +1705,41 @@
             </div>
           </details>
 
+        </div>
+      </details>
+
+      <details class="card" open id="houseStepsCard" style="display:none;">
+        <summary><span class="sec-title">House Build Steps — Start to Finish</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body"><p class="steps-intro">Tap a step to open it. Numbers match the house you designed above. General guide only — a house needs permitted plans and inspections at each stage.</p><div id="houseSteps"></div></div>
+      </details>
+      <details class="card" open id="garageStepsCard" style="display:none;"><summary><span class="sec-title">Garage Build Steps</span><span class="chev">&#9662;</span></summary><div class="card-body"><div id="garageSteps"></div></div></details>
+      <details class="card" open id="shedStepsCard" style="display:none;"><summary><span class="sec-title">Shed Build Steps</span><span class="chev">&#9662;</span></summary><div class="card-body"><div id="shedSteps"></div></div></details>
+      <details class="card" open id="carportStepsCard" style="display:none;"><summary><span class="sec-title">Carport Build Steps</span><span class="chev">&#9662;</span></summary><div class="card-body"><div id="carportSteps"></div></div></details>
+      <details class="card" open id="barndoStepsCard" style="display:none;"><summary><span class="sec-title">Barndominium Build Steps</span><span class="chev">&#9662;</span></summary><div class="card-body"><div id="barndoSteps"></div></div></details>
+      <!-- ABOUT THESE PRICES -->
+      <details class="card" open>
+        <summary><span class="sec-title">About These Prices</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <p class="fineprint" style="padding-top:12px;">The rates in this builder come from general published 2026 U.S. pole barn / post-frame price ranges — material kit prices, builder price ranges, and per-item costs. They are estimates only: prices change with your location, lumber and steel prices, snow &amp; wind loads, and local labor, and a real local quote is always the final word. &ldquo;Material Pricing Sheet&rdquo; = materials / kit list only. &ldquo;Material with Labor Pricing Sheet&rdquo; = materials + erection labor ($5&ndash;$11 per sq ft) + slab where selected.</p>
+          <table class="compare">
+            <tr><th>Typical published example</th><th class="hide-sm">What&rsquo;s in it</th><th style="text-align:right;">Price</th><th style="text-align:right;">$/sq ft</th></tr>
+            <tr><td>Material kit, 50&times;90&times;16</td><td class="hide-sm">Materials only — 2 steel overhead doors, 3 entry doors, 4 windows, eave lights, cupola with weathervane, 1 ft overhangs, ribbed steel panels</td><td class="amt">$44,898</td><td class="amt">$9.98</td></tr>
+            <tr><td>Material kit, 36&times;45&times;12 + 6 ft lean-to</td><td class="hide-sm">Materials only — two 12&times;12 sliding doors, prehung steel entry door, Dutch door, 4 windows</td><td class="amt">$24,191</td><td class="amt">$14.93</td></tr>
+            <tr><td>Material kit, 40&times;81&times;16</td><td class="hide-sm">Materials only — 20&times;16 sliding door, entry door with glass, 1 window, 36 in wainscot</td><td class="amt">$29,519</td><td class="amt">$9.11</td></tr>
+            <tr><td>Material kit, 30&times;45&times;12</td><td class="hide-sm">Materials only — 14&times;12 sliding door, entry door, 1 window, 36 in wainscot on 4 sides</td><td class="amt">$14,522</td><td class="amt">$10.76</td></tr>
+            <tr><td>Base kit, 40&times;60&times;12</td><td class="hide-sm">Materials only, base excludes doors / windows / overhangs</td><td class="amt">about $23,800</td><td class="amt">$9.92</td></tr>
+            <tr><td>Loaded kit, 40&times;60&times;12</td><td class="hide-sm">Overhead door, entry door, wainscot, engineering + delivery</td><td class="amt">about $38,000</td><td class="amt">$15.93</td></tr>
+            <tr><td>Loaded kit, 30&times;40&times;12</td><td class="hide-sm">Doors, 2 windows, cupola, ridge vent, condensation control membrane, 12 in overhangs</td><td class="amt">about $35,800</td><td class="amt">$29.85</td></tr>
+            <tr><td>Built 30&times;40, premium turnkey</td><td class="hide-sm">Premium turnkey built price, for comparison</td><td class="amt">$52,000&ndash;$84,000</td><td class="amt">$43&ndash;$70</td></tr>
+            <tr><td>Built 40&times;60, premium turnkey</td><td class="hide-sm">Premium turnkey built price, for comparison</td><td class="amt">$96,000&ndash;$155,000</td><td class="amt">$40&ndash;$65</td></tr>
+          </table>
+          <ul class="src-list">
+            <li><b>Material kits</b> generally run $10&ndash;$30 per sq ft (median about $10.50 for 1,200+ sq ft). A material kit is <b>materials only</b>: lumber, steel, trusses, doors and fasteners — no labor, no concrete. Steel is typically 29-gauge ribbed panels standard with a 26-gauge premium upgrade. Columns: solid treated 6&times;6, 3-ply / 4-ply laminated, or precast concrete.</li>
+            <li><b>Built prices:</b> a built shell generally runs $25&ndash;$45 per sq ft (standard shell about $28, premium about $42), and premium turnkey builds run higher. Concrete slab $5&ndash;$10 per sq ft; erection labor $5&ndash;$11 per sq ft; overhead doors about $1,500 (8&times;7) to $4,000+ (12&times;10); entry door $400&ndash;$1,200 (about $700 typical); windows $250&ndash;$400 standard; insulation $2&ndash;$7 per sq ft of floor by type.</li>
+            <li><b>Foundations:</b> concrete collar / backfill $75&ndash;$150 per post; post protector sleeves about $50 per post (about $800 on a 16-post 30&times;40); concrete piers with wet-set brackets about $175 per post in materials, full drilled piers $350&ndash;$1,000 each installed (pier ranges run up to $1,000&ndash;$3,000 installed per pier for steel buildings); precast concrete columns about $242 per column plus about $100 freight each (installed range $200&ndash;$400+ per post); monolithic turndown slab $6&ndash;$12 per sq ft installed (basic 4 in $7&ndash;$10, 6 in reinforced $10&ndash;$14); stem / frost wall $45&ndash;$55 per linear ft for the wall, full system $7&ndash;$14 per sq ft plus interior slab; pier &amp; grade beam $35&ndash;$60 per linear ft (complete 30&times;40 system roughly $8,000&ndash;$18,000); helical piles $15&ndash;$40 per linear ft installed equivalent; frost-protected shallow foundation $11&ndash;$16.50 per sq ft. Add-ons: vapor barrier $0.50&ndash;$1.00 per sq ft, rebar over wire mesh +$1.40&ndash;$4.00 per sq ft. Frost depth in northern states runs 36&ndash;48 in.</li>
+            <li><b>Houses &amp; living space:</b> finished living space generally runs far above a barn shell — general 2026 U.S. ranges put a complete house at roughly $110&ndash;$220 per sq ft with labor depending on finish level, with basements, kitchens and bathrooms the biggest per-room costs. The house and barndominium living-side prices here use the same two-sheet split: materials on the Material Pricing Sheet, labor portions on the Material with Labor Pricing Sheet. Garages price like a small barn shell plus a slab; sheds and carports use simple per-sq-ft shell rates.</li>
+            <li><b>How this builder prices it:</b> shell materials start at $12.25 per sq ft (inside the published kit range, above the bare-base kits because trim, fasteners and standard openings are allowed for), then each door, window and option is added at its published-range price. The labor sheet adds $8.00 per sq ft erection labor and concrete at $6.25 (4 in) / $9.50 (6 in) per sq ft. Still an estimate — lumber, steel and local labor prices change, so confirm with a real local quote.</li>
+          </ul>
         </div>
       </details>
 
@@ -4070,6 +4074,7 @@
         var cards = document.querySelectorAll('main.wrap > details.card');
         cards.forEach(function (cd) {
           if (cd.id === 'priceCard' || cd.id === 'barnStepsCard') return;
+          if (cd.id === 'houseStepsCard' || cd.id === 'garageStepsCard' || cd.id === 'shedStepsCard' || cd.id === 'carportStepsCard' || cd.id === 'barndoStepsCard') return; // build steps cards sit with the lot card; toggled per structure in switchStruct
           if (cd.id === 'myBuildsCard' || cd.id === 'stepCostCard' || cd.id === 'matListCard' || cd.id === 'lotCard') return; // added features show for every structure
           if (cd.querySelector('table.compare')) return; // About These Prices stays for all
           barnCards.push(cd);
@@ -5364,6 +5369,7 @@
         var isBarn = name === 'barn';
         barnCards.forEach(function (cd) { cd.style.display = isBarn ? '' : 'none'; });
         $('barnStepsCard').style.display = isBarn ? '' : 'none';
+        ['houseStepsCard', 'garageStepsCard', 'shedStepsCard', 'carportStepsCard', 'barndoStepsCard'].forEach(function (id) { var el = $(id); if (el) el.style.display = (name + 'StepsCard') === id ? '' : 'none'; });
         if (barnViewer) barnViewer.style.display = isBarn ? '' : 'none';
         $('dimsLine').style.display = isBarn ? '' : 'none';
         $('altView').classList.toggle('show', !isBarn);
