@@ -418,6 +418,50 @@
         </div>
       </details>
 
+      <!-- SIZE THE PIECES (barn) -->
+      <details class="card" id="barnPiecesCard">
+        <summary><span class="sec-title">Size the Pieces</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <p class="steps-intro">Size each piece of the building on its own — the 3D, the square footage and both price sheets follow. A slider left at the far right / a width of 0 keeps that piece at its standard full size.</p>
+          <div class="row">
+            <span class="lab">Main building<small>Width, length and wall height are set in Size &amp; Roof Style above</small></span>
+            <span class="ctl"><span id="bpMainSq" style="font-weight:700;"></span></span>
+          </div>
+          <div class="slider-row">
+            <div class="slider-top"><span class="lab">Lean-to width<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">How far it sticks out from the side wall (8–20 ft)</small></span><span class="numin-wrap"><input class="numin" id="bpLeanWN" type="number" min="8" max="20" step="2" value="12" /> ft</span></div>
+            <input type="range" id="bpLeanWR" min="8" max="20" step="2" value="12" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-top"><span class="lab">Lean-to length<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">How far it runs along the side — can be shorter than the barn</small></span><span class="numin-wrap"><input class="numin" id="bpLeanLenN" type="number" min="0" max="120" step="2" value="40" /> ft</span></div>
+            <input type="range" id="bpLeanLenR" min="0" max="120" step="2" value="40" />
+            <div class="fineprint" style="padding:4px 0 0;">Lean-to covers <b id="bpLeanSq">0 sq ft</b> <span id="bpLeanNote"></span></div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-top"><span class="lab">Porch width<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">Across the front. Width 0 = full width of the barn</small></span><span class="numin-wrap"><input class="numin" id="bpPorchWN" type="number" min="0" max="80" step="2" value="0" /> ft</span></div>
+            <input type="range" id="bpPorchWR" min="0" max="80" step="2" value="0" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-top"><span class="lab">Porch depth<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">How far it sticks out from the front wall (4–12 ft). 0 = no porch</small></span><span class="numin-wrap"><input class="numin" id="bpPorchDN" type="number" min="0" max="12" step="1" value="0" /> ft</span></div>
+            <input type="range" id="bpPorchDR" min="0" max="12" step="1" value="0" />
+            <div class="fineprint" style="padding:4px 0 0;">Porch covers <b id="bpPorchSq">0 sq ft</b> <span id="bpPorchNote"></span></div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-top"><span class="lab">Concrete apron width<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">Width 0 = full width of the barn</small></span><span class="numin-wrap"><input class="numin" id="bpApronWN" type="number" min="0" max="80" step="2" value="0" /> ft</span></div>
+            <input type="range" id="bpApronWR" min="0" max="80" step="2" value="0" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-top"><span class="lab">Concrete apron depth<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">How far the concrete runs out in front of the doors (0 = no apron)</small></span><span class="numin-wrap"><input class="numin" id="bpApronDN" type="number" min="0" max="12" step="1" value="0" /> ft</span></div>
+            <input type="range" id="bpApronDR" min="0" max="12" step="1" value="0" />
+            <div class="fineprint" style="padding:4px 0 0;">Apron covers <b id="bpApronSq">0 sq ft</b></div>
+          </div>
+          <div class="row">
+            <span class="lab">Loft / mezzanine depth<small>The loft % is picked in Cool Extras — here is that pick in feet</small></span>
+            <span class="ctl"><span id="bpLoftTxt" style="font-weight:600;text-align:right;"></span></span>
+          </div>
+          <p class="fineprint" id="bpTotal" style="font-size:15px;color:var(--ink);"></p>
+        </div>
+      </details>
+
       <!-- DOORS -->
       <details class="card">
         <summary><span class="sec-title">Doors</span><span class="chev">&#9662;</span></summary>
@@ -588,6 +632,10 @@
               <button type="button" data-val="false">Off</button>
             </span></span>
           </div>
+          <div class="row">
+            <span class="lab">Black Farmhouse style<small>One tap: black siding, black standing-seam roof, stone veneer wainscot — the look from the farmhouse photos</small></span>
+            <span class="ctl"><button class="chipbtn" type="button" id="bfStyleBtn">Apply Black Farmhouse</button></span>
+          </div>
         </div>
       </details>
 
@@ -683,11 +731,15 @@
             </span></span>
           </div>
           <div class="row" id="leanWidthRow">
-            <span class="lab">Lean-to width</span>
+            <span class="lab">Lean-to width<small>Length is sized in Size the Pieces, above</small></span>
             <span class="ctl"><select id="leanWidth">
+              <option value="8">8 ft</option>
               <option value="10">10 ft</option>
               <option value="12" selected>12 ft</option>
               <option value="14">14 ft</option>
+              <option value="16">16 ft</option>
+              <option value="18">18 ft</option>
+              <option value="20">20 ft</option>
             </select></span>
           </div>
           <div class="row">
@@ -1104,13 +1156,43 @@
           <div class="sw-group"><div class="sw-head"><span class="lab">Siding color</span><span class="picked" id="hColorName">Barn Red</span></div><div class="swatches" id="hSwatches"></div></div>
           <div class="row"><span class="lab">Foundation</span><span class="ctl"><select id="hFound"><option value="slab" selected>Concrete slab</option><option value="crawl">Crawl space</option><option value="basement">Full basement</option></select></span></div>
           <div class="row"><span class="lab">Porch</span><span class="ctl"><select id="hPorch"><option value="none">None</option><option value="front" selected>Front porch</option><option value="wrap">Wrap-around porch</option></select></span></div>
-          <div class="row"><span class="lab">Attached garage</span><span class="ctl"><select id="hGarage"><option value="0" selected>None</option><option value="1">1-car attached</option><option value="2">2-car attached</option></select></span></div>
+          <div class="row"><span class="lab">Attached garage<small>Exact width and depth are sized in Size the Pieces below</small></span><span class="ctl"><select id="hGarage"><option value="0" selected>None</option><option value="1">1-car attached</option><option value="2">2-car attached</option><option value="3">3-car attached</option></select></span></div>
+          <div class="row"><span class="lab">Style preset<small>From the farmhouse photos: black siding, black standing-seam roof, stone accents, timber porch posts, wood front door</small></span><span class="ctl"><button class="chipbtn" type="button" id="hStyleBF">Black Farmhouse</button><span class="picked" id="hStyleBFState"></span></span></div>
           <div class="row"><span class="lab">Finish level<small>Drives kitchen, bath, flooring and trim pricing</small></span><span class="ctl"><select id="hFinish"><option value="basic">Basic</option><option value="standard" selected>Standard</option><option value="premium">Premium</option></select></span></div>
           <div class="row"><span class="lab">Kitchen level</span><span class="ctl"><select id="hKitchen"><option value="basic">Basic</option><option value="standard" selected>Standard</option><option value="premium">Premium</option></select></span></div>
           <div class="row"><span class="lab">Heating</span><span class="ctl"><select id="hHeat"><option value="forced">Forced air furnace</option><option value="pump" selected>Heat pump</option><option value="radiant">Radiant floor heat</option></select></span></div>
           <div class="row"><span class="lab">Windows</span><span class="ctl"><span class="astepper" data-hstep="windows" data-min="4" data-max="24"><button type="button" data-dir="-1">&minus;</button><span class="val">10</span><button type="button" data-dir="1">+</button></span></span></div>
           <div class="row"><span class="lab">Exterior doors<small>Front, back and side entry doors</small></span><span class="ctl"><span class="astepper" data-hstep="doors" data-min="1" data-max="4"><button type="button" data-dir="-1">&minus;</button><span class="val">2</span><button type="button" data-dir="1">+</button></span></span></div>
           <p class="fineprint">Tip: tap <b>Blueprint — Floor 1</b> above the preview to see the floor plan, or <b>Inside</b> / <b>Cutaway</b> to walk through the same rooms in 3D. Rooms re-layout when you change the footprint, bedrooms, bathrooms or stories. With 2 stories, living spaces sit on Floor 1 and bedrooms move to Floor 2 — use the Floor toggle in Inside / Cutaway to switch floors.</p>
+        </div>
+      </details>
+      <details class="card" id="housePiecesCard">
+        <summary><span class="sec-title">Size the Pieces — House</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <p class="steps-intro">Size each piece of the house on its own — the 3D, the Blueprint, the square footage and both price sheets follow. The garage and porch keep their standard prices at their standard sizes; making a piece bigger or smaller adjusts from there by the square foot.</p>
+          <div class="row">
+            <span class="lab">Main house<small>Width and length are set in Size, Rooms &amp; Style above</small></span>
+            <span class="ctl"><span id="hpMainSq" style="font-weight:700;"></span></span>
+          </div>
+          <div class="slider-row"><div class="slider-top"><span class="lab">Garage width<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">Side to side across the doors</small></span><span class="numin-wrap"><input class="numin" id="hpGarWN" type="number" min="10" max="50" step="2" value="20" /> ft</span></div><input type="range" id="hpGarWR" min="10" max="50" step="2" value="20" /></div>
+          <div class="slider-row"><div class="slider-top"><span class="lab">Garage depth<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">How deep the garage runs</small></span><span class="numin-wrap"><input class="numin" id="hpGarDN" type="number" min="16" max="40" step="2" value="24" /> ft</span></div><input type="range" id="hpGarDR" min="16" max="40" step="2" value="24" />
+            <div class="fineprint" style="padding:4px 0 0;">Garage covers <b id="hpGarSq">0 sq ft</b> — the car count is picked in Siding, Foundation &amp; Finish above; these sliders fine-tune its size.</div>
+          </div>
+          <div class="slider-row"><div class="slider-top"><span class="lab">Porch width<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">Across the front. 0 = the standard width for the porch type</small></span><span class="numin-wrap"><input class="numin" id="hpPorWN" type="number" min="0" max="60" step="2" value="0" /> ft</span></div><input type="range" id="hpPorWR" min="0" max="60" step="2" value="0" /></div>
+          <div class="slider-row"><div class="slider-top"><span class="lab">Porch depth<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">How far it sticks out. 0 = standard 7 ft</small></span><span class="numin-wrap"><input class="numin" id="hpPorDN" type="number" min="0" max="14" step="1" value="0" /> ft</span></div><input type="range" id="hpPorDR" min="0" max="14" step="1" value="0" />
+            <div class="fineprint" style="padding:4px 0 0;">Porch covers <b id="hpPorSq">0 sq ft</b></div>
+          </div>
+          <div class="row"><span class="lab">Rear wing<small>An extra piece off the back of the house — this is what makes a real L-shaped footprint</small></span><span class="ctl"><select id="hWingUse"><option value="none" selected>No wing</option><option value="family">Family room wing</option><option value="suite">Suite + bath wing</option><option value="beds">Two-bedroom wing</option></select></span></div>
+          <div class="slider-row"><div class="slider-top"><span class="lab">Wing length<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">How far it runs along the back wall</small></span><span class="numin-wrap"><input class="numin" id="hpWingLN" type="number" min="12" max="40" step="2" value="24" /> ft</span></div><input type="range" id="hpWingLR" min="12" max="40" step="2" value="24" /></div>
+          <div class="slider-row"><div class="slider-top"><span class="lab">Wing depth<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">How far it sticks out the back</small></span><span class="numin-wrap"><input class="numin" id="hpWingWN" type="number" min="8" max="24" step="2" value="14" /> ft</span></div><input type="range" id="hpWingWR" min="8" max="24" step="2" value="14" />
+            <div class="fineprint" style="padding:4px 0 0;">Wing adds <b id="hpWingSq">0 sq ft</b> of living space — watch the Blueprint outline turn into an L.</div>
+          </div>
+          <div class="row"><span class="lab">Guest house<small>A separate small house on the lot — its own bedroom, bath, kitchen and living room</small></span><span class="ctl"><select id="hGuest"><option value="off" selected>No guest house</option><option value="on">Detached guest house</option></select></span></div>
+          <div class="slider-row"><div class="slider-top"><span class="lab">Guest house length</span><span class="numin-wrap"><input class="numin" id="hpGueLN" type="number" min="20" max="40" step="2" value="30" /> ft</span></div><input type="range" id="hpGueLR" min="20" max="40" step="2" value="30" /></div>
+          <div class="slider-row"><div class="slider-top"><span class="lab">Guest house width</span><span class="numin-wrap"><input class="numin" id="hpGueWN" type="number" min="16" max="32" step="2" value="24" /> ft</span></div><input type="range" id="hpGueWR" min="16" max="32" step="2" value="24" />
+            <div class="fineprint" style="padding:4px 0 0;">Guest house is <b id="hpGueSq">0 sq ft</b> of extra living space.</div>
+          </div>
+          <p class="fineprint" id="hpTotal" style="font-size:15px;color:var(--ink);"></p>
         </div>
       </details>
       <details class="card" open>
@@ -1144,6 +1226,19 @@
           <div class="row"><span class="lab">Electric package</span><span class="ctl"><select id="gElec"><option value="none">None</option><option value="basic" selected>Basic — lights &amp; outlets</option><option value="shop">Shop — extra circuits, 240V</option></select></span></div>
         </div>
       </details>
+      <details class="card">
+        <summary><span class="sec-title">Size the Pieces — Garage</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <p class="steps-intro">The main garage is sized above. Add a storage bump-out / lean-to piece on the side and size it here — the 3D, square footage and price sheets follow.</p>
+          <div class="row"><span class="lab">Main garage</span><span class="ctl"><span id="gpMainSq" style="font-weight:700;"></span></span></div>
+          <div class="row"><span class="lab">Storage bump-out / lean-to<small>Extra covered space hung off the side wall</small></span><span class="ctl"><select id="gBump"><option value="off" selected>No bump-out</option><option value="on">Bump-out on the side</option></select></span></div>
+          <div class="slider-row"><div class="slider-top"><span class="lab">Bump-out width<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">How far it sticks out from the wall</small></span><span class="numin-wrap"><input class="numin" id="gpBumpWN" type="number" min="8" max="20" step="2" value="12" /> ft</span></div><input type="range" id="gpBumpWR" min="8" max="20" step="2" value="12" /></div>
+          <div class="slider-row"><div class="slider-top"><span class="lab">Bump-out length<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">How far it runs along the wall</small></span><span class="numin-wrap"><input class="numin" id="gpBumpLN" type="number" min="10" max="30" step="2" value="16" /> ft</span></div><input type="range" id="gpBumpLR" min="10" max="30" step="2" value="16" />
+            <div class="fineprint" style="padding:4px 0 0;">Bump-out covers <b id="gpBumpSq">0 sq ft</b></div>
+          </div>
+          <p class="fineprint" id="gpTotal" style="font-size:15px;color:var(--ink);"></p>
+        </div>
+      </details>
       <details class="card" open><summary><span class="sec-title">Garage Build Steps</span><span class="chev">&#9662;</span></summary><div class="card-body"><div id="garageSteps"></div></div></details>
       </div>
 
@@ -1170,6 +1265,20 @@
           <div class="row"><span class="lab">Base</span><span class="ctl"><select id="sBase"><option value="gravel" selected>Gravel pad</option><option value="conc">Concrete slab</option><option value="skid">Treated skids</option></select></span></div>
         </div>
       </details>
+      <details class="card">
+        <summary><span class="sec-title">Size the Pieces — Shed</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <p class="steps-intro">The shed itself is sized above. Size its ramp and add a lean-to piece here — the 3D, square footage and price sheets follow.</p>
+          <div class="row"><span class="lab">Main shed</span><span class="ctl"><span id="spMainSq" style="font-weight:700;"></span></span></div>
+          <div class="slider-row"><div class="slider-top"><span class="lab">Ramp length<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">For mowers and equipment — the ramp pick itself is above</small></span><span class="numin-wrap"><input class="numin" id="spRampLN" type="number" min="3" max="8" step="1" value="5" /> ft</span></div><input type="range" id="spRampLR" min="3" max="8" step="1" value="5" /></div>
+          <div class="row"><span class="lab">Lean-to addition<small>Open covered space on the side of the shed</small></span><span class="ctl"><select id="sLean"><option value="off" selected>No lean-to</option><option value="on">Lean-to on the side</option></select></span></div>
+          <div class="slider-row"><div class="slider-top"><span class="lab">Lean-to width<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">How far it sticks out</small></span><span class="numin-wrap"><input class="numin" id="spLeanWN" type="number" min="4" max="10" step="1" value="6" /> ft</span></div><input type="range" id="spLeanWR" min="4" max="10" step="1" value="6" /></div>
+          <div class="slider-row"><div class="slider-top"><span class="lab">Lean-to length<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">How far it runs along the side</small></span><span class="numin-wrap"><input class="numin" id="spLeanLN" type="number" min="6" max="16" step="2" value="8" /> ft</span></div><input type="range" id="spLeanLR" min="6" max="16" step="2" value="8" />
+            <div class="fineprint" style="padding:4px 0 0;">Lean-to covers <b id="spLeanSq">0 sq ft</b></div>
+          </div>
+          <p class="fineprint" id="spTotal" style="font-size:15px;color:var(--ink);"></p>
+        </div>
+      </details>
       <details class="card" open><summary><span class="sec-title">Shed Build Steps</span><span class="chev">&#9662;</span></summary><div class="card-body"><div id="shedSteps"></div></div></details>
       </div>
 
@@ -1194,6 +1303,19 @@
           <div class="row"><span class="lab">Side panels<small>Partial walls for wind and rain</small></span><span class="ctl"><select id="cSides"><option value="0" selected>Open — no side panels</option><option value="1">One side closed</option><option value="2">Both sides closed</option></select></span></div>
         </div>
       </details>
+      <details class="card">
+        <summary><span class="sec-title">Size the Pieces — Carport</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <p class="steps-intro">The open cover is sized above. Add an enclosed storage room piece at one end and size it here — the 3D, square footage and price sheets follow.</p>
+          <div class="row"><span class="lab">Open cover</span><span class="ctl"><span id="cpMainSq" style="font-weight:700;"></span></span></div>
+          <div class="row"><span class="lab">Storage room<small>Enclosed, lockable room under the cover at one end</small></span><span class="ctl"><select id="cStore"><option value="off" selected>No storage room</option><option value="on">Storage room at one end</option></select></span></div>
+          <div class="slider-row"><div class="slider-top"><span class="lab">Storage room width<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">Across the cover</small></span><span class="numin-wrap"><input class="numin" id="cpStoreWN" type="number" min="6" max="14" step="2" value="8" /> ft</span></div><input type="range" id="cpStoreWR" min="6" max="14" step="2" value="8" /></div>
+          <div class="slider-row"><div class="slider-top"><span class="lab">Storage room length<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">How much of the end it takes up</small></span><span class="numin-wrap"><input class="numin" id="cpStoreLN" type="number" min="8" max="16" step="2" value="10" /> ft</span></div><input type="range" id="cpStoreLR" min="8" max="16" step="2" value="10" />
+            <div class="fineprint" style="padding:4px 0 0;">Storage room is <b id="cpStoreSq">0 sq ft</b> enclosed</div>
+          </div>
+          <p class="fineprint" id="cpTotal" style="font-size:15px;color:var(--ink);"></p>
+        </div>
+      </details>
       <details class="card" open><summary><span class="sec-title">Carport Build Steps</span><span class="chev">&#9662;</span></summary><div class="card-body"><div id="carportSteps"></div></div></details>
       </div>
 
@@ -1210,7 +1332,7 @@
           </div>
           <div class="slider-row"><div class="slider-top"><span class="lab">Width</span><span class="numin-wrap"><input class="numin" id="bW" type="number" min="24" max="60" step="2" value="40" /> ft</span></div><input type="range" id="bWR" min="24" max="60" step="2" value="40" /></div>
           <div class="slider-row"><div class="slider-top"><span class="lab">Length</span><span class="numin-wrap"><input class="numin" id="bL" type="number" min="30" max="100" step="2" value="60" /> ft</span></div><input type="range" id="bLR" min="30" max="100" step="2" value="60" /></div>
-          <div class="row"><span class="lab">Living space share<small>The rest stays open shop / garage space</small></span><span class="ctl"><select id="bLivePct"><option value="25">25% living</option><option value="40" selected>40% living</option><option value="50">50% living</option><option value="60">60% living</option></select></span></div>
+          <div class="row"><span class="lab">Living / shop split<small>Set the living section length in Size the Pieces below — drag the split point</small></span><span class="ctl"><span id="bSplitTxt" style="font-weight:600;text-align:right;"></span></span></div>
           <div class="row"><span class="lab">Bedrooms (living side)</span><span class="ctl"><span class="astepper" data-bstep="beds" data-min="1" data-max="4"><button type="button" data-dir="-1">&minus;</button><span class="val">2</span><button type="button" data-dir="1">+</button></span></span></div>
           <div class="row"><span class="lab">Bathrooms (living side)</span><span class="ctl"><select id="bBaths"><option value="1">1</option><option value="1.5">1 + half</option><option value="2" selected>2</option><option value="2.5">2 + half</option><option value="3">3</option></select></span></div>
           <div class="row"><span class="lab">Finish level (living side)</span><span class="ctl"><select id="bFinish"><option value="basic">Basic</option><option value="standard" selected>Standard</option><option value="premium">Premium</option></select></span></div>
@@ -1218,6 +1340,16 @@
           <div class="row"><span class="lab">Siding color</span><span class="ctl"><select id="bColor"><option value="#8e2f26" selected>Barn Red</option><option value="#33373b">Charcoal</option><option value="#eef0ee">Bright White</option><option value="#2e4a38">Forest Green</option><option value="#c2a878">Tan</option></select></span></div>
           <div class="row"><span class="lab">Porch</span><span class="ctl"><select id="bPorch"><option value="none">None</option><option value="front" selected>Front porch at living end</option><option value="wrap">Wrap-around porch</option></select></span></div>
           <p class="fineprint">Tap <b>Blueprint — Floor 1</b> above the preview to see the shop side vs living side layout, labeled with rooms.</p>
+        </div>
+      </details>
+      <details class="card">
+        <summary><span class="sec-title">Size the Pieces — Barndominium</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <p class="steps-intro">One shell, two pieces: drag the split point to set how many feet of the length are living quarters — the shop gets the rest. The Blueprint split, the 3D trim band and both price sheets follow.</p>
+          <div class="row"><span class="lab">Whole building</span><span class="ctl"><span id="bdMainSq" style="font-weight:700;"></span></span></div>
+          <div class="slider-row"><div class="slider-top"><span class="lab">Living section length<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">Measured from the living end of the building</small></span><span class="numin-wrap"><input class="numin" id="bdLiveLenN" type="number" min="8" max="92" step="1" value="24" /> ft</span></div><input type="range" id="bdLiveLenR" min="8" max="92" step="1" value="24" />
+            <div class="fineprint" style="padding:4px 0 0;" id="bdSplitInfo"></div>
+          </div>
         </div>
       </details>
       <details class="card" open><summary><span class="sec-title">Barndominium Build Steps</span><span class="chev">&#9662;</span></summary><div class="card-body"><div id="barndoSteps"></div></div></details>
@@ -1673,8 +1805,8 @@
         addons: { uplift: false, ratWall: false, vaporBarrier: false, rebar: false, slabInsulation: false, drainTile: false },
         insulation: 'none', liner: false,
         overhang: 12, soffit: 'vented', gutters: true, cupola: 0,
-        leanto: { side: 'none', width: 12 },
-        porch: { depth: 0 },
+        leanto: { side: 'none', width: 12, len: 0 },
+        porch: { depth: 0, width: 0 },
         eavelights: false, dripStop: false, ridgeVent: false, buildingWrap: false,
         hydraulic: { count: 0, size: '16x14', wall: 'front' },
         bifold: { count: 0, size: '16x14', wall: 'front' },
@@ -1684,7 +1816,7 @@
         floorDrains: 0, epoxy: false, radiantHeat: false, electrical: 'none', plumbing: 'none',
         exhaustFans: 0, ceilingFans: 0,
         dormers: 0, skylights: 0, snowGuards: false, standingSeam: false, boardBatten: false,
-        stoneVeneer: false, weathervane: 'none', windowGrids: false, apronDepth: 0
+        stoneVeneer: false, weathervane: 'none', windowGrids: false, apronDepth: 0, apronWidth: 0
       };
 
       function getPath(obj, path) { return path.split('.').reduce(function (o, k) { return o[k]; }, obj); }
@@ -1698,6 +1830,13 @@
       function money(n) { var r = Math.round(n); return (r < 0 ? '\u2212$' : '$') + Math.abs(r).toLocaleString('en-US'); }
       function parseSize(s) { var p = s.split('x'); return { w: parseFloat(p[0]), h: parseFloat(p[1]) }; }
       function floorY() { return state.floor === 'conc4' || state.floor === 'conc6' ? 0.5 : (state.floor === 'gravel' ? 0.3 : 0); }
+
+      /* ---------- piece sizes (Size the Pieces) ----------
+         A stored 0 means "auto" — the piece spans the full side of the
+         barn, exactly like it always has, so defaults never change. */
+      function leanLenEff() { var s = state; return s.leanto.len > 0 ? Math.min(s.leanto.len, s.length) : s.length; }
+      function porchWEff() { var s = state; return s.porch.width > 0 ? Math.min(s.porch.width, s.width) : s.width; }
+      function apronWEff() { var s = state; return s.apronWidth > 0 ? Math.min(s.apronWidth, s.width) : s.width; }
 
       /* ---------- shared measurements (price + steps use these) ---------- */
       function derived() {
@@ -2226,7 +2365,7 @@
 
         // poured concrete apron in front of the doors (Cool Extras pick)
         if (s.apronDepth > 0) {
-          box(barn, W + 1, 0.35, s.apronDepth, MAT.concrete, 0, 0.17, L / 2 + s.apronDepth / 2 + 0.9).castShadow = false;
+          box(barn, apronWEff() + 1, 0.35, s.apronDepth, MAT.concrete, 0, 0.17, L / 2 + s.apronDepth / 2 + 0.9).castShadow = false;
         }
 
         // main walls — four thin panels instead of one solid box, so the
@@ -2353,19 +2492,20 @@
           }
         }
 
-        // lean-to
+        // lean-to (runs leanLenEff() ft along the side, centered — full length unless sized down)
         if (s.leanto.side !== 'none') {
           var sx = s.leanto.side === 'right' ? 1 : -1;
           var lw = s.leanto.width;
+          var lLen = leanLenEff();
           var attachY = fy + H - 0.6;
           var lowY = attachY - lw * (2.5 / 12);
-          panelBetween(barn, { x: sx * (a - 0.3), y: attachY }, { x: sx * (a + lw + 0.6), y: lowY + 0.1 }, L + 0.6, 0.26, roofMat);
+          panelBetween(barn, { x: sx * (a - 0.3), y: attachY }, { x: sx * (a + lw + 0.6), y: lowY + 0.1 }, lLen + 0.6, 0.26, roofMat);
           var postX = sx * (a + lw - 0.35);
-          box(barn, 0.45, 0.8, L, MAT.wood, postX, lowY - 0.55, 0); // header beam
-          for (var pz = -L / 2 + 2; pz <= L / 2 - 1; pz += 8) {
+          box(barn, 0.45, 0.8, lLen, MAT.wood, postX, lowY - 0.55, 0); // header beam
+          for (var pz = -lLen / 2 + 2; pz <= lLen / 2 - 1; pz += 8) {
             box(barn, 0.55, lowY - 0.8, 0.55, MAT.wood, postX, (lowY - 0.8) / 2, pz);
           }
-          box(barn, 0.3, 0.35, L, MAT.wood, postX, (lowY - 0.8) / 2, 0); // mid girt
+          box(barn, 0.3, 0.35, lLen, MAT.wood, postX, (lowY - 0.8) / 2, 0); // mid girt
         }
 
         // ridge vent (sits on the ridge cap)
@@ -2409,12 +2549,13 @@
         // front porch (in addition to any side lean-to): sloped roof slab + posts across the front
         if (s.porch.depth > 0) {
           var pd = s.porch.depth;
+          var pwB = porchWEff();
           var pAttachY = fy + H - 0.5;
           var pLowY = pAttachY - pd * (2.5 / 12);
-          var pRoof = box(barn, W + 1.2, 0.24, pd + 0.8, roofMat, 0, (pAttachY + pLowY) / 2 + 0.1, L / 2 + pd / 2);
+          var pRoof = box(barn, pwB + 1.2, 0.24, pd + 0.8, roofMat, 0, (pAttachY + pLowY) / 2 + 0.1, L / 2 + pd / 2);
           pRoof.rotation.x = Math.atan2(pAttachY - pLowY, pd);
-          box(barn, W, 0.55, 0.4, MAT.wood, 0, pLowY - 0.3, L / 2 + pd - 0.3); // front header beam
-          for (var px = -W / 2 + 1.5; px <= W / 2 - 1; px += Math.max(8, W / 3)) {
+          box(barn, pwB, 0.55, 0.4, MAT.wood, 0, pLowY - 0.3, L / 2 + pd - 0.3); // front header beam
+          for (var px = -pwB / 2 + 1.5; px <= pwB / 2 - 1; px += Math.max(8, pwB / 3)) {
             box(barn, 0.55, pLowY - 0.55, 0.55, MAT.wood, px, (pLowY - 0.55) / 2, L / 2 + pd - 0.3);
           }
         }
@@ -2948,10 +3089,10 @@
         if (s.overhang > 0 && s.soffit !== 'none') add('Soffit, ' + s.soffit + ', materials', fmt(2 * s.length) + ' lin ft (both eaves)', 2 * s.length * P.soffitPerLinFt[s.soffit]);
         if (s.gutters) add('Gutters & downspouts, materials', fmt(2 * s.length) + ' lin ft (both eaves)', 2 * s.length * P.guttersPerLinFt);
         if (s.cupola > 0) add('Cupola, ' + s.cupola + ' in', '1', P.cupola[s.cupola]);
-        var leanSq = s.leanto.side !== 'none' ? s.length * s.leanto.width : 0;
-        var porchSq = s.porch.depth > 0 ? s.width * s.porch.depth : 0;
-        if (leanSq) add('Lean-to, ' + s.leanto.width + ' ft wide (' + s.leanto.side + ' side), materials', fmt(leanSq) + ' sq ft', leanSq * P.leanToPerSqFt);
-        if (porchSq) add('Front porch, ' + s.porch.depth + ' ft deep, materials', fmt(porchSq) + ' sq ft', porchSq * P.porchPerSqFt);
+        var leanSq = s.leanto.side !== 'none' ? leanLenEff() * s.leanto.width : 0;
+        var porchSq = s.porch.depth > 0 ? porchWEff() * s.porch.depth : 0;
+        if (leanSq) add('Lean-to, ' + s.leanto.width + ' ft wide \u00D7 ' + leanLenEff() + ' ft long (' + s.leanto.side + ' side), materials', fmt(leanSq) + ' sq ft', leanSq * P.leanToPerSqFt);
+        if (porchSq) add('Front porch, ' + s.porch.depth + ' ft deep \u00D7 ' + porchWEff() + ' ft wide, materials', fmt(porchSq) + ' sq ft', porchSq * P.porchPerSqFt);
 
         // --- FOUNDATION (materials lines here; installed portions go to builtLines) ---
         var builtLines = [];
@@ -3125,9 +3266,9 @@
           add('Window grids / grilles, materials', s.windows.count + ' windows \u00D7 ' + money(P.windowGridPerWindow.mat), s.windows.count * P.windowGridPerWindow.mat);
           addBuilt('Window grids, installed', s.windows.count + ' \u00D7 ' + money(P.windowGridPerWindow.built), s.windows.count * P.windowGridPerWindow.built);
         }
-        var apronSq = (s.apronDepth || 0) * s.width;
+        var apronSq = (s.apronDepth || 0) * apronWEff();
         if (apronSq > 0) {
-          add('Concrete apron in front of the doors, materials', fmt(apronSq) + ' sq ft (' + s.apronDepth + ' ft deep \u00D7 ' + s.width + ' ft wide) \u00D7 ' + money(P.apronPerSqFt.mat), apronSq * P.apronPerSqFt.mat);
+          add('Concrete apron in front of the doors, materials', fmt(apronSq) + ' sq ft (' + s.apronDepth + ' ft deep \u00D7 ' + apronWEff() + ' ft wide) \u00D7 ' + money(P.apronPerSqFt.mat), apronSq * P.apronPerSqFt.mat);
           addBuilt('Concrete apron, poured', fmt(apronSq) + ' sq ft \u00D7 ' + money(P.apronPerSqFt.built), apronSq * P.apronPerSqFt.built);
         }
 
@@ -3317,8 +3458,9 @@
           ['Soffit', (s.overhang && s.soffit !== 'none') ? (s.soffit === 'vented' ? 'Vented' : 'Solid') : 'None'],
           ['Gutters', s.gutters ? 'Yes' : 'No'],
           ['Cupola', s.cupola ? s.cupola + ' in' : 'None'],
-          ['Lean-to', s.leanto.side !== 'none' ? s.leanto.width + ' ft wide on the ' + s.leanto.side + ' side' : 'None'],
-          ['Porch', s.porch.depth ? s.porch.depth + ' ft deep across the front' : 'None'],
+          ['Lean-to', s.leanto.side !== 'none' ? s.leanto.width + ' ft wide \u00D7 ' + leanLenEff() + ' ft long on the ' + s.leanto.side + ' side (' + fmt(leanLenEff() * s.leanto.width) + ' sq ft)' : 'None'],
+          ['Porch', s.porch.depth ? s.porch.depth + ' ft deep \u00D7 ' + porchWEff() + ' ft wide across the front (' + fmt(porchWEff() * s.porch.depth) + ' sq ft)' : 'None'],
+          ['Total covered footprint', fmt(d.sqft + (s.leanto.side !== 'none' ? leanLenEff() * s.leanto.width : 0) + (s.porch.depth ? porchWEff() * s.porch.depth : 0)) + ' sq ft (main building + lean-to + porch)'],
           ['Eave lights', s.eavelights ? 'Yes, both eaves' : 'No'],
           ['Condensation control', s.dripStop ? 'Yes, membrane under roof steel' : 'No'],
           ['Ridge vent', s.ridgeVent ? 'Yes' : 'No'],
@@ -3347,7 +3489,7 @@
           ['Stone veneer wainscot', (s.stoneVeneer && s.wainscotOn) ? 'Yes, replaces steel wainscot' : 'No'],
           ['Weathervane', (s.weathervane !== 'none' && s.cupola > 0) ? s.weathervane.charAt(0).toUpperCase() + s.weathervane.slice(1) + ', on the cupola' : 'None'],
           ['Window grids', s.windowGrids ? 'Yes' : 'No'],
-          ['Concrete apron', s.apronDepth ? s.apronDepth + ' ft deep in front of the doors' : 'None']
+          ['Concrete apron', s.apronDepth ? s.apronDepth + ' ft deep \u00D7 ' + apronWEff() + ' ft wide in front of the doors' : 'None']
         ];
         return rows;
       }
@@ -3388,7 +3530,7 @@
         refreshPending = true;
         requestAnimationFrame(function () {
           refreshPending = false;
-          buildBarn(); updateDims(); updatePrice(); updateSteps();
+          buildBarn(); updateDims(); updatePrice(); updateSteps(); syncPieces();
         });
       }
 
@@ -3476,6 +3618,81 @@
       bindDim('wRange', 'wNum', 'width', 20, 80);
       bindDim('lRange', 'lNum', 'length', 24, 120);
       bindDim('hRange', 'hNum', 'height', 8, 20);
+
+      /* ---------- Size the Pieces wiring (barn) ---------- */
+      function bindPiece(rangeId, numId, get, set) {
+        var r = document.getElementById(rangeId), n = document.getElementById(numId);
+        if (!r || !n) return;
+        r.addEventListener('input', function () { set(parseFloat(r.value)); requestRefresh(); });
+        n.addEventListener('change', function () { set(parseFloat(n.value)); requestRefresh(); });
+      }
+      bindPiece('bpLeanWR', 'bpLeanWN',
+        function () { return state.leanto.width; },
+        function (v) { state.leanto.width = Math.max(8, Math.min(20, Math.round(v / 2) * 2 || 12)); });
+      bindPiece('bpLeanLenR', 'bpLeanLenN',
+        function () { return leanLenEff(); },
+        function (v) { v = Math.round(v / 2) * 2; state.leanto.len = (isNaN(v) || v <= 0 || v >= state.length) ? 0 : Math.max(8, v); });
+      bindPiece('bpPorchWR', 'bpPorchWN',
+        function () { return state.porch.width; },
+        function (v) { v = Math.round(v / 2) * 2; state.porch.width = (isNaN(v) || v <= 0 || v >= state.width) ? 0 : Math.max(8, v); });
+      bindPiece('bpApronWR', 'bpApronWN',
+        function () { return state.apronWidth; },
+        function (v) { v = Math.round(v / 2) * 2; state.apronWidth = (isNaN(v) || v <= 0 || v >= state.width) ? 0 : Math.max(8, v); });
+      bindPiece('bpPorchDR', 'bpPorchDN',
+        function () { return state.porch.depth; },
+        function (v) { state.porch.depth = isNaN(v) ? 0 : Math.max(0, Math.min(12, Math.round(v))); });
+      bindPiece('bpApronDR', 'bpApronDN',
+        function () { return state.apronDepth; },
+        function (v) { state.apronDepth = isNaN(v) ? 0 : Math.max(0, Math.min(12, Math.round(v))); });
+      function syncPieces() {
+        var s = state, d = derived();
+        function setPair(rId, nId, rangeVal, numVal) {
+          var r = document.getElementById(rId), n = document.getElementById(nId);
+          if (!r || !n) return;
+          if (document.activeElement !== r) r.value = rangeVal;
+          if (document.activeElement !== n) n.value = numVal;
+        }
+        var bm = document.getElementById('bpMainSq');
+        if (bm) bm.textContent = s.width + ' \u00D7 ' + s.length + ' ft \u00B7 ' + fmt(d.sqft) + ' sq ft';
+        setPair('bpLeanWR', 'bpLeanWN', s.leanto.width, s.leanto.width);
+        if (String(leanWidthEl.value) !== String(s.leanto.width)) leanWidthEl.value = String(s.leanto.width);
+        var ll = leanLenEff();
+        setPair('bpLeanLenR', 'bpLeanLenN', ll, ll);
+        var leanSq = s.leanto.side !== 'none' ? ll * s.leanto.width : 0;
+        var ls = document.getElementById('bpLeanSq'); if (ls) ls.textContent = fmt(leanSq) + ' sq ft';
+        var ln = document.getElementById('bpLeanNote');
+        if (ln) ln.textContent = s.leanto.side === 'none' ? '\u2014 pick a side (Left / Right) in Materials & Extras to add it' : (s.leanto.len > 0 && s.leanto.len < s.length ? '\u2014 sized shorter than the barn' : '\u2014 full length of the barn');
+        var pw = porchWEff();
+        setPair('bpPorchWR', 'bpPorchWN', s.porch.width, s.porch.width);
+        setPair('bpPorchDR', 'bpPorchDN', s.porch.depth, s.porch.depth);
+        setPair('bpApronDR', 'bpApronDN', s.apronDepth, s.apronDepth);
+        if (typeof markSegByKey === 'function') { markSegByKey('porch.depth'); markSegByKey('apronDepth'); }
+        var ps = document.getElementById('bpPorchSq'); if (ps) ps.textContent = fmt(s.porch.depth ? pw * s.porch.depth : 0) + ' sq ft';
+        var pn = document.getElementById('bpPorchNote');
+        if (pn) pn.textContent = s.porch.depth ? (s.porch.width > 0 ? '\u2014 ' + pw + ' ft wide \u00D7 ' + s.porch.depth + ' ft deep' : '\u2014 full width \u00D7 ' + s.porch.depth + ' ft deep') : '\u2014 set a porch depth above to add it';
+        var aw = apronWEff();
+        setPair('bpApronWR', 'bpApronWN', s.apronWidth, s.apronWidth);
+        var as = document.getElementById('bpApronSq'); if (as) as.textContent = fmt(s.apronDepth ? aw * s.apronDepth : 0) + ' sq ft';
+        var lt = document.getElementById('bpLoftTxt');
+        if (lt) lt.textContent = s.loftPct > 0
+          ? 'about ' + Math.max(6, Math.round(s.length * s.loftPct / 100)) + ' ft deep from the back wall \u00B7 ' + fmt(d.sqft * s.loftPct / 100) + ' sq ft of loft'
+          : 'No loft picked';
+        var tot = document.getElementById('bpTotal');
+        if (tot) tot.innerHTML = '<b>Total covered footprint: ' + fmt(d.sqft + leanSq + (s.porch.depth ? pw * s.porch.depth : 0)) + ' sq ft</b> \u2014 main building ' + fmt(d.sqft) + ' + lean-to ' + fmt(leanSq) + ' + porch ' + fmt(s.porch.depth ? pw * s.porch.depth : 0) + ' sq ft.';
+      }
+
+      /* ---------- Black Farmhouse style (barn) ---------- */
+      document.getElementById('bfStyleBtn').addEventListener('click', function () {
+        state.colors.siding = '#1d1d1f'; state.colors.roof = '#1d1d1f'; state.colors.trim = '#1d1d1f';
+        state.roofing = 'metal'; state.standingSeam = true; state.wainscotOn = true; state.stoneVeneer = true;
+        ['roof', 'siding', 'trim', 'wainscot'].forEach(function (part) {
+          var holder = document.getElementById('sw-' + part);
+          holder.querySelectorAll('.sw').forEach(function (x, i) { x.classList.toggle('on', COLORS[i] && COLORS[i].hex === state.colors[part]); });
+          document.getElementById('name-' + part).textContent = colorName(state.colors[part]);
+        });
+        markSegByKey('roofing'); markSegByKey('standingSeam'); markSegByKey('stoneVeneer'); markSegByKey('wainscotOn');
+        requestRefresh();
+      });
 
       document.getElementById('presets').addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
@@ -3605,7 +3822,7 @@
       });
 
       /* ---------- init ---------- */
-      updateDims(); updatePrice(); updateSteps();
+      updateDims(); updatePrice(); updateSteps(); syncPieces();
       function startThree() {
         try {
           if (window.THREE) initThree();
@@ -3648,14 +3865,18 @@
       var active = 'barn';
       var barnSnap = null; // snapshot of barn price sheet + dims so switching back restores it exactly
 
-      var H = { w: 30, l: 40, stories: 1, beds: 3, baths: 2, roofStyle: 'gable', pitch: 6, roofMat: 'shingle', siding: 'vinyl', color: '#8e2f26', colorName: 'Barn Red', found: 'slab', porch: 'front', garage: 0, finish: 'standard', kitchen: 'standard', heat: 'pump', windows: 10, doors: 2, strategy: 'standard', plan: null };
-      var G = { w: 24, l: 24, h: 9, doors: 2, doorSize: '16x7', walk: 1, windows: 2, roof: 'gable', color: '#8e2f26', slab: 'conc4', elec: 'basic' };
-      var S = { w: 10, l: 12, door: 'double', windows: 1, ramp: 'yes', loft: 'yes', roof: 'shingle', color: '#c2a878', base: 'gravel' };
-      var C = { w: 18, l: 20, h: 10, style: 'free', roofMat: 'metal', color: '#c9ced2', pad: 'gravel', sides: 0 };
-      var B = { w: 40, l: 60, livePct: 40, beds: 2, baths: 2, finish: 'standard', doors: 2, color: '#8e2f26', porch: 'front' };
+      var H = { w: 30, l: 40, stories: 1, beds: 3, baths: 2, roofStyle: 'gable', pitch: 6, roofMat: 'shingle', siding: 'vinyl', color: '#8e2f26', colorName: 'Barn Red', found: 'slab', porch: 'front', garage: 0, finish: 'standard', kitchen: 'standard', heat: 'pump', windows: 10, doors: 2, strategy: 'standard', plan: null,
+        garageW: 20, garageD: 24, porchW: 0, porchD: 0,
+        wing: false, wingW: 14, wingL: 24, wingUse: 'family',
+        guest: false, guestW: 24, guestL: 30, styleBF: false };
+      var G = { w: 24, l: 24, h: 9, doors: 2, doorSize: '16x7', walk: 1, windows: 2, roof: 'gable', color: '#8e2f26', slab: 'conc4', elec: 'basic', bump: 'off', bumpW: 12, bumpL: 16 };
+      var S = { w: 10, l: 12, door: 'double', windows: 1, ramp: 'yes', rampLen: 5, loft: 'yes', roof: 'shingle', color: '#c2a878', base: 'gravel', lean: 'off', leanW: 6, leanL: 8 };
+      var C = { w: 18, l: 20, h: 10, style: 'free', roofMat: 'metal', color: '#c9ced2', pad: 'gravel', sides: 0, store: 'off', storeW: 8, storeL: 10 };
+      var B = { w: 40, l: 60, livePct: 40, liveLen: 24, beds: 2, baths: 2, finish: 'standard', doors: 2, color: '#8e2f26', porch: 'front' };
+      function bLivePct() { return Math.round(B.liveLen / B.l * 100); }
 
       var HOUSE_COLORS = [
-        { name: 'Barn Red', hex: '#8e2f26' }, { name: 'Charcoal', hex: '#33373b' }, { name: 'Bright White', hex: '#eef0ee' },
+        { name: 'Barn Red', hex: '#8e2f26' }, { name: 'Charcoal', hex: '#33373b' }, { name: 'Black', hex: '#1d1d1f' }, { name: 'Bright White', hex: '#eef0ee' },
         { name: 'Light Gray', hex: '#b7bcbf' }, { name: 'Forest Green', hex: '#2e4a38' }, { name: 'Ocean Blue', hex: '#2c4a6b' },
         { name: 'Slate Blue', hex: '#54687c' }, { name: 'Tan', hex: '#c2a878' }, { name: 'Clay', hex: '#a9744f' }, { name: 'Brown', hex: '#5b4232' }
       ];
@@ -3707,12 +3928,29 @@
       var FLOOR_RATES = { basic: { m: 4, l: 2.5 }, standard: { m: 6, l: 3 }, premium: { m: 9, l: 4 } };
       var FRAME_RATES = { basic: { m: 13, l: 11 }, standard: { m: 14, l: 12 }, premium: { m: 16, l: 13 } };
       var HEAT_RATES = { forced: { m: 6500, l: 3500, n: 'Forced air furnace + ducts' }, pump: { m: 8000, l: 4000, n: 'Heat pump system' }, radiant: { m: 11000, l: 6000, n: 'Radiant floor heat system' } };
+      /* ---------- house piece sizes (Size the Pieces) ----------
+         Garage and porch keep their long-standing flat prices at their
+         standard sizes; making a piece bigger or smaller adjusts from
+         that base by the sq ft difference, so defaults never move.
+         The wing and the guest house are pure additions: their sq ft
+         flows into living space, footprint, walls and roof. */
+      var GARAGE_BASE = { 1: { w: 12, d: 20, m: 12000, l: 8000 }, 2: { w: 20, d: 24, m: 20000, l: 13000 }, 3: { w: 50, d: 24, m: 50400, l: 33600 } };
+      function garageSq() { return H.garage ? H.garageW * H.garageD : 0; }
+      function porchDefSq() { return H.porch === 'wrap' ? (H.w + 10) * 7 : H.w * 0.7 * 7; }
+      function porchWEff() { return H.porchW > 0 ? H.porchW : (H.porch === 'wrap' ? H.w + 10 : Math.round(H.w * 0.7)); }
+      function porchDEff() { return H.porchD > 0 ? H.porchD : 7; }
+      function porchSqEff() { return H.porch === 'none' ? 0 : porchWEff() * porchDEff(); }
+      function wingSq() { return H.wing ? H.wingW * H.wingL : 0; }
+      function guestSq() { return H.guest ? H.guestW * H.guestL : 0; }
       function houseDerived() {
-        var foot = H.w * H.l, living = foot * H.stories;
+        var mainFoot = H.w * H.l, wSq = wingSq(), gSq = guestSq();
+        var foot = mainFoot + wSq + gSq, living = mainFoot * H.stories + wSq + gSq;
         var wallH = 9 * H.stories, perim = 2 * (H.w + H.l);
         var wallArea = perim * wallH + H.w * (H.w / 2) * (H.pitch / 12);
+        if (wSq) wallArea += (H.wingL + 2 * H.wingW) * 9;
+        if (gSq) wallArea += 2 * (H.guestW + H.guestL) * 9;
         var roofArea = foot * 1.35;
-        return { foot: foot, living: living, wallArea: wallArea, roofArea: roofArea, perim: perim };
+        return { foot: foot, living: living, wallArea: wallArea, roofArea: roofArea, perim: perim, mainFoot: mainFoot, wingSq: wSq, guestSq: gSq };
       }
       function housePrice() {
         var d = houseDerived(), lines = [];
@@ -3740,12 +3978,26 @@
         var HT = HEAT_RATES[H.heat];
         lines.push(L('Heating \u2014 ' + HT.n, 'whole house', HT.m + d.living * 0.8, HT.l + d.living * 0.4));
         lines.push(L('Interior trim, doors and paint', fmt(d.living) + ' sq ft', d.living * 3, d.living * 4));
-        if (H.porch === 'front') lines.push(L('Front porch (posts, roof, deck)', 'flat', 4500, 2500));
-        if (H.porch === 'wrap') lines.push(L('Wrap-around porch (posts, roof, deck)', 'flat', 11000, 6000));
-        if (H.garage === 1) lines.push(L('Attached 1-car garage (shell, slab, one overhead door)', 'flat', 12000, 8000));
-        if (H.garage === 2) lines.push(L('Attached 2-car garage (shell, slab, doors)', 'flat', 20000, 13000));
+        if (H.porch !== 'none') {
+          var pBase = H.porch === 'wrap' ? { m: 11000, l: 6000 } : { m: 4500, l: 2500 };
+          var pDelta = porchSqEff() - porchDefSq();
+          lines.push(L((H.porch === 'wrap' ? 'Wrap-around porch' : 'Front porch') + ' \u2014 ' + porchWEff() + ' \u00D7 ' + porchDEff() + ' ft (posts, roof, deck)', fmt(porchSqEff()) + ' sq ft', pBase.m + pDelta * 30, pBase.l + pDelta * 17));
+        }
+        if (H.garage > 0) {
+          var gb2 = GARAGE_BASE[H.garage] || GARAGE_BASE[2];
+          var gSqA = garageSq(), gDelta = gSqA - gb2.w * gb2.d;
+          lines.push(L('Attached ' + H.garage + '-car garage \u2014 ' + H.garageW + ' \u00D7 ' + H.garageD + ' ft (shell, slab, ' + (H.garage === 3 ? 'glass-panel doors' : 'overhead door(s)') + ')', fmt(gSqA) + ' sq ft', gb2.m + gDelta * 45, gb2.l + gDelta * 30));
+        }
+        if (H.guest) {
+          lines.push(L('Guest house kitchen (cabinets, counters, sink)', 'flat', 8000, 3000));
+          lines.push(L('Guest house bathroom \u2014 full (tub/shower, toilet, vanity)', '1 \u00D7 full bath', 4500, 3500));
+        }
+        if (H.styleBF) lines.push(L('Stone accents \u2014 stone wainscot band + stone chimney (Black Farmhouse style)', 'flat', 3800, 2200));
+        var dimsT = fmt(d.living) + ' sq ft of living space \u00B7 ' + fmt(d.foot) + ' sq ft footprint \u00B7 ' + H.finish + ' finish';
+        if (d.wingSq) dimsT += ' \u00B7 incl. rear wing ' + fmt(d.wingSq) + ' sq ft';
+        if (d.guestSq) dimsT += ' \u00B7 incl. guest house ' + fmt(d.guestSq) + ' sq ft';
         return sumRes('House \u2014 ' + H.w + ' \u00D7 ' + H.l + ' ft, ' + H.stories + (H.stories === 2 ? ' stories' : ' story') + ', ' + H.beds + ' bed / ' + String(H.baths).replace('.5', '\u00BD') + ' bath',
-          fmt(d.living) + ' sq ft of living space \u00B7 ' + fmt(d.foot) + ' sq ft footprint \u00B7 ' + H.finish + ' finish', d.living, lines);
+          dimsT, d.living, lines);
       }
       function houseSpec() {
         var d = houseDerived();
@@ -3754,10 +4006,13 @@
           ['Bedrooms / bathrooms', H.beds + ' bed \u00B7 ' + String(H.baths).replace('.5', ' and a half') + ' bath'],
           ['Roof', H.roofStyle + ', ' + H.pitch + '/12, ' + ROOF_RATES[H.roofMat].n.toLowerCase()],
           ['Siding', SIDING_RATES[H.siding].n + ' \u2014 ' + H.colorName],
-          ['Foundation', FOUND_RATES[H.found].n], ['Porch', H.porch === 'none' ? 'None' : (H.porch === 'front' ? 'Front porch' : 'Wrap-around porch')],
-          ['Attached garage', H.garage ? H.garage + '-car' : 'None'], ['Finish / kitchen', H.finish + ' finish \u00B7 ' + H.kitchen + ' kitchen'],
+          ['Foundation', FOUND_RATES[H.found].n], ['Porch', H.porch === 'none' ? 'None' : ((H.porch === 'front' ? 'Front porch' : 'Wrap-around porch') + ' \u2014 ' + porchWEff() + ' \u00D7 ' + porchDEff() + ' ft (' + fmt(porchSqEff()) + ' sq ft)')],
+          ['Attached garage', H.garage ? H.garage + '-car \u2014 ' + H.garageW + ' \u00D7 ' + H.garageD + ' ft (' + fmt(garageSq()) + ' sq ft)' : 'None'], ['Finish / kitchen', H.finish + ' finish \u00B7 ' + H.kitchen + ' kitchen'],
           ['Heating', HEAT_RATES[H.heat].n], ['Windows / exterior doors', H.windows + ' windows \u00B7 ' + H.doors + ' doors']
         ];
+        if (H.wing) rows.push(['Rear wing', H.wingL + ' \u00D7 ' + H.wingW + ' ft off the back \u2014 ' + ({ family: 'family room', suite: 'suite + its own bath', beds: 'two bedrooms' })[H.wingUse] + ' (' + fmt(wingSq()) + ' sq ft of living space)']);
+        if (H.guest) rows.push(['Guest house', 'Detached ' + H.guestL + ' \u00D7 ' + H.guestW + ' ft \u2014 own bedroom, bath, kitchen and living room (' + fmt(guestSq()) + ' sq ft) \u00B7 totals: ' + (H.beds + 1) + ' bed / ' + (Math.floor(H.baths) + 1) + ' bath counting the guest house']);
+        if (H.styleBF) rows.push(['Style', 'Black Farmhouse \u2014 black siding, black standing-seam metal roof, stone wainscot + chimney, timber porch posts, wood front door']);
         if (H.plan && ranchPlanById(H.plan)) rows.splice(1, 0, ['Floor plan', ranchPlanById(H.plan).name + ' (ranch)']);
         else if (H.strategy && H.strategy !== 'standard') rows.splice(1, 0, ['Floor plan', 'Custom ranch layout']);
         return rows;
@@ -3774,21 +4029,23 @@
         if (G.slab !== 'gravel') lines.push(L(G.slab === 'conc6' ? 'Concrete slab, 6 in, poured' : 'Concrete slab, 4 in, poured', fmt(sq) + ' sq ft', sq * 1.2, sq * (G.slab === 'conc6' ? 8.3 : 5.05)));
         else lines.push(L('Gravel floor, placed and compacted', fmt(sq) + ' sq ft', sq * 1.85, sq * 0.75));
         if (G.elec !== 'none') { var e = G.elec === 'shop' ? { m: 3.5, l: 2.5 } : { m: 2, l: 1.5 }; lines.push(L('Electric package (' + G.elec + ')', fmt(sq) + ' sq ft', sq * e.m, sq * e.l)); }
-        return sumRes('Garage \u2014 ' + G.w + ' \u00D7 ' + G.l + ' ft, ' + G.h + ' ft walls', fmt(sq) + ' sq ft \u00B7 ' + G.doors + ' overhead door(s)', sq, lines);
+        if (G.bump === 'on') { var bsq = G.bumpW * G.bumpL; lines.push(L('Storage bump-out / lean-to \u2014 ' + G.bumpW + ' \u00D7 ' + G.bumpL + ' ft', fmt(bsq) + ' sq ft', bsq * 10.5, bsq * 6)); }
+        return sumRes('Garage \u2014 ' + G.w + ' \u00D7 ' + G.l + ' ft, ' + G.h + ' ft walls', fmt(sq) + ' sq ft \u00B7 ' + G.doors + ' overhead door(s)' + (G.bump === 'on' ? ' \u00B7 + ' + fmt(G.bumpW * G.bumpL) + ' sq ft bump-out' : ''), sq, lines);
       }
-      function garageSpec() { return [['Structure', 'Garage'], ['Size', G.w + ' \u00D7 ' + G.l + ' ft, ' + G.h + ' ft walls'], ['Overhead doors', G.doors + ' \u00D7 ' + G.doorSize.replace('x', ' \u00D7 ') + ' ft'], ['Walk-in doors', String(G.walk)], ['Windows', String(G.windows)], ['Roof', G.roof], ['Slab', G.slab === 'gravel' ? 'Gravel' : 'Concrete ' + G.slab.slice(-1) + ' in'], ['Electric', G.elec]]; }
+      function garageSpec() { var rows = [['Structure', 'Garage'], ['Size', G.w + ' \u00D7 ' + G.l + ' ft, ' + G.h + ' ft walls'], ['Overhead doors', G.doors + ' \u00D7 ' + G.doorSize.replace('x', ' \u00D7 ') + ' ft'], ['Walk-in doors', String(G.walk)], ['Windows', String(G.windows)], ['Roof', G.roof], ['Slab', G.slab === 'gravel' ? 'Gravel' : 'Concrete ' + G.slab.slice(-1) + ' in'], ['Electric', G.elec]]; if (G.bump === 'on') rows.push(['Storage bump-out', G.bumpW + ' \u00D7 ' + G.bumpL + ' ft lean-to on the side (' + fmt(G.bumpW * G.bumpL) + ' sq ft)']); return rows; }
       function shedPrice() {
         var sq = S.w * S.l, lines = [];
         lines.push(L('Shed kit, materials \u2014 framing, siding, trim', fmt(sq) + ' sq ft', sq * 16, sq * 9));
         lines.push(L(S.roof === 'metal' ? 'Metal roof panels' : 'Shingle roof', fmt(sq * 1.3) + ' sq ft of roof', sq * 1.3 * (S.roof === 'metal' ? 5 : 4), sq * 1.3 * 2));
         lines.push(L('Doors \u2014 ' + (S.door === 'single' ? 'single' : 'double'), 'flat', S.door === 'single' ? 220 : 380, 120));
         if (S.windows) lines.push(L('Windows', S.windows + ' window(s)', S.windows * 180, S.windows * 50));
-        if (S.ramp === 'yes' || S.door === 'ramp') lines.push(L('Equipment ramp', 'flat', 240, 80));
+        if (S.ramp === 'yes' || S.door === 'ramp') lines.push(L('Equipment ramp \u2014 ' + S.rampLen + ' ft long', 'flat', 240 * S.rampLen / 5, 80 * S.rampLen / 5));
+        if (S.lean === 'on') { var lsq2 = S.leanW * S.leanL; lines.push(L('Lean-to addition \u2014 ' + S.leanW + ' \u00D7 ' + S.leanL + ' ft (posts + roof)', fmt(lsq2) + ' sq ft', lsq2 * 9, lsq2 * 5)); }
         if (S.loft === 'yes') lines.push(L('Loft shelf / storage loft', 'flat', 260, 110));
         lines.push(L(S.base === 'conc' ? 'Concrete slab base' : (S.base === 'skid' ? 'Treated skid base' : 'Gravel pad base'), fmt(sq) + ' sq ft', sq * (S.base === 'conc' ? 5 : 1.5), sq * (S.base === 'conc' ? 3 : 0.8)));
         return sumRes('Shed \u2014 ' + S.w + ' \u00D7 ' + S.l + ' ft', fmt(sq) + ' sq ft', sq, lines);
       }
-      function shedSpec() { return [['Structure', 'Shed'], ['Size', S.w + ' \u00D7 ' + S.l + ' ft'], ['Doors', S.door], ['Windows', String(S.windows)], ['Ramp', S.ramp], ['Loft shelf', S.loft], ['Roof', S.roof], ['Base', S.base]]; }
+      function shedSpec() { var rows = [['Structure', 'Shed'], ['Size', S.w + ' \u00D7 ' + S.l + ' ft'], ['Doors', S.door], ['Windows', String(S.windows)], ['Ramp', (S.ramp === 'yes' || S.door === 'ramp') ? S.rampLen + ' ft long' : 'None'], ['Loft shelf', S.loft], ['Roof', S.roof], ['Base', S.base]]; if (S.lean === 'on') rows.push(['Lean-to addition', S.leanW + ' \u00D7 ' + S.leanL + ' ft on the side (' + fmt(S.leanW * S.leanL) + ' sq ft)']); return rows; }
       function carportPrice() {
         var sq = C.w * C.l, posts = 2 * (Math.ceil(C.l / 10) + 1), lines = [];
         lines.push(L('Posts, beams and hardware', posts + ' posts', posts * 210, posts * 120));
@@ -3796,11 +4053,12 @@
         if (C.pad === 'conc') lines.push(L('Concrete pad, poured', fmt(sq) + ' sq ft', sq * 1.2, sq * 5.05));
         if (C.pad === 'gravel') lines.push(L('Gravel pad, placed and compacted', fmt(sq) + ' sq ft', sq * 1.85, sq * 0.75));
         if (C.sides > 0) lines.push(L('Side panels (' + C.sides + ' side' + (C.sides > 1 ? 's' : '') + ' closed)', fmt(C.l * C.h * C.sides) + ' sq ft', C.l * C.h * C.sides * 4.2, C.l * C.h * C.sides * 1.8));
+        if (C.store === 'on') { var csq2 = C.storeW * C.storeL; lines.push(L('Enclosed storage room \u2014 ' + C.storeW + ' \u00D7 ' + C.storeL + ' ft (walls, door, roof tie-in)', fmt(csq2) + ' sq ft', csq2 * 13, csq2 * 7)); }
         return sumRes('Carport / Lean-to \u2014 ' + C.w + ' \u00D7 ' + C.l + ' ft, ' + C.h + ' ft clear', fmt(sq) + ' sq ft covered \u00B7 ' + posts + ' posts \u00B7 open sides: ' + (2 - C.sides), sq, lines);
       }
-      function carportSpec() { return [['Structure', 'Carport / Lean-to'], ['Size', C.w + ' \u00D7 ' + C.l + ' ft, ' + C.h + ' ft clear height'], ['Style', C.style === 'free' ? 'Free-standing, slight slope' : (C.style === 'attached' ? 'Attached lean-to' : 'Free-standing gable')], ['Roof', C.roofMat], ['Pad', C.pad], ['Side panels', String(C.sides) + ' side(s) closed']]; }
+      function carportSpec() { var rows = [['Structure', 'Carport / Lean-to'], ['Size', C.w + ' \u00D7 ' + C.l + ' ft, ' + C.h + ' ft clear height'], ['Style', C.style === 'free' ? 'Free-standing, slight slope' : (C.style === 'attached' ? 'Attached lean-to' : 'Free-standing gable')], ['Roof', C.roofMat], ['Pad', C.pad], ['Side panels', String(C.sides) + ' side(s) closed']]; if (C.store === 'on') rows.push(['Storage room', 'Enclosed ' + C.storeW + ' \u00D7 ' + C.storeL + ' ft at one end (' + fmt(C.storeW * C.storeL) + ' sq ft)']); return rows; }
       function barndoPrice() {
-        var sq = B.w * B.l, live = sq * B.livePct / 100, shop = sq - live, lines = [];
+        var sq = B.w * B.l, live = B.w * B.liveLen, shop = sq - live, lines = [];
         lines.push(L('Barn shell, materials \u2014 posts, trusses, steel roof & siding', fmt(sq) + ' sq ft', sq * 12.25, sq * 8));
         lines.push(L('Concrete slab, 4 in, poured (whole building)', fmt(sq) + ' sq ft', sq * 1.2, sq * 5.05));
         lines.push(L('Shop overhead doors, 12 \u00D7 12 ft', B.doors + ' door(s)', B.doors * 2950, B.doors * 300));
@@ -3813,9 +4071,9 @@
         lines.push(L('Heating / cooling for living quarters', 'flat', 9000, 4500));
         if (B.porch === 'front') lines.push(L('Front porch at living end', 'flat', 4500, 2500));
         if (B.porch === 'wrap') lines.push(L('Wrap-around porch', 'flat', 11000, 6000));
-        return sumRes('Barndominium \u2014 ' + B.w + ' \u00D7 ' + B.l + ' ft', fmt(sq) + ' sq ft total \u00B7 ' + fmt(live) + ' sq ft living (' + B.livePct + '%) \u00B7 ' + fmt(shop) + ' sq ft shop', sq, lines);
+        return sumRes('Barndominium \u2014 ' + B.w + ' \u00D7 ' + B.l + ' ft', fmt(sq) + ' sq ft total \u00B7 ' + fmt(live) + ' sq ft living (' + bLivePct() + '%) \u00B7 ' + fmt(shop) + ' sq ft shop', sq, lines);
       }
-      function barndoSpec() { var sq = B.w * B.l; return [['Structure', 'Barndominium / Workshop'], ['Size', B.w + ' \u00D7 ' + B.l + ' ft (' + fmt(sq) + ' sq ft)'], ['Living share', B.livePct + '% \u2014 ' + fmt(sq * B.livePct / 100) + ' sq ft living, ' + fmt(sq - sq * B.livePct / 100) + ' sq ft shop'], ['Bedrooms / bathrooms', B.beds + ' bed \u00B7 ' + String(B.baths).replace('.5', ' and a half') + ' bath'], ['Finish level', B.finish], ['Shop overhead doors', String(B.doors)], ['Porch', B.porch]]; }
+      function barndoSpec() { var sq = B.w * B.l; return [['Structure', 'Barndominium / Workshop'], ['Size', B.w + ' \u00D7 ' + B.l + ' ft (' + fmt(sq) + ' sq ft)'], ['Living section', B.liveLen + ' ft of the ' + B.l + ' ft length (' + bLivePct() + '%) \u2014 ' + fmt(B.w * B.liveLen) + ' sq ft living, ' + fmt(sq - B.w * B.liveLen) + ' sq ft shop'], ['Bedrooms / bathrooms', B.beds + ' bed \u00B7 ' + String(B.baths).replace('.5', ' and a half') + ' bath'], ['Finish level', B.finish], ['Shop overhead doors', String(B.doors)], ['Porch', B.porch]]; }
       /* ---------- BLUEPRINT generation ---------- */
       // Rooms are packed on a simple grid: living zone on the left, sleeping zone on the right.
       function roomRect(x, y, w, h, name, sub, fill) {
@@ -3830,21 +4088,30 @@
         if (horiz) return '<g stroke="#9fd8ff" stroke-width="2"><line x1="' + x + '" y1="' + y + '" x2="' + (x + w) + '" y2="' + y + '"/><line x1="' + x + '" y1="' + (y - 4) + '" x2="' + (x + w) + '" y2="' + (y - 4) + '"/><line x1="' + x + '" y1="' + (y + 4) + '" x2="' + (x + w) + '" y2="' + (y + 4) + '"/></g>';
         return '<g stroke="#9fd8ff" stroke-width="2"><line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="' + (y + w) + '"/><line x1="' + (x - 4) + '" y1="' + y + '" x2="' + (x - 4) + '" y2="' + (y + w) + '"/><line x1="' + (x + 4) + '" y1="' + y + '" x2="' + (x + 4) + '" y2="' + (y + w) + '"/></g>';
       }
-      function planFrame(W, L, title, inner) {
-        var sc = Math.min(860 / L, 560 / W); // px per ft, length runs horizontally
+      /* planFrame draws the blueprint shell. Optional ext = { top, bot, outline }:
+         top/bot are extra feet of plan depth above the back edge / below the
+         front edge (the rear wing lives up there, at negative fy), and outline
+         (mx, myMain, pw, ph, sc) returns a custom outline path instead of the
+         plain rectangle — the wing union outline and the L-shaped notch. */
+      function planFrame(W, L, title, inner, ext) {
+        var topFt = ext ? (ext.top || 0) : 0, botFt = ext ? (ext.bot || 0) : 0;
+        var sc = Math.min(860 / L, 560 / (W + topFt + botFt)); // px per ft, length runs horizontally
         var pw = L * sc, ph = W * sc, mx = 70, my = 56;
-        var vw = pw + mx * 2, vh = ph + my * 2 + 26;
+        var topPx = topFt * sc, botPx = botFt * sc, myM = my + topPx, phT = ph + topPx + botPx;
+        var vw = pw + mx * 2, vh = phT + my * 2 + 26;
         var grid = '';
-        for (var gx = mx; gx < mx + pw; gx += sc) grid += '<line x1="' + gx + '" y1="' + my + '" x2="' + gx + '" y2="' + (my + ph) + '" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>';
-        for (var gy = my; gy < my + ph; gy += sc) grid += '<line x1="' + mx + '" y1="' + gy + '" x2="' + (mx + pw) + '" y2="' + gy + '" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>';
+        for (var gx = mx; gx < mx + pw; gx += sc) grid += '<line x1="' + gx + '" y1="' + my + '" x2="' + gx + '" y2="' + (my + phT) + '" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>';
+        for (var gy = my; gy < my + phT; gy += sc) grid += '<line x1="' + mx + '" y1="' + gy + '" x2="' + (mx + pw) + '" y2="' + gy + '" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>';
         var dims = '<g stroke="#ffd98a" stroke-width="1.4" fill="#ffd98a" font-family="Barlow, sans-serif">'
-          + '<line x1="' + mx + '" y1="' + (my + ph + 26) + '" x2="' + (mx + pw) + '" y2="' + (my + ph + 26) + '"/><text x="' + (mx + pw / 2) + '" y="' + (my + ph + 48) + '" font-size="15" font-weight="700" text-anchor="middle" fill="#ffd98a" stroke="none">' + L + ' ft (length)</text>'
-          + '<line x1="' + (mx - 28) + '" y1="' + my + '" x2="' + (mx - 28) + '" y2="' + (my + ph) + '"/><text x="' + (mx - 40) + '" y="' + (my + ph / 2) + '" font-size="15" font-weight="700" text-anchor="middle" fill="#ffd98a" stroke="none" transform="rotate(-90 ' + (mx - 40) + ' ' + (my + ph / 2) + ')">' + W + ' ft (width)</text></g>';
+          + '<line x1="' + mx + '" y1="' + (myM + ph + botPx + 26) + '" x2="' + (mx + pw) + '" y2="' + (myM + ph + botPx + 26) + '"/><text x="' + (mx + pw / 2) + '" y="' + (myM + ph + botPx + 48) + '" font-size="15" font-weight="700" text-anchor="middle" fill="#ffd98a" stroke="none">' + L + ' ft (length)</text>'
+          + '<line x1="' + (mx - 28) + '" y1="' + myM + '" x2="' + (mx - 28) + '" y2="' + (myM + ph) + '"/><text x="' + (mx - 40) + '" y="' + (myM + ph / 2) + '" font-size="15" font-weight="700" text-anchor="middle" fill="#ffd98a" stroke="none" transform="rotate(-90 ' + (mx - 40) + ' ' + (myM + ph / 2) + ')">' + W + ' ft (width)</text></g>';
+        var outline = (ext && ext.outline) ? ext.outline(mx, myM, pw, ph, sc)
+          : '<rect x="' + mx + '" y="' + myM + '" width="' + pw + '" height="' + ph + '" fill="none" stroke="#ffffff" stroke-width="4"/>';
         return '<svg viewBox="0 0 ' + vw + ' ' + vh + '" role="img" aria-label="' + esc(title) + '" xmlns="http://www.w3.org/2000/svg">'
           + '<rect width="' + vw + '" height="' + vh + '" fill="#17457c"/>'
           + '<text x="' + mx + '" y="30" fill="#ffffff" font-size="19" font-weight="700" font-family="Barlow Condensed, sans-serif">' + esc(title) + '</text>'
-          + grid + '<rect x="' + mx + '" y="' + my + '" width="' + pw + '" height="' + ph + '" fill="none" stroke="#ffffff" stroke-width="4"/>'
-          + inner(mx, my, pw, ph, sc) + dims + '</svg>';
+          + grid + outline
+          + inner(mx, myM, pw, ph, sc) + dims + '</svg>';
       }
       function ftLabel(wFt, hFt) { return Math.round(wFt) + ' \u00D7 ' + Math.round(hFt) + ' ft'; }
       /* ---------- HOUSE LAYOUT (single source of truth) ----------
@@ -3852,7 +4119,7 @@
          segments for one floor, in plan fractions (fx along length,
          fy along width). The Blueprint SVG and the 3D Inside / Cutaway
          interior are BOTH built from this data, so they always match. */
-      function houseLayout(floor) {
+      function houseLayoutMain(floor) {
         if (floor === 1 && H.stories === 1 && H.strategy && H.strategy !== 'standard') return ranchLayout(H.strategy);
         var rooms = [], doors = [], walls = [];
         var full = Math.floor(H.baths), half = (H.baths % 1) ? 1 : 0;
@@ -3909,10 +4176,50 @@
         }
         return { rooms: rooms, doors: doors, walls: walls };
       }
+      /* ---------- REAR WING piece ----------
+         The wing hangs off the back wall (fy < 0 in plan fractions, so the
+         same fraction math drives the Blueprint, the interior walls and the
+         furniture): wingL ft along the back at the right end, wingW ft deep.
+         Its rooms are real living space — sq ft flows through houseDerived. */
+      function appendWing(lay) {
+        var fx0 = 1 - H.wingL / H.l, fw = H.wingL / H.l, fh = H.wingW / H.w, BATHFILL = 'rgba(159,216,255,0.13)';
+        function R(fx, fy, fw2, fh2, name, sub, fill, kind) { lay.rooms.push({ fx: fx, fy: fy, fw: fw2, fh: fh2, name: name, sub: sub || ftLabel(H.l * fw2, H.w * fh2), fill: fill || null, kind: kind }); }
+        if (H.wingUse === 'suite') {
+          R(fx0, -fh, fw * 0.64, fh, 'WING SUITE', null, null, 'bed');
+          R(fx0 + fw * 0.64, -fh, fw * 0.36, fh, 'WING BATH', null, BATHFILL, 'bath');
+          lay.doors.push({ fx: fx0 + fw * 0.64, fy: -fh, wall: 'v', offFt: 0.4, hide: true });
+          lay.walls.push({ axis: 'v', at: fx0 + fw * 0.64, from: -fh, to: 0, gaps: [{ cFt: -fh * H.w / 2, wFt: 3, hFt: 6.8 }] });
+        } else if (H.wingUse === 'beds') {
+          R(fx0, -fh, fw * 0.5, fh, 'WING BEDROOM 1', null, null, 'bed');
+          R(fx0 + fw * 0.5, -fh, fw * 0.5, fh, 'WING BEDROOM 2', null, null, 'bed');
+          lay.doors.push({ fx: fx0 + fw * 0.5, fy: -fh, wall: 'v', offFt: 0.4, hide: true });
+          lay.walls.push({ axis: 'v', at: fx0 + fw * 0.5, from: -fh, to: 0, gaps: [{ cFt: -fh * H.w / 2, wFt: 3, hFt: 6.8 }] });
+        } else {
+          R(fx0, -fh, fw, fh, 'FAMILY ROOM \u2014 WING', null, null, 'family');
+        }
+        return lay;
+      }
+      function houseLayout(floor) {
+        var lay = houseLayoutMain(floor);
+        if (floor === 1 && H.wing) appendWing(lay);
+        return lay;
+      }
       function housePlan(floor) {
         var isF2 = H.stories === 2 && floor === 2;
+        if (!isF2 && H.strategy === 'blackfarm' && H.stories === 1) return blackfarmPlan();
         var lay = houseLayout(floor);
         var title = isF2 ? 'HOUSE \u2014 FLOOR 2 (bedrooms up)' : (H.stories === 2 ? 'HOUSE \u2014 FLOOR 1 (living down)' : (H.plan && ranchPlanById(H.plan) ? ranchPlanById(H.plan).name.toUpperCase() + ' \u2014 RANCH FLOOR PLAN' : 'HOUSE \u2014 FLOOR PLAN'));
+        var ext = null;
+        if (!isF2 && H.wing) {
+          ext = { top: H.wingW, outline: function (mx, myM, pw, ph, sc) {
+            var fx0 = 1 - H.wingL / H.l, wy = myM - H.wingW * sc;
+            return '<path d="M ' + mx + ' ' + myM + ' L ' + (mx + fx0 * pw) + ' ' + myM + ' L ' + (mx + fx0 * pw) + ' ' + wy + ' L ' + (mx + pw) + ' ' + wy + ' L ' + (mx + pw) + ' ' + (myM + ph) + ' L ' + mx + ' ' + (myM + ph) + ' Z" fill="none" stroke="#ffffff" stroke-width="4"/>';
+          } };
+        } else if (!isF2 && H.strategy === 'lshape' && H.stories === 1) {
+          ext = { outline: function (mx, myM, pw, ph, sc) {
+            return '<path d="M ' + (mx + 0.27 * pw) + ' ' + myM + ' L ' + (mx + pw) + ' ' + myM + ' L ' + (mx + pw) + ' ' + (myM + ph) + ' L ' + mx + ' ' + (myM + ph) + ' L ' + mx + ' ' + (myM + 0.48 * ph) + ' L ' + (mx + 0.27 * pw) + ' ' + (myM + 0.48 * ph) + ' Z" fill="none" stroke="#ffffff" stroke-width="4"/>';
+          } };
+        }
         return planFrame(H.w, H.l, title, function (mx, my, pw, ph, sc) {
           var out = '';
           lay.rooms.forEach(function (r) { out += roomRect(mx + r.fx * pw, my + r.fy * ph, r.fw * pw, r.fh * ph, r.name, r.sub, r.fill); });
@@ -3923,10 +4230,84 @@
             out += winMark(mx + pw * 0.15, my, sc * 4, true) + winMark(mx + pw * 0.62, my, sc * 4, true) + winMark(mx + pw * 0.15, my + ph, sc * 4, true) + winMark(mx + pw * 0.62, my + ph, sc * 4, true);
             out += winMark(mx, my + ph * 0.3, sc * 4, false) + winMark(mx + pw, my + ph * 0.3, sc * 4, false);
           }
-          if (!isF2 && H.garage) out += '<text x="' + (mx + pw / 2) + '" y="' + (my - 12) + '" fill="#ffd98a" font-size="13" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">+ ATTACHED ' + H.garage + '-CAR GARAGE (at back end, see 3D view)</text>';
-          if (!isF2 && H.porch !== 'none') out += '<text x="' + (mx + pw / 2) + '" y="' + (my + ph + 20) + '" fill="#ffd98a" font-size="13" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">' + (H.porch === 'wrap' ? 'WRAP-AROUND PORCH' : 'FRONT PORCH') + ' \u2014 along the front edge</text>';
+          if (!isF2 && H.garage) out += '<text x="' + (mx + pw / 2) + '" y="' + (my - (H.wing ? H.wingW * sc + 12 : 12)) + '" fill="#ffd98a" font-size="13" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">+ ATTACHED ' + H.garage + '-CAR GARAGE \u2014 ' + H.garageW + ' \u00D7 ' + H.garageD + ' FT (at back end, see 3D view)</text>';
+          if (!isF2 && H.porch !== 'none') out += '<text x="' + (mx + pw / 2) + '" y="' + (my + ph + 20) + '" fill="#ffd98a" font-size="13" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">' + (H.porch === 'wrap' ? 'WRAP-AROUND PORCH' : 'FRONT PORCH') + ' \u2014 ' + porchWEff() + ' \u00D7 ' + porchDEff() + ' FT, along the front edge</text>';
+          if (!isF2 && H.wing) out += winMark(mx + pw * (1 - H.wingL / H.l / 2) - sc * 2, my - H.wingW * sc, sc * 4, true);
           return out;
+        }, ext);
+      }
+
+      /* ---------- BLACK FARMHOUSE compound site plan ----------
+         Main house + angled 3-car garage + angled guest house + the concrete
+         court between them, laid out from Brent's plan photos. The garage
+         sits at -32 degrees, the guest house at +32 degrees. */
+      function blackfarmPlan() {
+        var sc = Math.min(900 / 178, 640 / 108), mx = 46, my = 54;
+        var vw = Math.round(178 * sc + mx * 2), vh = Math.round(108 * sc + my + 44);
+        function X(f) { return mx + f * sc; }
+        function Y(f) { return my + f * sc; }
+        var out = '<svg viewBox="0 0 ' + vw + ' ' + vh + '" role="img" aria-label="Black Farmhouse Ranch plus Guest House site plan" xmlns="http://www.w3.org/2000/svg">'
+          + '<rect width="' + vw + '" height="' + vh + '" fill="#17457c"/>'
+          + '<text x="' + mx + '" y="32" fill="#ffffff" font-size="19" font-weight="700" font-family="Barlow Condensed, sans-serif">BLACK FARMHOUSE RANCH + GUEST HOUSE \u2014 SITE PLAN</text>';
+        out += '<polygon points="' + X(56) + ',' + Y(64) + ' ' + X(106) + ',' + Y(64) + ' ' + X(101) + ',' + Y(104) + ' ' + X(64) + ',' + Y(104) + '" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-dasharray="7 5"/>';
+        out += '<text x="' + X(81) + '" y="' + Y(88) + '" fill="#cfe2f5" font-size="12" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">CONCRETE DRIVEWAY COURT</text>';
+        // main house (right) \u2014 zones here (rooms are too many for the site
+        // scale); the full room-by-room main house plan follows underneath
+        var hx = 112, hy = 16, lay = houseLayout(1);
+        function zone(fx, fy, fw, fh, name, sub, fill) {
+          var zx = X(hx + fx * H.l), zy = Y(hy + fy * H.w), zw = fw * H.l * sc, zh = fh * H.w * sc;
+          return '<g><rect x="' + zx + '" y="' + zy + '" width="' + zw + '" height="' + zh + '" fill="' + (fill || 'rgba(255,255,255,0.07)') + '" stroke="#ffffff" stroke-width="1.6"/>'
+            + '<text x="' + (zx + zw / 2) + '" y="' + (zy + zh / 2 - 1) + '" fill="#ffffff" font-size="13.5" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">' + name + '</text>'
+            + (sub ? '<text x="' + (zx + zw / 2) + '" y="' + (zy + zh / 2 + 14) + '" fill="#cfe2f5" font-size="10.5" text-anchor="middle" font-family="Barlow, sans-serif">' + sub + '</text>' : '') + '</g>';
+        }
+        out += zone(0, 0.42, 0.40, 0.58, 'GREAT ROOM', 'cathedral \u00B7 fireplace');
+        out += zone(0, 0, 0.40, 0.42, 'KITCHEN + DINING', 'pantry', 'rgba(255,217,138,0.10)');
+        out += zone(0.40, 0, 0.60, 0.42, 'BED 2 \u00B7 BED 3', 'bath \u00B7 laundry');
+        out += zone(0.40, 0.42, 0.60, 0.58, 'PRIMARY SUITE', 'M. bath \u00B7 WIC \u00B7 tile shower', 'rgba(159,216,255,0.10)');
+        out += '<rect x="' + X(hx) + '" y="' + Y(hy) + '" width="' + H.l * sc + '" height="' + H.w * sc + '" fill="none" stroke="#ffffff" stroke-width="4"/>';
+        out += roomRect(X(hx + 12), Y(hy - 12), 22 * sc, 12 * sc, 'COVERED PORCH', 'cathedral ceiling', 'rgba(159,216,255,0.13)');
+        out += roomRect(X(hx + 10), Y(hy + H.w), 30 * sc, 6 * sc, 'FRONT PORCH', 'timber posts + gable truss', 'rgba(159,216,255,0.13)');
+        out += '<text x="' + X(hx + H.l / 2) + '" y="' + (Y(hy - 12) - 8) + '" fill="#ffd98a" font-size="13" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">MAIN HOUSE \u2014 ' + H.l + ' \u00D7 ' + H.w + ' FT</text>';
+        // garage (center, angled -32 deg, glass-panel doors on the court side)
+        out += '<g transform="translate(' + X(76) + ' ' + Y(42) + ') rotate(-32)">';
+        out += '<rect x="' + (-25 * sc) + '" y="' + (-12 * sc) + '" width="' + 50 * sc + '" height="' + 24 * sc + '" fill="rgba(255,255,255,0.05)" stroke="#ffffff" stroke-width="4"/>';
+        for (var bi = 0; bi < 3; bi++) out += '<rect x="' + ((-25 + 2.5 + bi * 16.5) * sc) + '" y="' + (5 * sc) + '" width="' + (13.5 * sc) + '" height="' + (7 * sc) + '" fill="rgba(159,216,255,0.35)" stroke="#ffffff" stroke-width="2"/>';
+        out += '<text x="0" y="' + (-2 * sc) + '" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">GARAGE</text>';
+        out += '<text x="0" y="' + (1.6 * sc) + '" fill="#cfe2f5" font-size="11" text-anchor="middle" font-family="Barlow, sans-serif">' + H.garageW + ' \u00D7 ' + H.garageD + ' ft \u00B7 3-car \u00B7 glass-panel doors \u00B7 angled -32\u00B0</text>';
+        out += '</g>';
+        // guest house (left, angled +32 deg the other way)
+        out += '<g transform="translate(' + X(28) + ' ' + Y(38) + ') rotate(32)">';
+        function gr(fx, fy, fw, fh, name, fill) {
+          var x = (fx - 0.5) * H.guestL * sc, y = (fy - 0.5) * H.guestW * sc, w = fw * H.guestL * sc, h = fh * H.guestW * sc;
+          return '<g><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + (fill || 'rgba(255,255,255,0.07)') + '" stroke="#ffffff" stroke-width="1.6"/>'
+            + '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 3.5) + '" fill="#ffffff" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">' + name + '</text></g>';
+        }
+        out += gr(0, 0, 0.34, 0.42, 'KITCHEN', 'rgba(255,217,138,0.10)');
+        out += gr(0.34, 0, 0.30, 0.42, 'DINING ROOM');
+        out += gr(0.64, 0, 0.36, 0.50, 'PRIMARY BEDROOM');
+        out += gr(0.64, 0.50, 0.36, 0.27, 'BATH', 'rgba(159,216,255,0.13)');
+        out += gr(0.64, 0.77, 0.36, 0.23, 'WIC');
+        out += gr(0, 0.42, 0.40, 0.58, 'LIVING ROOM');
+        out += gr(0.40, 0.42, 0.24, 0.30, 'MUD ROOM');
+        out += gr(0.40, 0.72, 0.24, 0.28, 'LAUNDRY');
+        out += '<rect x="' + (-0.5 * H.guestL * sc) + '" y="' + (0.5 * H.guestW * sc) + '" width="' + H.guestL * sc + '" height="' + (5 * sc) + '" fill="rgba(159,216,255,0.13)" stroke="#ffffff" stroke-width="1.6"/>';
+        out += '<text x="0" y="' + (0.5 * H.guestW * sc + 3.5 * sc) + '" fill="#ffffff" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">FRONT PORCH</text>';
+        out += '<rect x="' + (-0.5 * H.guestL * sc) + '" y="' + (-0.5 * H.guestW * sc) + '" width="' + H.guestL * sc + '" height="' + H.guestW * sc + '" fill="none" stroke="#ffffff" stroke-width="4"/>';
+        out += '<text x="0" y="' + (-0.5 * H.guestW * sc - 8) + '" fill="#ffd98a" font-size="12" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">GUEST HOUSE \u2014 ' + H.guestL + ' \u00D7 ' + H.guestW + ' FT \u00B7 ANGLED +32\u00B0</text>';
+        out += '</g>';
+        out += '<text x="' + (vw / 2) + '" y="' + (vh - 12) + '" fill="#cfe2f5" font-size="12.5" text-anchor="middle" font-family="Barlow, sans-serif">Main house, angled 3-car garage and angled guest house around a concrete court \u2014 laid out from the plan photos. Inside / Cutaway show the main house.</text>';
+        out += '</svg>';
+        // full-size main house floor plan underneath \u2014 every room labeled
+        out += planFrame(H.w, H.l, 'MAIN HOUSE \u2014 FLOOR PLAN (DETAIL)', function (mx2, my2, pw2, ph2, sc2) {
+          var o2 = '';
+          lay.rooms.forEach(function (r) { o2 += roomRect(mx2 + r.fx * pw2, my2 + r.fy * ph2, r.fw * pw2, r.fh * ph2, r.name, r.sub, r.fill); });
+          lay.doors.forEach(function (dr) { if (!dr.hide && dr.rFt) o2 += doorSwing(mx2 + dr.fx * pw2 + (dr.px || 0), my2 + dr.fy * ph2 + (dr.py || 0), sc2 * dr.rFt, dr.flip); });
+          o2 += winMark(mx2 + pw2 * 0.15, my2, sc2 * 4, true) + winMark(mx2 + pw2 * 0.62, my2, sc2 * 4, true) + winMark(mx2 + pw2 * 0.15, my2 + ph2, sc2 * 4, true) + winMark(mx2 + pw2 * 0.62, my2 + ph2, sc2 * 4, true);
+          o2 += winMark(mx2, my2 + ph2 * 0.3, sc2 * 4, false) + winMark(mx2 + pw2, my2 + ph2 * 0.3, sc2 * 4, false);
+          o2 += '<text x="' + (mx2 + pw2 / 2) + '" y="' + (my2 + ph2 + 20) + '" fill="#ffd98a" font-size="13" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">FRONT PORCH (TIMBER POSTS) ALONG THE FRONT \u00B7 COVERED PORCH AT THE BACK \u00B7 GARAGE + GUEST HOUSE ON THE SITE PLAN ABOVE</text>';
+          return o2;
         });
+        return out;
       }
 
       /* ---------- RANCH FLOOR PLANS ----------
@@ -3952,7 +4333,8 @@
         { id: 'office', name: 'Ranch with Office', w: 32, l: 60, beds: 3, baths: 2, roof: 'gable', pitch: 4, porch: 'front', garage: 0, strategy: 'office', desc: 'Office / den off the living room, bedrooms at the far end' },
         { id: 'sunroom', name: 'Ranch with Sunroom', w: 30, l: 62, beds: 3, baths: 2, roof: 'gable', pitch: 4, porch: 'front', garage: 0, strategy: 'sunroom', desc: 'Sunroom across the back, opening off the living room' },
         { id: 'nester', name: 'Empty Nester Ranch', w: 28, l: 52, beds: 2, baths: 2, roof: 'gable', pitch: 4, porch: 'front', garage: 0, strategy: 'nester', desc: 'A suite at each end and a big open living area — wide, easy layout' },
-        { id: 'split22', name: 'Long Ranch', w: 26, l: 80, beds: 4, baths: 2, roof: 'gable', pitch: 4, porch: 'front', garage: 0, strategy: 'split22', desc: 'The very long classic ranch — bedrooms split two and two' }
+        { id: 'split22', name: 'Long Ranch', w: 26, l: 80, beds: 4, baths: 2, roof: 'gable', pitch: 4, porch: 'front', garage: 0, strategy: 'split22', desc: 'The very long classic ranch — bedrooms split two and two' },
+        { id: 'blackfarm', name: 'Black Farmhouse Ranch + Guest House', w: 40, l: 52, beds: 4, baths: 3, hb: 3, ha: 2, roof: 'gable', pitch: 6, porch: 'front', garage: 3, strategy: 'blackfarm', style: 'blackfarm', guest: true, desc: 'From Brent\u2019s plan photos: main house (3 bd / 2 ba, great room with fireplace, covered back porch) + a 50 \u00D7 24 ft 3-car garage with glass-panel doors angled one way + a detached guest house (1 bd / 1 ba) angled the other way, around a concrete court \u2014 4 bd / 3 ba total. Black Farmhouse style included' }
       ];
       function ranchPlanById(id) { for (var i = 0; i < RANCH_PLANS.length; i++) if (RANCH_PLANS[i].id === id) return RANCH_PLANS[i]; return null; }
       function ranchLayout(strategy) {
@@ -4159,17 +4541,51 @@
           divider(0.66);
           frontDoor(0.43);
         }
+        if (strategy === 'blackfarm') { // Black Farmhouse Ranch main house, from Brent's plan drawing: suite column on one side, great room + dining center, kitchen / pantry / laundry / bed 3 on the other
+          R(0.74, 0, 0.26, 0.36, 'PRIMARY BEDROOM', null, null, 'bed'); D(0.74, 0, { rFt: 2.2, flip: true, px: -4, py: 6 });
+          R(0.74, 0.36, 0.26, 0.20, 'M. BATH', 'ensuite \u00B7 tile shower', BATHFILL, 'bath'); D(0.74, 0.36, { hide: true });
+          R(0.74, 0.56, 0.26, 0.16, 'WALK-IN CLOSET', '', null, 'closet'); D(0.74, 0.56, { hide: true });
+          R(0.74, 0.72, 0.26, 0.28, 'BEDROOM 2', null, null, 'bed'); D(0.74, 0.72, { rFt: 2.2, flip: true, px: -4, py: 6 });
+          hWall(0.36, 0.74, 1); hWall(0.56, 0.74, 1); hWall(0.72, 0.74, 1);
+          R(0.30, 0.14, 0.44, 0.28, 'DINING', 'cathedral ceiling', null, 'dining');
+          R(0.30, 0.42, 0.44, 0.58, 'GREAT ROOM', 'cathedral ceiling \u00B7 fireplace', null, 'great');
+          hWall(0.42, 0.30, 0.74, [{ cFt: 0.52 * H.l, wFt: 8, hFt: 7 }]);
+          R(0.02, 0.14, 0.28, 0.28, 'KITCHEN', null, WARMFILL, 'kitchen');
+          R(0.02, 0.42, 0.10, 0.18, 'PANTRY', '', WARMFILL, 'pantry');
+          R(0.02, 0.60, 0.15, 0.20, 'LAUNDRY', '', null, 'laundry');
+          R(0.17, 0.60, 0.13, 0.20, 'BATH', '', BATHFILL, 'bath'); D(0.30, 0.60, { hide: true });
+          R(0.02, 0.80, 0.28, 0.20, 'BEDROOM 3', null, null, 'bed'); D(0.30, 0.80, { rFt: 2.2, flip: true, px: -4, py: 6 });
+          hWall(0.42, 0.02, 0.30, [{ cFt: 0.07 * H.l, wFt: 3, hFt: 6.8 }]);
+          hWall(0.60, 0.02, 0.30); hWall(0.80, 0.02, 0.30, [{ cFt: 0.16 * H.l, wFt: 5, hFt: 7 }]);
+          vWall(0.17, 0.60, 0.80);
+          vWall(0.30, 0.14, 1, [{ cFt: 0.28 * H.w, wFt: 4, hFt: 7 }, { cFt: 0.70 * H.w, wFt: 3, hFt: 6.8 }, { cFt: 0.90 * H.w, wFt: 3, hFt: 6.8 }]);
+          divider(0.74);
+          frontDoor(0.52);
+        }
         return { rooms: rooms, doors: doors, walls: walls };
       }
       /* ---------- ranch plan picker ---------- */
+      function applyBlackFarmhouseStyle() {
+        H.color = '#1d1d1f'; H.colorName = 'Black'; H.roofMat = 'standing'; H.siding = 'steel'; H.styleBF = true;
+        $('hRoofMat').value = 'standing'; $('hSiding').value = 'steel';
+        $('hColorName').textContent = 'Black';
+        document.querySelectorAll('#hSwatches .sw').forEach(function (x, i) { x.classList.toggle('on', HOUSE_COLORS[i] && HOUSE_COLORS[i].hex === '#1d1d1f'); });
+        var st = $('hStyleBFState'); if (st) st.textContent = 'Black Farmhouse style is on';
+      }
       function applyRanchPlan(p) {
-        H.w = p.w; H.l = p.l; H.stories = 1; H.beds = p.beds; H.baths = p.baths;
+        H.w = p.w; H.l = p.l; H.stories = 1; H.beds = p.hb || p.beds; H.baths = p.ha != null ? p.ha : p.baths;
         H.roofStyle = p.roof; H.pitch = p.pitch; H.porch = p.porch; H.garage = p.garage;
         H.strategy = p.strategy; H.plan = p.id;
+        var gb3 = GARAGE_BASE[p.garage]; if (gb3) { H.garageW = gb3.w; H.garageD = gb3.d; }
+        H.wing = false; H.guest = !!p.guest;
+        if (p.guest) { H.guestW = 24; H.guestL = 30; }
+        H.styleBF = false; var st0 = $('hStyleBFState'); if (st0) st0.textContent = '';
+        if (p.style === 'blackfarm') applyBlackFarmhouseStyle();
         $('hW').value = p.w; $('hWR').value = p.w; $('hL').value = p.l; $('hLR').value = p.l;
-        $('hStories').value = '1'; $('hBaths').value = String(p.baths); $('hRoofStyle').value = p.roof;
+        $('hStories').value = '1'; $('hBaths').value = String(H.baths); $('hRoofStyle').value = p.roof;
         $('hPitch').value = String(p.pitch); $('hPorch').value = p.porch; $('hGarage').value = String(p.garage);
-        var bedVal = document.querySelector('[data-hstep="beds"] .val'); if (bedVal) bedVal.textContent = p.beds;
+        $('hWingUse').value = 'none'; $('hGuest').value = H.guest ? 'on' : 'off';
+        var bedVal = document.querySelector('[data-hstep="beds"] .val'); if (bedVal) bedVal.textContent = H.beds;
         refreshAlt();
       }
       (function buildRanchList() {
@@ -4186,14 +4602,14 @@
       function simplePlan(kind) {
         if (kind === 'barndo') {
           return planFrame(B.w, B.l, 'BARNDOMINIUM \u2014 SHOP vs LIVING', function (mx, my, pw, ph, sc) {
-            var lw = pw * B.livePct / 100, out = '';
-            out += roomRect(mx, my, lw, ph * 0.55, 'LIVING ROOM', ftLabel(B.l * B.livePct / 100, B.w * 0.55));
+            var lw = pw * B.liveLen / B.l, out = '';
+            out += roomRect(mx, my, lw, ph * 0.55, 'LIVING ROOM', ftLabel(B.liveLen, B.w * 0.55));
             out += roomRect(mx, my + ph * 0.55, lw * 0.5, ph * 0.45, 'KITCHEN', '', 'rgba(255,217,138,0.10)');
             out += roomRect(mx + lw * 0.5, my + ph * 0.55, lw * 0.5, ph * 0.45, 'BATH', '', 'rgba(159,216,255,0.13)');
             var beds = B.beds, bh2 = (ph * 0.55) / beds;
             // bedrooms stacked along living top-right handled simply: label strip
             out += '<text x="' + (mx + lw / 2) + '" y="' + (my + 16) + '" fill="#cfe2f5" font-size="12" text-anchor="middle" font-family="Barlow, sans-serif">' + B.beds + ' bedroom(s) in living end \u2014 see spec</text>';
-            out += roomRect(mx + lw, my, pw - lw, ph, 'SHOP / GARAGE', ftLabel(B.l * (100 - B.livePct) / 100, B.w) + ' \u00B7 ' + B.doors + ' overhead door(s)', 'rgba(255,255,255,0.03)');
+            out += roomRect(mx + lw, my, pw - lw, ph, 'SHOP / GARAGE', ftLabel(B.l - B.liveLen, B.w) + ' \u00B7 ' + B.doors + ' overhead door(s)', 'rgba(255,255,255,0.03)');
             out += doorSwing(mx + lw + 10, my + ph - 4, sc * 3, false);
             return out;
           });
@@ -4311,10 +4727,20 @@
         });
         // perimeter walls (front wall carries the front-door gap on floor 1; lifted off in cutaway)
         var fd = null; lay.doors.forEach(function (dr) { if (dr.wall === 'front') fd = dr; });
-        wallRun(aGroup, 'x', -W / 2, -L / 2, L / 2, baseY, wh, wallM, [], 0.45);
+        var backGaps = [];
+        if (F === 1 && H.wing) backGaps.push({ c: PX(1 - H.wingL / H.l / 2), w: Math.min(9, H.wingL - 2), h: 7 }); // wide cased opening into the wing
+        wallRun(aGroup, 'x', -W / 2, -L / 2, L / 2, baseY, wh, wallM, backGaps, 0.45);
         if (mode !== 'cutaway') wallRun(aGroup, 'x', W / 2, -L / 2, L / 2, baseY, wh, wallM, (F === 1 && fd) ? [{ c: PX(fd.fx) + 1.5, w: 3, h: 6.8 }] : [], 0.45);
         wallRun(aGroup, 'z', -L / 2, -W / 2, W / 2, baseY, wh, wallM, [], 0.45);
         wallRun(aGroup, 'z', L / 2, -W / 2, W / 2, baseY, wh, wallM, [], 0.45);
+        // rear wing: its own slab + three outer walls (the fourth side is the house back wall, opened above)
+        if (F === 1 && H.wing) {
+          var wx0 = PX(1 - H.wingL / H.l), wx1 = PX(1), wz1 = -W / 2 - H.wingW;
+          aBox(aGroup, H.wingL + 0.4, 0.5, H.wingW + 0.4, conc, (wx0 + wx1) / 2, baseY - 0.25, -W / 2 - H.wingW / 2);
+          wallRun(aGroup, 'x', wz1, wx0, wx1, baseY, wh, wallM, [], 0.45);
+          wallRun(aGroup, 'z', wx0, wz1, -W / 2, baseY, wh, wallM, [], 0.45);
+          wallRun(aGroup, 'z', wx1, wz1, -W / 2, baseY, wh, wallM, [], 0.45);
+        }
         // window panes on the inside faces of the back and end walls
         var nw = Math.max(2, Math.round(L / 9)), wi;
         for (wi = 0; wi < nw; wi++) { var wxp = -L / 2 + (wi + 0.5) * (L / nw); aBox(aGroup, 3.6, 3.8, 0.06, white, wxp, baseY + 5, -W / 2 + 0.26); aBox(aGroup, 3.2, 3.4, 0.1, glassM, wxp, baseY + 5, -W / 2 + 0.3); }
@@ -4434,6 +4860,64 @@
         }
       }
 
+      /* ---------- BLACK FARMHOUSE compound 3D ----------
+         The three pieces from Brent's photos, angled like the plan:
+         main house right, 3-car garage center angled one way, guest
+         house left angled the other way, concrete court between. */
+      function buildBlackfarm3D(body, roofM, trim, dark, glass, conc, y0) {
+        var stoneM = aMat('#7d7468', 0.95), woodM = aMat('#8a6b4a', 0.8), doorM = aMat('#8a5a33', 0.6), seamM = aMat('#1d1d1f', 0.5);
+        var wallH = 9, rise = (H.w / 2) * (H.pitch / 12);
+        // ----- main house (right) -----
+        var mh = new THREE.Group(); mh.position.set(56, 0, -4); aGroup.add(mh);
+        aBox(mh, H.w + 2, 0.5, H.l + 2, conc, 0, 0.25, 0);
+        aBox(mh, H.w, wallH, H.l, body, 0, y0 + wallH / 2, 0);
+        aBox(mh, H.w + 0.35, 2.3, H.l + 0.35, stoneM, 0, y0 + 1.15, 0); // stone wainscot band
+        roofPrism(mh, H.w, H.l, y0 + wallH, rise, seamM, body);
+        var chH = wallH + rise * 0.6 + 2.5;
+        aBox(mh, 2.6, chH, 2.6, stoneM, H.w * 0.22, y0 + chH / 2, -H.l * 0.14); // stone chimney
+        aBox(mh, 3.3, 0.5, 3.3, stoneM, H.w * 0.22, y0 + chH + 0.25, -H.l * 0.14);
+        for (var i = 0; i < 5; i++) { var wx = -H.w / 2 + 5 + i * ((H.w - 10) / 4); aBox(mh, 3, 3.4, 0.1, trim, wx, y0 + 4.6, H.l / 2 + 0.02); aBox(mh, 2.6, 3, 0.15, glass, wx, y0 + 4.6, H.l / 2 + 0.06); }
+        aBox(mh, 3.2, 6.8, 0.18, doorM, 0, y0 + 3.4, H.l / 2 + 0.08); // wood front door
+        var pw2 = porchWEff(), pd = porchDEff();
+        aBox(mh, pw2, 0.3, pd, woodM, 0, y0 + 0.4, H.l / 2 + pd / 2);
+        var pr = aBox(mh, pw2 + 1, 0.24, pd + 1, seamM, 0, y0 + 8.2, H.l / 2 + pd / 2); pr.rotation.x = 0.18;
+        for (var px = -pw2 / 2 + 1.5; px <= pw2 / 2 - 1; px += Math.max(7, pw2 / 3)) aBox(mh, 0.55, 7.6, 0.55, woodM, px, y0 + 4.2, H.l / 2 + pd - 0.4);
+        var tb1 = aBox(mh, 0.45, 5.6, 0.45, woodM, -2.3, y0 + 8.7, H.l / 2 + pd - 0.4); tb1.rotation.z = 0.72;
+        var tb2 = aBox(mh, 0.45, 5.6, 0.45, woodM, 2.3, y0 + 8.7, H.l / 2 + pd - 0.4); tb2.rotation.z = -0.72;
+        aBox(mh, 0.45, 4.4, 0.45, woodM, 0, y0 + 8.1, H.l / 2 + pd - 0.4);
+        // covered back porch
+        aBox(mh, 22, 0.3, 10, woodM, 2, y0 + 0.4, -H.l / 2 - 5);
+        aBox(mh, 23, 0.22, 11, seamM, 2, y0 + 8.3, -H.l / 2 - 5);
+        [[-9, -9.5], [13, -9.5], [-9, -0.5], [13, -0.5]].forEach(function (pp) { aBox(mh, 0.55, 7.6, 0.55, woodM, pp[0], y0 + 4.2, -H.l / 2 + pp[1]); });
+        // ----- garage (center, angled) -----
+        var gg = new THREE.Group(); gg.position.set(-6, 0, 30); gg.rotation.y = 0.56; aGroup.add(gg);
+        aBox(gg, H.garageW + 2, 0.5, H.garageD + 2, conc, 0, 0.25, 0);
+        aBox(gg, H.garageW, 9, H.garageD, body, 0, y0 + 4.5, 0);
+        aBox(gg, H.garageW + 0.3, 2, H.garageD + 0.3, stoneM, 0, y0 + 1, 0);
+        var gr1 = aBox(gg, H.garageW + 2, 0.26, H.garageD / 2 + 2.8, seamM, 0, y0 + 11.1, -H.garageD / 4 - 0.3); gr1.rotation.x = 0.35;
+        var gr2 = aBox(gg, H.garageW + 2, 0.26, H.garageD / 2 + 2.8, seamM, 0, y0 + 11.1, H.garageD / 4 + 0.3); gr2.rotation.x = -0.35;
+        aBox(gg, H.garageW + 2, 0.3, 1.1, seamM, 0, y0 + 13.2, 0);
+        [-1, 1].forEach(function (sx) {
+          var sh = new THREE.Shape(); sh.moveTo(-H.garageD / 2, y0 + 9); sh.lineTo(H.garageD / 2, y0 + 9); sh.lineTo(0, y0 + 13.2); sh.closePath();
+          var gm = new THREE.Mesh(new THREE.ShapeGeometry(sh), body); gm.rotation.y = Math.PI / 2; gm.position.x = sx * H.garageW / 2; gm.castShadow = true; gg.add(gm);
+        });
+        for (var g3 = 0; g3 < 3; g3++) { var g3x = (g3 - 1) * (H.garageW / 3); aBox(gg, H.garageW / 3 - 1.6, 7.5, 0.1, dark, g3x, y0 + 3.75, H.garageD / 2 + 0.03); aBox(gg, H.garageW / 3 - 2.4, 7, 0.14, glass, g3x, y0 + 3.75, H.garageD / 2 + 0.08); }
+        // ----- guest house (left, angled the other way) -----
+        var gh = new THREE.Group(); gh.position.set(-64, 0, -2); gh.rotation.y = -0.56; aGroup.add(gh);
+        aBox(gh, H.guestW + 2, 0.5, H.guestL + 2, conc, 0, 0.25, 0);
+        aBox(gh, H.guestW, 9, H.guestL, body, 0, y0 + 4.5, 0);
+        aBox(gh, H.guestW + 0.3, 2, H.guestL + 0.3, stoneM, 0, y0 + 1, 0);
+        roofPrism(gh, H.guestW, H.guestL, y0 + 9, (H.guestW / 2) * (H.pitch / 12), seamM, body);
+        aBox(gh, 2.2, 11, 2.2, stoneM, -H.guestW * 0.3, y0 + 5.5, -H.guestL * 0.2); // guest stone chimney
+        aBox(gh, 3, 6.8, 0.18, doorM, 2, y0 + 3.4, H.guestL / 2 + 0.08);
+        for (var gi = 0; gi < 3; gi++) { var gx2 = -H.guestW / 2 + 4.5 + gi * ((H.guestW - 9) / 2); aBox(gh, 2.6, 3, 0.15, glass, gx2, y0 + 4.6, H.guestL / 2 + 0.06); }
+        aBox(gh, H.guestW * 0.8, 0.3, 5, woodM, 0, y0 + 0.4, H.guestL / 2 + 2.5);
+        // ----- concrete driveway + court -----
+        var court = aBox(aGroup, 62, 0.12, 34, conc, -2, 0.06, 54); court.rotation.y = 0.56;
+        var drv = new THREE.Mesh(new THREE.PlaneGeometry(15, 46), aMat('#9aa0a3', 1)); drv.rotation.x = -Math.PI / 2; drv.rotation.z = 0.1; drv.position.set(8, 0.04, 90); drv.receiveShadow = true; aGroup.add(drv);
+        aCam.position.set(118, 74, 128); aCtl.target.set(-2, 4, 8);
+      }
+
       function buildAlt3D() {
         if (!aOK) { try { if (window.THREE) initAlt(); } catch (e) { aOK = false; } }
         if (!aOK) return;
@@ -4448,29 +4932,72 @@
           aBox(aGroup, H.w + 2, 0.5, H.l + 2, conc, 0, 0.25, 0);
           if (H.found === 'basement') aBox(aGroup, H.w + 0.4, 2.2, H.l + 0.4, conc, 0, 1.1, 0);
           var y0 = H.found === 'basement' ? 2.2 : 0.5;
-          aBox(aGroup, H.w, wallH, H.l, body, 0, y0 + wallH / 2, 0);
-          if (H.roofStyle === 'hip') {
-            var hip = new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(H.w, H.l) / 2 * 0.78, rise + 2, 4), roofM);
-            hip.rotation.y = Math.PI / 4; hip.scale.set(H.w / Math.max(H.w, H.l) * 1.15, 1, H.l / Math.max(H.w, H.l) * 1.15);
-            hip.position.y = y0 + wallH + (rise + 2) / 2; hip.castShadow = true; aGroup.add(hip);
-          } else roofPrism(aGroup, H.w, H.l, y0 + wallH, rise, roofM, body);
+          if (H.strategy === 'blackfarm') { buildBlackfarm3D(body, roofM, trim, dark, glass, conc, y0); return; }
+          var isL = H.strategy === 'lshape' && H.stories === 1;
+          if (isL) {
+            // true L footprint: front strip the full length + a back leg at one end, covered patio in the notch
+            var wA = H.w * 0.52, wB = H.w * 0.48, lB = H.l * 0.73;
+            var gA = new THREE.Group(); gA.position.set(H.w * 0.24, 0, 0); aGroup.add(gA);
+            aBox(gA, wA, wallH, H.l, body, 0, y0 + wallH / 2, 0);
+            roofPrism(gA, wA, H.l, y0 + wallH, (wA / 2) * (H.pitch / 12), roofM, body);
+            var gB = new THREE.Group(); gB.position.set(-H.w * 0.26, 0, -H.l / 2 + lB / 2); aGroup.add(gB);
+            aBox(gB, wB, wallH, lB, body, 0, y0 + wallH / 2, 0);
+            roofPrism(gB, wB, lB, y0 + wallH, (wB / 2) * (H.pitch / 12), roofM, body);
+            var deckM2 = aMat('#8a6b4a', 0.85);
+            aBox(aGroup, wB, 0.3, H.l * 0.27, deckM2, -H.w * 0.26, y0 + 0.35, H.l / 2 - H.l * 0.135);
+            [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (pp) { aBox(aGroup, 0.5, 7.4, 0.5, deckM2, -H.w * 0.26 + pp[0] * (wB / 2 - 0.8), y0 + 4, H.l / 2 - H.l * 0.135 + pp[1] * (H.l * 0.135 - 0.8)); });
+            aBox(aGroup, wB + 0.8, 0.22, H.l * 0.27 + 0.8, roofM, -H.w * 0.26, y0 + 7.9, H.l / 2 - H.l * 0.135);
+          } else {
+            aBox(aGroup, H.w, wallH, H.l, body, 0, y0 + wallH / 2, 0);
+            if (H.roofStyle === 'hip') {
+              var hip = new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(H.w, H.l) / 2 * 0.78, rise + 2, 4), roofM);
+              hip.rotation.y = Math.PI / 4; hip.scale.set(H.w / Math.max(H.w, H.l) * 1.15, 1, H.l / Math.max(H.w, H.l) * 1.15);
+              hip.position.y = y0 + wallH + (rise + 2) / 2; hip.castShadow = true; aGroup.add(hip);
+            } else roofPrism(aGroup, H.w, H.l, y0 + wallH, rise, roofM, body);
+          }
+          if (H.styleBF && !isL) {
+            var stoneM = aMat('#7d7468', 0.95);
+            aBox(aGroup, H.w + 0.35, 2.3, H.l + 0.35, stoneM, 0, y0 + 1.15, 0); // stone wainscot band
+            var chH = wallH + rise * 0.6 + 2.5;
+            aBox(aGroup, 2.6, chH, 2.6, stoneM, H.w * 0.22, y0 + chH / 2, -H.l * 0.14); // stone chimney for the fireplace
+            aBox(aGroup, 3.3, 0.5, 3.3, stoneM, H.w * 0.22, y0 + chH + 0.25, -H.l * 0.14);
+          }
           // windows + front door on the front face
           var nw = Math.min(H.windows, 8);
-          for (var i = 0; i < nw; i++) { var wx = -H.w / 2 + 4 + i * ((H.w - 8) / Math.max(1, nw - 1 || 1)); if (nw === 1) wx = 0; aBox(aGroup, 2.6, 3, 0.15, glass, wx, y0 + 4.6, H.l / 2 + 0.06); aBox(aGroup, 3, 3.4, 0.1, trim, wx, y0 + 4.6, H.l / 2 + 0.02); }
-          aBox(aGroup, 3, 6.8, 0.18, dark, 0, y0 + 3.4, H.l / 2 + 0.08);
+          var wSpan0 = isL ? -H.w * 0.02 + 3 : -H.w / 2 + 4, wSpan1 = H.w / 2 - 4;
+          for (var i = 0; i < nw; i++) { var wx = nw === 1 ? (wSpan0 + wSpan1) / 2 : wSpan0 + i * ((wSpan1 - wSpan0) / (nw - 1)); aBox(aGroup, 2.6, 3, 0.15, glass, wx, y0 + 4.6, H.l / 2 + 0.06); aBox(aGroup, 3, 3.4, 0.1, trim, wx, y0 + 4.6, H.l / 2 + 0.02); }
+          aBox(aGroup, 3, 6.8, 0.18, H.styleBF ? aMat('#8a5a33', 0.6) : dark, 0, y0 + 3.4, H.l / 2 + 0.08);
           if (H.stories === 2) for (var j = 0; j < Math.min(5, H.beds + 1); j++) aBox(aGroup, 2.4, 2.6, 0.15, glass, -H.w / 2 + 5 + j * ((H.w - 10) / 4), y0 + 12.4, H.l / 2 + 0.06);
           if (H.porch !== 'none') {
-            var pw2 = H.porch === 'wrap' ? H.w + 10 : H.w * 0.7, pd = 7;
+            var pw2 = porchWEff(), pd = porchDEff();
+            var postM = H.styleBF ? aMat('#8a6b4a', 0.8) : trim;
             aBox(aGroup, pw2, 0.3, pd, aMat('#8a6b4a', 0.85), 0, y0 + 0.4, H.l / 2 + pd / 2);
             var pr = aBox(aGroup, pw2 + 1, 0.24, pd + 1, roofM, 0, y0 + 8.2, H.l / 2 + pd / 2); pr.rotation.x = 0.18;
-            for (var px = -pw2 / 2 + 1.5; px <= pw2 / 2 - 1; px += Math.max(7, pw2 / 3)) aBox(aGroup, 0.5, 7.6, 0.5, trim, px, y0 + 4.2, H.l / 2 + pd - 0.4);
+            for (var px = -pw2 / 2 + 1.5; px <= pw2 / 2 - 1; px += Math.max(7, pw2 / 3)) aBox(aGroup, 0.5, 7.6, 0.5, postM, px, y0 + 4.2, H.l / 2 + pd - 0.4);
+            if (H.styleBF) { // timber gable truss over the entry
+              var tb1 = aBox(aGroup, 0.45, 5.6, 0.45, postM, -2.3, y0 + 8.7, H.l / 2 + pd - 0.4); tb1.rotation.z = 0.72;
+              var tb2 = aBox(aGroup, 0.45, 5.6, 0.45, postM, 2.3, y0 + 8.7, H.l / 2 + pd - 0.4); tb2.rotation.z = -0.72;
+              aBox(aGroup, 0.45, 4.4, 0.45, postM, 0, y0 + 8.1, H.l / 2 + pd - 0.4);
+            }
           }
           if (H.garage) {
-            var gw = H.garage === 2 ? 20 : 12, gx = 0, gz = -H.l / 2 - 11;
-            aBox(aGroup, gw, 8.5, 20, body, gx, y0 + 4.25, gz);
-            var gr1 = aBox(aGroup, gw / 2 + 2.4, 0.26, 21.6, roofM, gx - gw / 4 - 0.4, y0 + 10.1, gz); gr1.rotation.z = 0.32;
-            var gr2 = aBox(aGroup, gw / 2 + 2.4, 0.26, 21.6, roofM, gx + gw / 4 + 0.4, y0 + 10.1, gz); gr2.rotation.z = -0.32;
-            aBox(aGroup, gw - 3, 6.8, 0.18, aMat('#d8dcde', 0.5), gx, y0 + 3.4, gz + 10.1);
+            var gw = H.garageW, gd = H.garageD, gx = 0, gz = -H.l / 2 - gd / 2 - 1;
+            aBox(aGroup, gw, 8.5, gd, body, gx, y0 + 4.25, gz);
+            var gr1 = aBox(aGroup, gw / 2 + 2.4, 0.26, gd + 1.6, roofM, gx - gw / 4 - 0.4, y0 + 10.1, gz); gr1.rotation.z = 0.32;
+            var gr2 = aBox(aGroup, gw / 2 + 2.4, 0.26, gd + 1.6, roofM, gx + gw / 4 + 0.4, y0 + 10.1, gz); gr2.rotation.z = -0.32;
+            if (H.garage === 3) {
+              for (var g3 = 0; g3 < 3; g3++) { var g3x = gx + (g3 - 1) * (gw / 3); aBox(aGroup, gw / 3 - 1.6, 7.5, 0.1, dark, g3x, y0 + 3.75, gz + gd / 2 + 0.03); aBox(aGroup, gw / 3 - 2.4, 7, 0.14, glass, g3x, y0 + 3.75, gz + gd / 2 + 0.08); }
+            } else {
+              aBox(aGroup, gw - 3, 6.8, 0.18, aMat('#d8dcde', 0.5), gx, y0 + 3.4, gz + gd / 2 + 0.1);
+            }
+          }
+          if (H.wing) {
+            var wg2 = new THREE.Group(); wg2.position.set(-H.w / 2 - H.wingW / 2, 0, H.l / 2 - H.wingL / 2); aGroup.add(wg2);
+            aBox(wg2, H.wingW + 1.5, 0.5, H.wingL + 1.5, conc, 0, 0.25, 0);
+            aBox(wg2, H.wingW, 9, H.wingL, body, 0, y0 + 4.5, 0);
+            roofPrism(wg2, H.wingW, H.wingL, y0 + 9, (H.wingW / 2) * (H.pitch / 12), roofM, body);
+            aBox(wg2, 0.1, 3.4, 3.8, trim, -H.wingW / 2 - 0.03, y0 + 4.8, 0);
+            aBox(wg2, 0.15, 3, 3.4, glass, -H.wingW / 2 - 0.06, y0 + 4.8, 0);
           }
           // driveway
           var drv = new THREE.Mesh(new THREE.PlaneGeometry(12, 26), aMat('#9aa0a3', 1)); drv.rotation.x = -Math.PI / 2; drv.position.set(0, 0.04, H.l / 2 + 16); drv.receiveShadow = true; aGroup.add(drv);
@@ -4480,6 +5007,11 @@
           aBox(aGroup, G.w + 2, 0.5, G.l + 2, conc, 0, 0.25, 0);
           aBox(aGroup, G.w, G.h, G.l, gb, 0, 0.5 + G.h / 2, 0);
           roofPrism(aGroup, G.w, G.l, 0.5 + G.h, (G.w / 2) * 0.33 * (G.roof === 'gambrel' ? 1.3 : 1), gr, gb);
+          if (G.bump === 'on') {
+            aBox(aGroup, G.bumpW + 1, 0.4, G.bumpL + 1, conc, G.w / 2 + G.bumpW / 2 - 0.2, 0.2, 0);
+            aBox(aGroup, G.bumpW, 7, G.bumpL, gb, G.w / 2 + G.bumpW / 2 - 0.2, 0.5 + 3.5, 0);
+            var brf = aBox(aGroup, G.bumpW + 1.6, 0.22, G.bumpL + 1.2, gr, G.w / 2 + G.bumpW / 2 - 0.2, 0.5 + 7.6, 0); brf.rotation.z = -0.16;
+          }
           var doorFt = parseFloat(G.doorSize.split('x')[0]) || 9;
           var dw = Math.max(5, Math.min(doorFt * 0.88, (G.w - 3) / G.doors - 1.6));
           for (var gi = 0; gi < G.doors; gi++) { var gx2 = G.doors === 1 ? 0 : (gi - (G.doors - 1) / 2) * (dw + 1.8); aBox(aGroup, dw, 6.6, 0.18, aMat('#d8dcde', 0.5), gx2, 0.5 + 3.3, G.l / 2 + 0.07); aBox(aGroup, dw + 0.5, 0.35, 0.2, trim, gx2, 0.5 + 6.75, G.l / 2 + 0.07); }
@@ -4490,7 +5022,11 @@
           aBox(aGroup, S.w, 7, S.l, sb, 0, 0.3 + 3.5, 0);
           roofPrism(aGroup, S.w, S.l, 7.3, 2.6, sr, sb);
           aBox(aGroup, S.door === 'single' ? 3 : 5.4, 5.8, 0.18, dark, 0, 0.3 + 2.9, S.l / 2 + 0.07);
-          if (S.ramp === 'yes' || S.door === 'ramp') { var rm = aBox(aGroup, 5, 0.22, 5, aMat('#8a6b4a', 0.9), 0, 0.35, S.l / 2 + 2.8); rm.rotation.x = -0.14; }
+          if (S.ramp === 'yes' || S.door === 'ramp') { var rm = aBox(aGroup, 5, 0.22, S.rampLen, aMat('#8a6b4a', 0.9), 0, 0.35, S.l / 2 + S.rampLen / 2 + 0.3); rm.rotation.x = -0.14; }
+          if (S.lean === 'on') {
+            aBox(aGroup, S.leanW, 5.2, S.leanL, sb, S.w / 2 + S.leanW / 2 - 0.15, 0.3 + 2.6, 0);
+            var slr = aBox(aGroup, S.leanW + 1.4, 0.2, S.leanL + 1, sr, S.w / 2 + S.leanW / 2 - 0.15, 0.3 + 5.9, 0); slr.rotation.z = -0.15;
+          }
           aCam.position.set(S.l + 12, 12, S.l + 12); aCtl.target.set(0, 4, 0);
         } else if (active === 'carport') {
           var cm = aMat(C.color, 0.45), post = aMat('#8a6b4a', 0.85);
@@ -4500,12 +5036,18 @@
           if (C.style === 'gable') roofPrism(aGroup, C.w, C.l, C.h, 2.8, cm, cm);
           else { var slab = aBox(aGroup, C.w + 2.4, 0.26, C.l + 1.6, cm, 0, C.h + 0.5, 0); slab.rotation.z = C.style === 'attached' ? 0.1 : 0.06; }
           if (C.sides > 0) { aBox(aGroup, 0.14, C.h * 0.8, C.l, cm, -C.w / 2 + 0.4, C.h * 0.45, 0); if (C.sides > 1) aBox(aGroup, 0.14, C.h * 0.8, C.l, cm, C.w / 2 - 0.4, C.h * 0.45, 0); }
+          if (C.store === 'on') {
+            var stw = Math.min(C.storeW, C.w - 1);
+            aBox(aGroup, stw, C.h * 0.82, C.storeL, cm, 0, C.h * 0.41 + 0.15, -C.l / 2 + C.storeL / 2 + 0.3);
+            aBox(aGroup, 3, C.h * 0.6, 0.16, dark, 0, C.h * 0.3 + 0.15, -C.l / 2 + C.storeL + 0.38);
+          }
           aCam.position.set(C.l + 15, 15, C.l + 15); aCtl.target.set(0, 5, 0);
         } else if (active === 'barndo') {
           var bb = aMat(B.color, 0.5), br = aMat('#33373b', 0.45);
           aBox(aGroup, B.w + 2, 0.5, B.l + 2, conc, 0, 0.25, 0);
           aBox(aGroup, B.w, 13, B.l, bb, 0, 0.5 + 6.5, 0);
           roofPrism(aGroup, B.w, B.l, 13.5, (B.w / 2) * 0.33, br, bb);
+          aBox(aGroup, B.w + 0.35, 13.1, 0.55, br, 0, 0.5 + 6.55, B.l / 2 - B.liveLen); // trim band marking the living / shop split line
           for (var bi = 0; bi < B.doors; bi++) aBox(aGroup, 11, 10.5, 0.18, aMat('#d8dcde', 0.5), (bi - (B.doors - 1) / 2) * 14, 0.5 + 5.25, -B.l / 2 - 0.07);
           aBox(aGroup, 3, 6.8, 0.18, dark, -B.w / 4, 0.5 + 3.4, B.l / 2 + 0.07);
           for (var bj = 0; bj < 4; bj++) aBox(aGroup, 2.8, 3, 0.15, glass, -B.w / 2 + 5 + bj * 6.5, 0.5 + 6.4, B.l / 2 + 0.06);
@@ -4569,9 +5111,9 @@
             stepHTML(5, 'Side panels & finish', ['Add any side panels, grade around the pad so water sheds away, and sweep for dropped screws.'], 'Side panels: ' + C.sides + ' side(s) closed.')
           ].join('');
         } else if (active === 'barndo') {
-          var sq2 = B.w * B.l, live = Math.round(sq2 * B.livePct / 100);
+          var sq2 = B.w * B.l, live = B.w * B.liveLen;
           $('barndoSteps').innerHTML = [
-            stepHTML(1, 'Permits & plan', ['A barndominium is a house to the building office: full plans, septic and inspections apply to the living side.', 'Decide the shop/living split line now \u2014 plumbing and the firewall go on that line.'], 'Split: ' + fmt(live) + ' sq ft living (' + B.livePct + '%) / ' + fmt(sq2 - live) + ' sq ft shop in a ' + B.w + ' \u00D7 ' + B.l + ' ft shell.'),
+            stepHTML(1, 'Permits & plan', ['A barndominium is a house to the building office: full plans, septic and inspections apply to the living side.', 'Decide the shop/living split line now \u2014 plumbing and the firewall go on that line.'], 'Split at ' + B.liveLen + ' ft from the living end: ' + fmt(live) + ' sq ft living (' + bLivePct() + '%) / ' + fmt(sq2 - live) + ' sq ft shop in a ' + B.w + ' \u00D7 ' + B.l + ' ft shell.'),
             stepHTML(2, 'Foundation & slab', ['Build the barn foundation, run the living-side plumbing stubs, then pour the slab in one plan.', 'Insulate under the living-side slab if you will heat it.'], 'Slab covers the full ' + fmt(sq2) + ' sq ft \u2014 about ' + (sq2 * 4 / 12 / 27 * 1.1).toFixed(1) + ' cubic yards.'),
             stepHTML(3, 'Barn shell', ['Set posts, trusses, roof and siding exactly like the pole barn steps.', 'Hang the shop overhead doors and weather-tight the shell before interior work starts.'], B.doors + ' shop overhead door(s).'),
             stepHTML(4, 'Interior framing & firewall', ['Frame the living quarters and the rated wall/ceiling between living and shop space.', 'Keep every penetration in that wall sealed \u2014 inspectors check it hard.'], B.beds + ' bedroom(s), ' + String(B.baths).replace('.5', '\u00BD') + ' bath(s) on the living side.'),
@@ -4603,7 +5145,8 @@
       }
       function refreshAlt() {
         if (active === 'barn') return;
-        if (H.plan) { var rp = ranchPlanById(H.plan); if (!rp || H.w !== rp.w || H.l !== rp.l || H.beds !== rp.beds || H.baths !== rp.baths || H.stories !== 1) H.plan = null; }
+        if (active === 'barndo') B.liveLen = Math.max(8, Math.min(B.l - 8, B.liveLen));
+        if (H.plan) { var rp = ranchPlanById(H.plan); if (!rp || H.w !== rp.w || H.l !== rp.l || H.beds !== (rp.hb || rp.beds) || H.baths !== (rp.ha != null ? rp.ha : rp.baths) || H.stories !== 1) H.plan = null; }
         var rc = $('ranchCurrent');
         if (rc) rc.textContent = H.plan ? 'Current plan: ' + ranchPlanById(H.plan).name + ' \u2014 tweak anything and it becomes your own custom layout.' : 'No plan picked \u2014 pick one below, or keep designing your own.';
         document.querySelectorAll('.ranch-row').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-plan') === H.plan); });
@@ -4613,6 +5156,7 @@
         if (altViewMode === 'bp1' || altViewMode === 'bp2') $('bpHolder').innerHTML = active === 'house' ? housePlan(altViewMode === 'bp2' ? 2 : 1) : simplePlan(active);
         else buildAlt3D();
         syncAltBar();
+        syncAltPieces();
       }
       function setAltView(v) {
         if ((v === 'inside' || v === 'cutaway') && active !== 'house') v = '3d';
@@ -4682,7 +5226,7 @@
       bindSel('gH', G, 'h', true); bindSel('gDoorSize', G, 'doorSize'); bindSel('gRoof', G, 'roof'); bindSel('gColor', G, 'color'); bindSel('gSlab', G, 'slab'); bindSel('gElec', G, 'elec');
       bindSel('sDoor', S, 'door'); bindSel('sRamp', S, 'ramp'); bindSel('sLoft', S, 'loft'); bindSel('sRoof', S, 'roof'); bindSel('sColor', S, 'color'); bindSel('sBase', S, 'base');
       bindSel('cH', C, 'h', true); bindSel('cStyle', C, 'style'); bindSel('cRoofMat', C, 'roofMat'); bindSel('cColor', C, 'color'); bindSel('cPad', C, 'pad'); bindSel('cSides', C, 'sides', true);
-      bindSel('bLivePct', B, 'livePct', true); bindSel('bBaths', B, 'baths', true); bindSel('bFinish', B, 'finish'); bindSel('bColor', B, 'color'); bindSel('bPorch', B, 'porch');
+      bindSel('bBaths', B, 'baths', true); bindSel('bFinish', B, 'finish'); bindSel('bColor', B, 'color'); bindSel('bPorch', B, 'porch');
       function bindSteppers(attr, obj) {
         document.querySelectorAll('[' + attr + ']').forEach(function (st) {
           var key = st.getAttribute(attr), min = parseFloat(st.getAttribute('data-min')), max = parseFloat(st.getAttribute('data-max')), val = st.querySelector('.val');
@@ -4700,6 +5244,71 @@
           refreshAlt();
         });
       }
+      /* ---------- Size the Pieces wiring (alt structures) ---------- */
+      bindPair('hpGarWN', 'hpGarWR', H, 'garageW'); bindPair('hpGarDN', 'hpGarDR', H, 'garageD');
+      bindPair('hpPorWN', 'hpPorWR', H, 'porchW'); bindPair('hpPorDN', 'hpPorDR', H, 'porchD');
+      bindPair('hpWingLN', 'hpWingLR', H, 'wingL'); bindPair('hpWingWN', 'hpWingWR', H, 'wingW');
+      bindPair('hpGueLN', 'hpGueLR', H, 'guestL'); bindPair('hpGueWN', 'hpGueWR', H, 'guestW');
+      bindPair('gpBumpWN', 'gpBumpWR', G, 'bumpW'); bindPair('gpBumpLN', 'gpBumpLR', G, 'bumpL');
+      bindPair('spRampLN', 'spRampLR', S, 'rampLen');
+      bindPair('spLeanWN', 'spLeanWR', S, 'leanW'); bindPair('spLeanLN', 'spLeanLR', S, 'leanL');
+      bindPair('cpStoreWN', 'cpStoreWR', C, 'storeW'); bindPair('cpStoreLN', 'cpStoreLR', C, 'storeL');
+      bindSel('gBump', G, 'bump'); bindSel('sLean', S, 'lean'); bindSel('cStore', C, 'store');
+      $('hWingUse').addEventListener('change', function () { var v = $('hWingUse').value; H.wing = v !== 'none'; if (v !== 'none') H.wingUse = v; refreshAlt(); });
+      $('hGuest').addEventListener('change', function () { H.guest = $('hGuest').value === 'on'; refreshAlt(); });
+      $('hGarage').addEventListener('change', function () { var gb = GARAGE_BASE[H.garage]; if (gb) { H.garageW = gb.w; H.garageD = gb.d; } refreshAlt(); });
+      $('hStyleBF').addEventListener('click', function () { applyBlackFarmhouseStyle(); refreshAlt(); });
+      (function () { // barndo living-section length \u2014 the split point, clamped inside the building
+        var n = $('bdLiveLenN'), r = $('bdLiveLenR');
+        function apply(v) { B.liveLen = Math.max(8, Math.min(B.l - 8, Math.round(v) || 8)); refreshAlt(); }
+        r.addEventListener('input', function () { apply(parseFloat(r.value)); });
+        n.addEventListener('change', function () { apply(parseFloat(n.value)); });
+      })();
+      function setPairVals(nId, rId, v) {
+        var n = $(nId), r = $(rId); if (!n || !r) return;
+        if (document.activeElement !== n) n.value = v;
+        if (document.activeElement !== r) r.value = v;
+      }
+      function setTxt(id, t) { var e = $(id); if (e) e.textContent = t; }
+      function syncAltPieces() {
+        if (active === 'house') {
+          var d = houseDerived();
+          setTxt('hpMainSq', H.w + ' \u00D7 ' + H.l + ' ft \u00B7 ' + fmt(d.mainFoot) + ' sq ft');
+          setPairVals('hpGarWN', 'hpGarWR', H.garageW); setPairVals('hpGarDN', 'hpGarDR', H.garageD);
+          setTxt('hpGarSq', H.garage ? fmt(garageSq()) + ' sq ft' : 'no garage picked');
+          setPairVals('hpPorWN', 'hpPorWR', H.porchW); setPairVals('hpPorDN', 'hpPorDR', H.porchD);
+          setTxt('hpPorSq', fmt(porchSqEff()) + ' sq ft' + (H.porch === 'none' ? ' (no porch picked)' : ' \u2014 ' + porchWEff() + ' \u00D7 ' + porchDEff() + ' ft'));
+          setPairVals('hpWingLN', 'hpWingLR', H.wingL); setPairVals('hpWingWN', 'hpWingWR', H.wingW);
+          setTxt('hpWingSq', fmt(wingSq()) + ' sq ft');
+          setPairVals('hpGueLN', 'hpGueLR', H.guestL); setPairVals('hpGueWN', 'hpGueWR', H.guestW);
+          setTxt('hpGueSq', fmt(guestSq()) + ' sq ft');
+          var tot = $('hpTotal');
+          if (tot) tot.innerHTML = '<b>Total footprint: ' + fmt(d.foot) + ' sq ft</b> \u2014 main house ' + fmt(d.mainFoot) + (d.wingSq ? ' + wing ' + fmt(d.wingSq) : '') + (d.guestSq ? ' + guest house ' + fmt(d.guestSq) : '') + ' \u00B7 ' + fmt(d.living) + ' sq ft of living space.';
+        } else if (active === 'garage') {
+          setTxt('gpMainSq', G.w + ' \u00D7 ' + G.l + ' ft \u00B7 ' + fmt(G.w * G.l) + ' sq ft');
+          setPairVals('gpBumpWN', 'gpBumpWR', G.bumpW); setPairVals('gpBumpLN', 'gpBumpLR', G.bumpL);
+          setTxt('gpBumpSq', fmt(G.bumpW * G.bumpL) + ' sq ft');
+          var gt = $('gpTotal'); if (gt) gt.innerHTML = '<b>Total covered: ' + fmt(G.w * G.l + (G.bump === 'on' ? G.bumpW * G.bumpL : 0)) + ' sq ft</b> \u2014 garage ' + fmt(G.w * G.l) + ' + bump-out ' + fmt(G.bump === 'on' ? G.bumpW * G.bumpL : 0) + ' sq ft.';
+        } else if (active === 'shed') {
+          setTxt('spMainSq', S.w + ' \u00D7 ' + S.l + ' ft \u00B7 ' + fmt(S.w * S.l) + ' sq ft');
+          setPairVals('spRampLN', 'spRampLR', S.rampLen);
+          setPairVals('spLeanWN', 'spLeanWR', S.leanW); setPairVals('spLeanLN', 'spLeanLR', S.leanL);
+          setTxt('spLeanSq', fmt(S.leanW * S.leanL) + ' sq ft');
+          var st2 = $('spTotal'); if (st2) st2.innerHTML = '<b>Total covered: ' + fmt(S.w * S.l + (S.lean === 'on' ? S.leanW * S.leanL : 0)) + ' sq ft</b> \u2014 shed ' + fmt(S.w * S.l) + ' + lean-to ' + fmt(S.lean === 'on' ? S.leanW * S.leanL : 0) + ' sq ft.';
+        } else if (active === 'carport') {
+          setTxt('cpMainSq', C.w + ' \u00D7 ' + C.l + ' ft \u00B7 ' + fmt(C.w * C.l) + ' sq ft covered');
+          setPairVals('cpStoreWN', 'cpStoreWR', C.storeW); setPairVals('cpStoreLN', 'cpStoreLR', C.storeL);
+          setTxt('cpStoreSq', fmt(C.storeW * C.storeL) + ' sq ft');
+          var ct = $('cpTotal'); if (ct) ct.innerHTML = '<b>Cover: ' + fmt(C.w * C.l) + ' sq ft</b>' + (C.store === 'on' ? ' \u2014 with a ' + fmt(C.storeW * C.storeL) + ' sq ft enclosed storage room at one end.' : ' \u2014 all open.');
+        } else if (active === 'barndo') {
+          setTxt('bdMainSq', B.w + ' \u00D7 ' + B.l + ' ft \u00B7 ' + fmt(B.w * B.l) + ' sq ft');
+          setPairVals('bdLiveLenN', 'bdLiveLenR', B.liveLen);
+          var rng = $('bdLiveLenR'); if (rng) rng.max = Math.max(16, B.l - 8);
+          var bi = $('bdSplitInfo'); if (bi) bi.innerHTML = '<b>Living: ' + fmt(B.w * B.liveLen) + ' sq ft (' + bLivePct() + '%)</b> \u00B7 Shop: ' + fmt(B.w * (B.l - B.liveLen)) + ' sq ft (' + (100 - bLivePct()) + '%)';
+          setTxt('bSplitTxt', B.liveLen + ' ft living / ' + (B.l - B.liveLen) + ' ft shop');
+        }
+      }
+
       bindPresets('hPresets', 'data-hp', H, 'w', 'l', null, 'hW', 'hWR', 'hL', 'hLR');
       bindPresets('gPresets', 'data-gp', G, 'w', 'l', 'h', 'gW', 'gWR', 'gL', 'gLR');
       bindPresets('sPresets', 'data-sp', S, 'w', 'l', null, 'sW', 'sWR', 'sL', 'sLR');
