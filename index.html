@@ -306,6 +306,37 @@
       .astepper { display: flex; align-items: center; gap: 4px; }
       .astepper button { width: 46px; height: 46px; border-radius: 11px; font-size: 24px; line-height: 1; border: 1px solid var(--line); background: var(--chip); color: var(--ink); font-weight: 600; }
       .astepper .val { min-width: 36px; text-align: center; font-weight: 700; font-size: 18px; }
+
+      /* ---------- My Builds / payment / lot / compare (added features) ---------- */
+      .mb-item { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 10px 16px 0; background: var(--field); }
+      .mb-item .mb-top { display: flex; gap: 10px; align-items: flex-start; }
+      .mb-item img { width: 84px; height: 60px; object-fit: cover; border-radius: 8px; flex: none; background: var(--chip); }
+      .mb-item .mb-name { font-weight: 700; font-size: 16.5px; line-height: 1.25; }
+      .mb-item .mb-meta { color: var(--muted); font-size: 13.5px; margin-top: 2px; line-height: 1.35; }
+      .mb-item .mb-btns { display: flex; gap: 8px; margin-top: 9px; flex-wrap: wrap; }
+      .mb-item .mb-btns .btn { min-height: 40px; padding: 7px 14px; font-size: 14.5px; }
+      .mb-empty { padding: 12px 16px 4px; color: var(--muted); font-size: 15px; }
+      .mb-namein { flex: 1; min-width: 140px; min-height: 46px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); font-size: 16px; font-weight: 500; color: var(--ink); }
+      .pay-result { margin: 4px 16px 6px; background: var(--chip); border: 1px solid var(--accent); border-radius: 12px; padding: 12px 14px; }
+      .pay-result .pay-amt { font-size: 27px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+      .pay-result .pay-sub { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+      table.price tr.cathead td { background: var(--field); font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding-top: 10px; padding-bottom: 6px; }
+      .lot-wrap { padding: 6px 16px 4px; }
+      .lot-wrap svg { display: block; width: 100%; height: auto; border-radius: 10px; touch-action: none; }
+      .lot-read { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 16px 2px; }
+      .lot-read .lr { background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 14.5px; }
+      .lot-read .lr b { display: block; font-size: 17px; }
+      .lot-warn { margin: 10px 16px 2px; background: #7c1f14; color: #fff; border-radius: 10px; padding: 10px 12px; font-size: 15px; font-weight: 600; }
+      .lot-ok { margin: 10px 16px 2px; background: var(--chip); border-radius: 10px; padding: 10px 12px; font-size: 15px; }
+      .nudge { display: flex; gap: 6px; align-items: center; }
+      .nudge button { width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--chip); color: var(--ink); font-size: 18px; font-weight: 700; }
+      #compareOverlay { position: fixed; inset: 0; z-index: 60; background: var(--bg); color: var(--ink); overflow-y: auto; display: none; }
+      #compareOverlay.open { display: block; }
+      .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      @media (max-width: 640px) { .cmp-grid { grid-template-columns: 1fr; } }
+      .cmp-col h3 { margin-top: 4px; }
+      .cmp-col img { width: 100%; border-radius: 10px; margin-bottom: 8px; background: var(--chip); }
+      .cmp-diff { background: var(--chip); border: 1px solid var(--accent); border-radius: 12px; padding: 12px 14px; font-size: 16px; margin-top: 14px; line-height: 1.45; }
       @media print {
         body > *:not(#summaryOverlay) { display: none !important; }
         #summaryOverlay { display: block !important; position: static; overflow: visible; }
@@ -329,6 +360,7 @@
           <button class="vbtn" type="button" data-view="inside">Inside</button>
           <button class="vbtn" type="button" id="cutawayBtn">Cutaway: Off</button>
           <button class="vbtn on" type="button" id="spinBtn">Auto-spin: On</button>
+          <button class="vbtn" type="button" id="snapBtn">Save picture</button>
           <span class="lbl" style="margin-left:4px;">Background</span>
           <button class="vbtn on" type="button" data-bg="day">Day</button>
           <button class="vbtn" type="button" data-bg="sunset">Sunset</button>
@@ -351,6 +383,27 @@
         </div>
       </div>
 
+      <!-- MY BUILDS (saved designs, stored on this device) -->
+      <details class="card" id="myBuildsCard">
+        <summary><span class="sec-title">My Builds — Save &amp; Reopen Your Designs</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <p class="steps-intro">Save the design you're working on under any name, then reopen it later — every size, piece and pick comes back. Builds are stored on this device, and the design you were last working on reopens by itself.</p>
+          <div class="btnrow" style="align-items:center;">
+            <input class="mb-namein" id="mbName" type="text" maxlength="60" placeholder="Name this build — e.g. Dad's 40×60 shop" />
+            <button class="btn primary" type="button" id="mbSave">Save this build</button>
+          </div>
+          <p class="fineprint" id="mbMsg" style="padding-top:2px;"></p>
+          <div id="mbList"></div>
+          <div class="row" style="margin-top:8px;"><span class="lab">Compare two builds<small>Side by side: specs, sizes and both totals</small></span></div>
+          <div class="btnrow" style="padding-top:2px;">
+            <select id="cmpA" aria-label="First build to compare"></select>
+            <select id="cmpB" aria-label="Second build to compare"></select>
+            <button class="btn" type="button" id="cmpGo">Compare</button>
+          </div>
+          <p class="fineprint" id="cmpMsg" style="padding-top:0;">Save at least two builds to compare them.</p>
+        </div>
+      </details>
+
       <!-- ALT VIEWER (house / garage / shed / carport / barndo) -->
       <div class="viewer-card" id="altView">
         <div id="altCanvasWrap"><div class="gl-hint">Drag to spin &middot; pinch or scroll to zoom</div><div class="gl-total" id="altTotal"></div></div>
@@ -363,6 +416,7 @@
           <button class="vbtn" type="button" data-aview="inside" id="hInsideBtn" style="display:none;">Inside</button>
           <button class="vbtn" type="button" data-aview="cutaway" id="hCutBtn" style="display:none;">Cutaway</button>
           <span id="aFloorWrap" style="display:none;"><span class="lbl" style="margin-left:4px;">Floor</span><button class="vbtn" type="button" data-afloor="1">1</button><button class="vbtn" type="button" data-afloor="2">2</button></span>
+          <button class="vbtn" type="button" id="aSnapBtn">Save picture</button>
           <span class="lbl" style="margin-left:4px;">Background</span>
           <button class="vbtn on" type="button" data-abg="day">Day</button>
           <button class="vbtn" type="button" data-abg="sunset">Sunset</button>
@@ -1377,6 +1431,66 @@
           <div class="btnrow">
             <button class="btn primary" type="button" id="openSummary">See full summary</button>
           </div>
+          <div class="row" style="border-top:1px solid var(--line); margin-top:6px;"><span class="lab">Monthly payment estimate<small>On the Material with Labor total above — a planning estimate, not a loan offer</small></span></div>
+          <div class="slider-row">
+            <div class="slider-top"><span class="lab">Down payment</span><span class="numin-wrap"><input class="numin" id="payDownN" type="number" min="0" max="60" step="1" value="20" /> %</span></div>
+            <input type="range" id="payDownR" min="0" max="60" step="1" value="20" />
+          </div>
+          <div class="row"><span class="lab">Loan length</span><span class="ctl"><select id="payYears"><option value="10">10 years</option><option value="15">15 years</option><option value="20" selected>20 years</option><option value="30">30 years</option></select></span></div>
+          <div class="slider-row">
+            <div class="slider-top"><span class="lab">Interest rate</span><span class="numin-wrap"><input class="numin" id="payRateN" type="number" min="0" max="15" step="0.125" value="7.5" /> %</span></div>
+            <input type="range" id="payRateR" min="0" max="15" step="0.125" value="7.5" />
+          </div>
+          <div class="pay-result"><div class="pay-amt" id="payAmt">about $0/month</div><div class="pay-sub" id="paySub"></div></div>
+        </div>
+      </details>
+
+      <!-- COST BY BUILD STEP -->
+      <details class="card" id="stepCostCard">
+        <summary><span class="sec-title">Cost by Build Step</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <p class="steps-intro">What each stage of the build costs, split out of the same price sheets — so you can build in phases and know what each phase takes before you start it. The steps add up exactly to the two sheet totals.</p>
+          <table class="price"><tbody id="stepCostBody"></tbody></table>
+          <p class="fineprint" id="stepCostNote"></p>
+        </div>
+      </details>
+
+      <!-- MATERIALS / SHOPPING LIST -->
+      <details class="card" id="matListCard">
+        <summary><span class="sec-title">Materials List — What to Buy</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <p class="steps-intro">The shopping / cut list for the design above: real counts worked out from its size, pieces and options. Quantities are estimates for planning — a few lines say &ldquo;includes ~10% extra&rdquo; where a waste allowance is already in the number; everything else is the straight count.</p>
+          <div id="matListBody"></div>
+          <div class="btnrow">
+            <button class="btn primary" type="button" id="matCopy">Copy list</button>
+            <button class="btn" type="button" id="matDownload">Download (.txt)</button>
+          </div>
+          <p class="fineprint" id="matMsg" style="padding-top:0;"></p>
+        </div>
+      </details>
+
+      <!-- LOT VIEW -->
+      <details class="card" id="lotCard">
+        <summary><span class="sec-title">Put It on Your Lot</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <p class="steps-intro">Set your lot size, then drag the building around the lot to see how it sits — driveway, road and the open space left on every side. Top-down sketch, not a survey.</p>
+          <div class="slider-row">
+            <div class="slider-top"><span class="lab">Lot width (along the road)</span><span class="numin-wrap"><input class="numin" id="lotWN" type="number" min="40" max="400" step="2" value="120" /> ft</span></div>
+            <input type="range" id="lotWR" min="40" max="400" step="2" value="120" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-top"><span class="lab">Lot depth (road to back line)</span><span class="numin-wrap"><input class="numin" id="lotLN" type="number" min="40" max="400" step="2" value="160" /> ft</span></div>
+            <input type="range" id="lotLR" min="40" max="400" step="2" value="160" />
+          </div>
+          <div class="lot-wrap" id="lotWrap"></div>
+          <div class="row"><span class="lab">Nudge the building<small>Or just drag it in the drawing</small></span><span class="ctl nudge">
+            <button type="button" id="nudL" aria-label="Move building left">&#8592;</button>
+            <button type="button" id="nudR" aria-label="Move building right">&#8594;</button>
+            <button type="button" id="nudF" aria-label="Move building toward the road">&#8595;</button>
+            <button type="button" id="nudB" aria-label="Move building toward the back">&#8593;</button>
+          </span></div>
+          <div id="lotMsg"></div>
+          <div class="lot-read" id="lotRead"></div>
         </div>
       </details>
 
@@ -1644,6 +1758,18 @@
           <button class="btn" type="button" id="sumClose">Back to builder</button>
         </div>
         <p class="fineprint no-print" id="copyMsg" style="padding-left:0;"></p>
+      </div>
+    </div>
+
+    <!-- COMPARE OVERLAY -->
+    <div id="compareOverlay" role="dialog" aria-modal="true" aria-label="Compare two builds">
+      <div class="sum-wrap">
+        <h2>Compare Builds</h2>
+        <p class="sec-sub" id="cmpDate"></p>
+        <div id="cmpBody"></div>
+        <div class="btnrow no-print" style="padding-left:0;">
+          <button class="btn primary" type="button" id="cmpClose">Back to builder</button>
+        </div>
       </div>
     </div>
 
@@ -3850,6 +3976,63 @@
       // never delays the page content.
       if (document.readyState === 'complete') setTimeout(startThree, 30);
       else window.addEventListener('load', function () { setTimeout(startThree, 30); });
+
+      /* ---------- bridge for the added features (My Builds, materials list,
+         step costs, payment, snapshot, lot view, compare) ---------- */
+      function deepAssignB(dst, src) {
+        Object.keys(src).forEach(function (k) {
+          var v = src[k];
+          if (v && typeof v === 'object' && !Array.isArray(v) && dst[k] && typeof dst[k] === 'object') deepAssignB(dst[k], v);
+          else dst[k] = v;
+        });
+      }
+      function syncBarnUI() {
+        document.querySelectorAll('.seg').forEach(function (sg) { markSeg(sg); });
+        document.querySelectorAll('.stepper').forEach(function (st) {
+          var p = st.getAttribute('data-step'); if (!p) return;
+          var valEl = st.querySelector('.val'); if (valEl) valEl.textContent = getPath(state, p);
+        });
+        [['ovSize', 'overhead.size'], ['ovWall', 'overhead.wall'], ['hydSize', 'hydraulic.size'], ['hydWall', 'hydraulic.wall'],
+         ['bfSize', 'bifold.size'], ['bfWall', 'bifold.wall'], ['ruSize', 'rollup.size'], ['ruWall', 'rollup.wall'],
+         ['slSize', 'sliding.size'], ['slWall', 'sliding.wall'], ['bpSize', 'biparting.size'], ['bpWall', 'biparting.wall'],
+         ['wiWall', 'walkin.wall'], ['winSize', 'windows.size'], ['winWall', 'windows.wall']].forEach(function (t) {
+          var el = document.getElementById(t[0]); if (el) el.value = String(getPath(state, t[1]));
+        });
+        var lw = document.getElementById('leanWidth'); if (lw) lw.value = String(state.leanto.width);
+        [['wRange', 'wNum', 'width'], ['lRange', 'lNum', 'length'], ['hRange', 'hNum', 'height']].forEach(function (t) {
+          var r = document.getElementById(t[0]), n = document.getElementById(t[1]);
+          if (r) r.value = state[t[2]]; if (n) n.value = state[t[2]];
+        });
+        ['roof', 'siding', 'trim', 'wainscot'].forEach(function (part) {
+          var holder = document.getElementById('sw-' + part);
+          if (holder) holder.querySelectorAll('.sw').forEach(function (x, i) { x.classList.toggle('on', COLORS[i] && COLORS[i].hex === state.colors[part]); });
+          var nm = document.getElementById('name-' + part); if (nm) nm.textContent = colorName(state.colors[part]);
+        });
+        document.querySelectorAll('[data-bg]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-bg') === (state.background || 'day')); });
+        var pr = document.getElementById('presets');
+        if (pr) pr.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.remove('on'); });
+      }
+      window.BFBarn = {
+        state: state,
+        derived: derived,
+        price: computePrice,
+        spec: specRows,
+        setState: function (obj) { if (obj) deepAssignB(state, JSON.parse(JSON.stringify(obj))); syncBarnUI(); requestRefresh(); },
+        syncUI: syncBarnUI,
+        snapshot: function (cb) {
+          if (!threeOK || !renderer || !scene || !camera) { cb(null); return; }
+          try {
+            var oldPR = renderer.getPixelRatio();
+            var pr = renderer.domElement.width >= 1400 ? oldPR : 2; // crisp on phones, no giant renders on desktop
+            renderer.setPixelRatio(pr);
+            renderer.render(scene, camera);
+            var url = renderer.domElement.toDataURL('image/png');
+            renderer.setPixelRatio(oldPR);
+            renderer.render(scene, camera);
+            cb(url);
+          } catch (e) { cb(null); }
+        }
+      };
     })();
     </script>
     <script>
@@ -3887,6 +4070,7 @@
         var cards = document.querySelectorAll('main.wrap > details.card');
         cards.forEach(function (cd) {
           if (cd.id === 'priceCard' || cd.id === 'barnStepsCard') return;
+          if (cd.id === 'myBuildsCard' || cd.id === 'stepCostCard' || cd.id === 'matListCard' || cd.id === 'lotCard') return; // added features show for every structure
           if (cd.querySelector('table.compare')) return; // About These Prices stays for all
           barnCards.push(cd);
         });
@@ -5172,7 +5356,7 @@
       }
       function switchStruct(name) {
         if (name === active) return;
-        if (active === 'barn' && !barnSnap) {
+        if (active === 'barn') {
           barnSnap = { price: $('priceBody').innerHTML, matT: $('matTotal').textContent, matS: $('matSub').textContent, builtT: $('builtTotal').textContent, builtS: $('builtSub').textContent, dims: $('dimsLine').innerHTML, glT: $('glTotal').textContent };
         }
         active = name;
@@ -5355,6 +5539,970 @@
           document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
         }
       }, true);
+
+      /* ---------- bridge for the added features (My Builds, materials list,
+         step costs, payment, snapshot, lot view, compare) ---------- */
+      function deepAssignA(dst, src) {
+        Object.keys(src).forEach(function (k) {
+          var v = src[k];
+          if (v && typeof v === 'object' && !Array.isArray(v) && dst[k] && typeof dst[k] === 'object') deepAssignA(dst[k], v);
+          else dst[k] = v;
+        });
+      }
+      function syncAltUI() {
+        var pairs = [
+          ['hW', 'hWR', H, 'w'], ['hL', 'hLR', H, 'l'],
+          ['hpGarWN', 'hpGarWR', H, 'garageW'], ['hpGarDN', 'hpGarDR', H, 'garageD'],
+          ['hpPorWN', 'hpPorWR', H, 'porchW'], ['hpPorDN', 'hpPorDR', H, 'porchD'],
+          ['hpWingLN', 'hpWingLR', H, 'wingL'], ['hpWingWN', 'hpWingWR', H, 'wingW'],
+          ['hpGueLN', 'hpGueLR', H, 'guestL'], ['hpGueWN', 'hpGueWR', H, 'guestW'],
+          ['gW', 'gWR', G, 'w'], ['gL', 'gLR', G, 'l'], ['gpBumpWN', 'gpBumpWR', G, 'bumpW'], ['gpBumpLN', 'gpBumpLR', G, 'bumpL'],
+          ['sW', 'sWR', S, 'w'], ['sL', 'sLR', S, 'l'], ['spRampLN', 'spRampLR', S, 'rampLen'], ['spLeanWN', 'spLeanWR', S, 'leanW'], ['spLeanLN', 'spLeanLR', S, 'leanL'],
+          ['cW', 'cWR', C, 'w'], ['cL', 'cLR', C, 'l'], ['cpStoreWN', 'cpStoreWR', C, 'storeW'], ['cpStoreLN', 'cpStoreLR', C, 'storeL'],
+          ['bW', 'bWR', B, 'w'], ['bL', 'bLR', B, 'l'], ['bdLiveLenN', 'bdLiveLenR', B, 'liveLen']
+        ];
+        pairs.forEach(function (t) {
+          var n = $(t[0]), r = $(t[1]);
+          if (n) n.value = t[2][t[3]];
+          if (r) r.value = t[2][t[3]];
+        });
+        var sels = [
+          ['hStories', H, 'stories'], ['hBaths', H, 'baths'], ['hRoofStyle', H, 'roofStyle'], ['hPitch', H, 'pitch'], ['hRoofMat', H, 'roofMat'],
+          ['hSiding', H, 'siding'], ['hFound', H, 'found'], ['hPorch', H, 'porch'], ['hGarage', H, 'garage'], ['hFinish', H, 'finish'], ['hKitchen', H, 'kitchen'], ['hHeat', H, 'heat'],
+          ['gH', G, 'h'], ['gDoorSize', G, 'doorSize'], ['gRoof', G, 'roof'], ['gColor', G, 'color'], ['gSlab', G, 'slab'], ['gElec', G, 'elec'], ['gBump', G, 'bump'],
+          ['sDoor', S, 'door'], ['sRamp', S, 'ramp'], ['sLoft', S, 'loft'], ['sRoof', S, 'roof'], ['sColor', S, 'color'], ['sBase', S, 'base'], ['sLean', S, 'lean'],
+          ['cH', C, 'h'], ['cStyle', C, 'style'], ['cRoofMat', C, 'roofMat'], ['cColor', C, 'color'], ['cPad', C, 'pad'], ['cSides', C, 'sides'], ['cStore', C, 'store'],
+          ['bBaths', B, 'baths'], ['bFinish', B, 'finish'], ['bColor', B, 'color'], ['bPorch', B, 'porch']
+        ];
+        sels.forEach(function (t) { var el = $(t[0]); if (el) el.value = String(t[1][t[2]]); });
+        var wu = $('hWingUse'); if (wu) wu.value = H.wing ? H.wingUse : 'none';
+        var hg = $('hGuest'); if (hg) hg.value = H.guest ? 'on' : 'off';
+        [['data-hstep', H], ['data-gstep', G], ['data-sstep', S], ['data-bstep', B]].forEach(function (grp) {
+          document.querySelectorAll('[' + grp[0] + ']').forEach(function (st) {
+            var val = st.querySelector('.val'); if (val) val.textContent = grp[1][st.getAttribute(grp[0])];
+          });
+        });
+        var hsw = $('hSwatches');
+        if (hsw) hsw.querySelectorAll('.sw').forEach(function (x, i) { x.classList.toggle('on', HOUSE_COLORS[i] && HOUSE_COLORS[i].hex === H.color); });
+        var hcn = $('hColorName'); if (hcn) hcn.textContent = H.colorName;
+        syncAltPieces();
+      }
+      window.BFAlt = {
+        NAMES: NAMES,
+        states: { house: H, garage: G, shed: S, carport: C, barndo: B },
+        active: function () { return active; },
+        switchTo: function (name) { switchStruct(name); },
+        res: function () { return currentRes(); },
+        spec: function () { return currentSpec(); },
+        houseDerived: houseDerived, garageSq: garageSq, wingSq: wingSq, guestSq: guestSq,
+        porchSqEff: porchSqEff, porchWEff: porchWEff, porchDEff: porchDEff,
+        setState: function (name, obj) {
+          var tgt = { house: H, garage: G, shed: S, carport: C, barndo: B }[name];
+          if (!tgt || !obj) return;
+          deepAssignA(tgt, JSON.parse(JSON.stringify(obj)));
+          syncAltUI();
+          if (name === active) refreshAlt();
+        },
+        syncUI: syncAltUI,
+        viewMode: function () { return altViewMode; },
+        snapshot: function (cb) {
+          var isBp = altViewMode === 'bp1' || altViewMode === 'bp2';
+          if (isBp) {
+            var svg = document.querySelector('#bpHolder svg');
+            if (!svg) { cb(null); return; }
+            try {
+              var clone = svg.cloneNode(true);
+              var vb = (svg.getAttribute('viewBox') || '0 0 900 600').split(/\s+/).map(Number);
+              clone.setAttribute('width', Math.round(vb[2] * 2)); clone.setAttribute('height', Math.round(vb[3] * 2));
+              clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+              var str = new XMLSerializer().serializeToString(clone);
+              var img = new Image();
+              img.onload = function () {
+                var cv = document.createElement('canvas'); cv.width = img.width || vb[2] * 2; cv.height = img.height || vb[3] * 2;
+                var g2 = cv.getContext('2d'); g2.fillStyle = '#17457c'; g2.fillRect(0, 0, cv.width, cv.height); g2.drawImage(img, 0, 0, cv.width, cv.height);
+                try { cb(cv.toDataURL('image/png')); } catch (e) { cb(null); }
+              };
+              img.onerror = function () { cb(null); };
+              img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str);
+            } catch (e) { cb(null); }
+            return;
+          }
+          if (!aOK || !aRen) { cb(null); return; }
+          try {
+            var oldPR = aRen.getPixelRatio();
+            var pr = aRen.domElement.width >= 1400 ? oldPR : 2; // crisp on phones, no giant renders on desktop
+            aRen.setPixelRatio(pr);
+            aRen.render(aScene, aCam);
+            var url = aRen.domElement.toDataURL('image/png');
+            aRen.setPixelRatio(oldPR);
+            aRen.render(aScene, aCam);
+            cb(url);
+          } catch (e) { cb(null); }
+        }
+      };
+    })();
+    </script>
+
+    <script>
+    /* ============ ADDED FEATURES: My Builds, Materials List, Cost by Build
+       Step, Payment Estimate, Snapshot, Lot View, Compare ============ */
+    (function () {
+      'use strict';
+      function $(id) { return document.getElementById(id); }
+      function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+      function money(n) { var r = Math.round(n); return (r < 0 ? '\u2212$' : '$') + Math.abs(r).toLocaleString('en-US'); }
+      function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+      function clone(o) { return JSON.parse(JSON.stringify(o)); }
+      var NAMES = { barn: 'Pole Barn', house: 'House', garage: 'Garage', shed: 'Shed', carport: 'Carport / Lean-to', barndo: 'Barndominium / Workshop' };
+      var ALTKEYS = ['house', 'garage', 'shed', 'carport', 'barndo'];
+
+      /* ---------- storage (localStorage — persists on the device) ---------- */
+      function storeGet(key, fallback) {
+        try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+      }
+      function storeSet(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+      }
+
+      /* ---------- current build context (via the two bridges) ---------- */
+      function curStruct() { return window.BFAlt ? BFAlt.active() : 'barn'; }
+      function curRes() {
+        if (curStruct() === 'barn') {
+          var r = BFBarn.price(), d = BFBarn.derived();
+          return { materials: r.materials, built: r.built, sqft: d.sqft, barnRes: r };
+        }
+        return BFAlt.res();
+      }
+      function curSpec() { return curStruct() === 'barn' ? BFBarn.spec() : BFAlt.spec(); }
+      function curStateClone() {
+        var s = curStruct();
+        return clone(s === 'barn' ? BFBarn.state : BFAlt.states[s]);
+      }
+      function sizeLine(rec) {
+        var row = null;
+        (rec.spec || []).forEach(function (r) { if (r[0] === 'Size') row = r[1]; });
+        return row || (NAMES[rec.struct] + ' \u00B7 ' + fmt(rec.sqft) + ' sq ft');
+      }
+
+      /* ================================================================
+         1) MY BUILDS — save / load / delete + auto-remember last build
+         ================================================================ */
+      var BUILDS_KEY = 'bf_builds_v1', LAST_KEY = 'bf_last_v1';
+      function getBuilds() { var b = storeGet(BUILDS_KEY, []); return Array.isArray(b) ? b : []; }
+      function setBuilds(b) { return storeSet(BUILDS_KEY, b); }
+
+      function thumbFrom(dataUrl, cb) {
+        if (!dataUrl) { cb(null); return; }
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var scale = Math.min(1, 320 / img.width);
+            var cv = document.createElement('canvas');
+            cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            cb(cv.toDataURL('image/jpeg', 0.72));
+          } catch (e) { cb(null); }
+        };
+        img.onerror = function () { cb(null); };
+        img.src = dataUrl;
+      }
+      function captureThumb(cb) {
+        var done = false;
+        function once(v) { if (!done) { done = true; cb(v); } }
+        setTimeout(function () { once(null); }, 2500);
+        try {
+          if (curStruct() === 'barn') BFBarn.snapshot(function (u) { thumbFrom(u, once); });
+          else BFAlt.snapshot(function (u) { thumbFrom(u, once); });
+        } catch (e) { once(null); }
+      }
+
+      function renderBuilds() {
+        var builds = getBuilds(), list = $('mbList');
+        if (!builds.length) {
+          list.innerHTML = '<p class="mb-empty">No saved builds yet — design something above and tap <b>Save this build</b>.</p>';
+        } else {
+          list.innerHTML = builds.map(function (b, i) {
+            return '<div class="mb-item"><div class="mb-top">'
+              + (b.thumb ? '<img src="' + b.thumb + '" alt="" />' : '')
+              + '<div><div class="mb-name">' + esc(b.name) + '</div>'
+              + '<div class="mb-meta">' + esc(NAMES[b.struct] || b.struct) + ' \u00B7 ' + esc(sizeLine(b)) + '<br>'
+              + 'Materials ' + money(b.totals.materials) + ' \u00B7 With labor ' + money(b.totals.built) + '<br>'
+              + 'Saved ' + esc(b.dateText) + '</div></div></div>'
+              + '<div class="mb-btns"><button class="btn primary" type="button" data-load="' + i + '">Open this build</button>'
+              + '<button class="btn" type="button" data-del="' + i + '">Delete</button></div></div>';
+          }).join('');
+        }
+        var opts = builds.map(function (b, i) { return '<option value="' + i + '">' + esc(b.name) + ' (' + esc(NAMES[b.struct] || b.struct) + ')</option>'; }).join('');
+        $('cmpA').innerHTML = opts; $('cmpB').innerHTML = opts;
+        if (builds.length > 1) { $('cmpB').selectedIndex = 1; $('cmpMsg').textContent = 'Pick any two saved builds and tap Compare.'; }
+        else $('cmpMsg').textContent = 'Save at least two builds to compare them.';
+      }
+      $('mbList').addEventListener('click', function (e) {
+        var lb = e.target.closest('[data-load]'), db = e.target.closest('[data-del]');
+        var builds = getBuilds();
+        if (lb) {
+          var rec = builds[parseInt(lb.getAttribute('data-load'), 10)];
+          if (rec) loadBuild(rec);
+        } else if (db) {
+          var idx = parseInt(db.getAttribute('data-del'), 10);
+          var gone = builds.splice(idx, 1)[0];
+          setBuilds(builds); renderBuilds();
+          $('mbMsg').textContent = 'Deleted \u201C' + (gone ? gone.name : 'build') + '\u201D.';
+        }
+      });
+      function loadBuild(rec) {
+        try {
+          if (rec.struct === 'barn') {
+            BFBarn.setState(rec.state);
+            BFAlt.switchTo('barn');
+          } else {
+            BFAlt.setState(rec.struct, rec.state);
+            BFAlt.switchTo(rec.struct);
+          }
+          $('mbMsg').textContent = 'Opened \u201C' + rec.name + '\u201D — every pick restored.';
+          window.scrollTo(0, 0);
+          scheduleRefresh();
+        } catch (e) {
+          $('mbMsg').textContent = 'That build could not be opened.';
+        }
+      }
+      $('mbSave').addEventListener('click', function () {
+        var struct = curStruct(), res = curRes();
+        var name = ($('mbName').value || '').trim();
+        if (!name) name = 'My ' + NAMES[struct] + ' \u2014 ' + new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        captureThumb(function (thumb) {
+          var builds = getBuilds();
+          builds.unshift({
+            id: 'b' + Date.now(), name: name, struct: struct,
+            date: new Date().toISOString(), dateText: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+            state: curStateClone(), spec: curSpec(), sqft: res.sqft,
+            totals: { materials: res.materials, built: res.built }, thumb: thumb
+          });
+          if (!setBuilds(builds)) { // storage full — retry without thumbnails
+            builds.forEach(function (b) { b.thumb = null; });
+            if (!setBuilds(builds)) { $('mbMsg').textContent = 'Could not save — this device\u2019s storage is full.'; return; }
+          }
+          $('mbName').value = '';
+          renderBuilds();
+          $('mbMsg').textContent = 'Saved \u201C' + name + '\u201D. It lives in My Builds on this device.';
+        });
+      });
+
+      /* ---------- auto-remember the last build being worked on ---------- */
+      var saveTimer = null;
+      function saveLast() {
+        try {
+          var all = { active: curStruct(), barn: clone(BFBarn.state) };
+          ALTKEYS.forEach(function (k) { all[k] = clone(BFAlt.states[k]); });
+          storeSet(LAST_KEY, all);
+        } catch (e) {}
+      }
+      function scheduleSaveLast() { clearTimeout(saveTimer); saveTimer = setTimeout(saveLast, 700); }
+      function restoreLast() {
+        var last = storeGet(LAST_KEY, null);
+        if (!last) return;
+        try {
+          if (last.barn) BFBarn.setState(last.barn);
+          ALTKEYS.forEach(function (k) { if (last[k]) BFAlt.setState(k, last[k]); });
+          if (last.active && last.active !== 'barn') BFAlt.switchTo(last.active);
+        } catch (e) {}
+      }
+      window.addEventListener('pagehide', saveLast);
+      document.addEventListener('visibilitychange', function () { if (document.hidden) saveLast(); });
+
+      /* ================================================================
+         2) MATERIALS LIST — quantities worked out from the current build
+         ================================================================ */
+      var CATS = ['Foundation', 'Framing', 'Roofing', 'Siding', 'Doors & Windows', 'Interior', 'Finishing'];
+      function ML() { var o = {}; CATS.forEach(function (c) { o[c] = []; }); return o; }
+      function put(o, cat, item, qty) { o[cat].push({ item: item, qty: qty }); }
+      function concYds(sqft, thickIn) { return sqft * (thickIn / 12) / 27 * 1.1; }
+      function gravelTons(sqft) { return sqft * (4 / 12) / 27 * 1.45; }
+
+      function barnMaterials() {
+        var s = BFBarn.state, d = BFBarn.derived(), o = ML();
+        var postName = s.foundation === 'perma_column' || s.frame === 'perma' ? 'precast concrete columns'
+          : s.frame === 'laminated' ? 'laminated columns' : s.frame === 'steel' ? 'steel columns' : '6\u00D76 treated posts';
+        put(o, 'Foundation', 'Posts \u2014 ' + postName, d.posts + ' posts');
+        if (s.foundation === 'buried_concrete') put(o, 'Foundation', 'Concrete collars / backfill around posts', '\u2248 ' + (d.posts * 0.3).toFixed(1) + ' cu yd concrete');
+        if (s.foundation === 'post_protector') put(o, 'Foundation', 'Post protector sleeves', d.posts + ' sleeves');
+        if (s.foundation === 'concrete_piers') put(o, 'Foundation', 'Drilled piers with wet-set brackets', d.posts + ' piers \u00B7 \u2248 ' + (d.posts * 0.45).toFixed(1) + ' cu yd concrete');
+        if (s.foundation === 'helical') put(o, 'Foundation', 'Helical piles (screw piles) at post positions', d.posts + ' piles');
+        if (s.foundation === 'pier_grade_beam') put(o, 'Foundation', 'Grade beam around the perimeter', fmt(d.perim) + ' lin ft \u00B7 \u2248 ' + (d.perim * 2 / 27 * 1.1).toFixed(1) + ' cu yd concrete');
+        var slabFoundation = { monolithic: 1, stem_wall: 1, fpsf: 1 }[s.foundation];
+        if (s.floor === 'conc4' || s.floor === 'conc6' || slabFoundation) {
+          var th = s.floor === 'conc6' ? 6 : 4;
+          put(o, 'Foundation', 'Ready-mix concrete for the slab (' + th + ' in)', '\u2248 ' + concYds(d.sqft, th).toFixed(1) + ' cu yd (includes ~10% extra)');
+          if (s.addons.rebar) put(o, 'Foundation', 'Rebar, #4 on a 24 in grid', '\u2248 ' + Math.ceil(d.sqft / 20) + ' pieces, 20 ft');
+          else put(o, 'Foundation', 'Welded wire mesh for the slab', '\u2248 ' + fmt(d.sqft) + ' sq ft');
+          if (s.addons.vaporBarrier) put(o, 'Foundation', 'Vapor barrier under the slab, 6-mil', fmt(d.sqft) + ' sq ft');
+          if (s.addons.slabInsulation) put(o, 'Foundation', 'Rigid foam insulation under the slab', fmt(d.sqft) + ' sq ft');
+          if (s.addons.drainTile) put(o, 'Foundation', 'Perimeter drain tile', fmt(d.perim) + ' lin ft');
+        }
+        if (s.floor === 'gravel' && !slabFoundation) put(o, 'Foundation', 'Gravel floor stone', '\u2248 ' + fmt(gravelTons(d.sqft)) + ' tons');
+        if (s.addons.ratWall) put(o, 'Foundation', 'Rat wall / grade beam material', fmt(d.perim) + ' lin ft');
+        var apronSq = (s.apronDepth || 0) * (s.apronWidth > 0 ? Math.min(s.apronWidth, s.width) : s.width);
+        if (apronSq > 0) put(o, 'Foundation', 'Concrete for the front apron', '\u2248 ' + concYds(apronSq, 4).toFixed(1) + ' cu yd');
+        if (s.floorDrains) put(o, 'Foundation', 'Floor drains with grates', s.floorDrains + ' drains');
+        put(o, 'Framing', 'Roof trusses (' + s.style + ' style, ' + s.pitch + '/12 pitch)', d.trusses + ' trusses');
+        put(o, 'Framing', '2\u00D76 wall girts', '\u2248 ' + fmt(d.perim * Math.max(2, Math.round(s.height / 2))) + ' lin ft (includes ~10% extra)');
+        put(o, 'Framing', '2\u00D74 roof purlins', '\u2248 ' + fmt(d.roofArea / 2) + ' lin ft (includes ~10% extra)');
+        var leanSq = s.leanto.side !== 'none' ? (s.leanto.len > 0 ? Math.min(s.leanto.len, s.length) : s.length) * s.leanto.width : 0;
+        if (leanSq) put(o, 'Framing', 'Lean-to posts, 6\u00D76', (2 * (Math.ceil((s.leanto.len > 0 ? Math.min(s.leanto.len, s.length) : s.length) / 8) + 1)) + ' posts');
+        if (s.roofing === 'shingle') {
+          put(o, 'Roofing', 'Roofing shingles', '\u2248 ' + Math.ceil(d.roofArea * 1.1 / 100 * 3) + ' bundles (includes ~10% extra)');
+          put(o, 'Roofing', 'Roof underlayment', '\u2248 ' + Math.max(1, Math.ceil(d.roofArea / 1000)) + ' rolls (10-square rolls)');
+        } else {
+          put(o, 'Roofing', (s.standingSeam ? 'Standing seam metal roof panels' : 'Metal roof panels, 3 ft wide'), d.roofPanels + ' panels');
+        }
+        put(o, 'Roofing', s.ridgeVent ? 'Ridge vent' : 'Ridge cap', fmt(s.length) + ' lin ft');
+        if (s.dripStop) put(o, 'Roofing', 'Condensation control membrane', fmt(d.roofArea) + ' sq ft');
+        if (s.skylights) put(o, 'Roofing', 'Skylights / translucent roof panels', s.skylights + ' panels');
+        if (s.dormers) put(o, 'Roofing', 'Dormers', s.dormers + ' dormers');
+        if (s.snowGuards) put(o, 'Roofing', 'Snow guards / retention bar', fmt(2 * s.length) + ' lin ft (both eaves)');
+        put(o, 'Siding', 'Metal siding panels, 3 ft wide \u00D7 ' + s.height + ' ft', d.wallSheets + ' panels');
+        if (s.wainscotOn) put(o, 'Siding', s.stoneVeneer ? 'Stone veneer wainscot, 3 ft band' : 'Wainscot band, 3 ft', fmt(d.perim) + ' lin ft' + (s.stoneVeneer ? ' (\u2248 ' + fmt(d.perim * 3) + ' sq ft of stone)' : ''));
+        if (s.buildingWrap) put(o, 'Siding', 'Building wrap under the siding', fmt(d.wallArea) + ' sq ft');
+        if (s.eavelights) put(o, 'Siding', 'Eave light panels (translucent)', fmt(2 * s.length) + ' lin ft');
+        if (s.overhead.count) put(o, 'Doors & Windows', 'Overhead door ' + s.overhead.size.replace('x', ' \u00D7 ') + ' ft, insulated', s.overhead.count + ' door(s)');
+        if (s.overhead.count && s.opener) put(o, 'Doors & Windows', 'Overhead door openers', s.overhead.count + ' opener(s)');
+        if (s.sliding.count) put(o, 'Doors & Windows', 'Sliding door ' + s.sliding.size.replace('x', ' \u00D7 ') + ' ft with track', s.sliding.count + ' door(s)');
+        if (s.biparting.count) put(o, 'Doors & Windows', 'Bi-parting sliding door ' + s.biparting.size.replace('x', ' \u00D7 ') + ' ft', s.biparting.count + ' door(s)');
+        if (s.hydraulic.count) put(o, 'Doors & Windows', 'Hydraulic one-piece door ' + s.hydraulic.size.replace('x', ' \u00D7 ') + ' ft', s.hydraulic.count + ' door(s)');
+        if (s.bifold.count) put(o, 'Doors & Windows', 'Bi-fold door ' + s.bifold.size.replace('x', ' \u00D7 ') + ' ft', s.bifold.count + ' door(s)');
+        if (s.rollup.count) put(o, 'Doors & Windows', 'Roll-up / coiling door ' + s.rollup.size.replace('x', ' \u00D7 ') + ' ft', s.rollup.count + ' door(s)');
+        if (s.walkin.count) put(o, 'Doors & Windows', 'Walk-in door, 3 ft steel', s.walkin.count + ' door(s)');
+        if (s.glassEntry.count) put(o, 'Doors & Windows', 'Entry door with glass, steel', s.glassEntry.count + ' door(s)');
+        if (s.dutch.count) put(o, 'Doors & Windows', 'Dutch door', s.dutch.count + ' door(s)');
+        if (s.windows.count) put(o, 'Doors & Windows', 'Windows ' + s.windows.size.replace('x', ' \u00D7 ') + ' ft', s.windows.count + ' windows' + (s.windowGrids ? ' with grids' : ''));
+        if (s.insulation !== 'none') {
+          var insArea = d.wallArea + d.sqft;
+          var insName = { vapor: 'Vapor barrier sheeting (walls + ceiling)', fiberglass: 'Fiberglass insulation batts', spray: 'Spray foam insulation' }[s.insulation];
+          put(o, 'Interior', insName, '\u2248 ' + fmt(insArea) + ' sq ft (includes ~10% extra)');
+        }
+        if (s.liner) put(o, 'Interior', 'Interior liner panels, 3 ft wide', Math.ceil(d.perim / 3) + ' panels');
+        if (s.interiorWalls !== 'none') {
+          put(o, 'Interior', '2\u00D74 studs for interior walls', '\u2248 ' + Math.ceil(d.perim / 1.33) + ' studs');
+          if (s.interiorWalls === 'finished') put(o, 'Interior', 'Drywall sheets for interior walls, 4\u00D78', '\u2248 ' + Math.ceil(d.perim * s.height * 2 / 32) + ' sheets');
+        }
+        if (s.loftPct > 0) put(o, 'Interior', 'Loft decking (boards / plywood)', fmt(d.sqft * s.loftPct / 100) + ' sq ft');
+        if (s.stalls) put(o, 'Interior', 'Horse stall fronts with gates, 12\u00D712', s.stalls + ' stalls');
+        if (s.washBay) put(o, 'Interior', 'Wash bay panels + drain set, 12\u00D712', '1 wash bay');
+        if (s.tackRoom) put(o, 'Interior', 'Tack room framing + door, 12\u00D712', '1 room');
+        if (s.electrical !== 'none') put(o, 'Interior', 'Electrical package \u2014 panel, wire, lights, devices (' + s.electrical + ')', '1 lot for ' + fmt(d.sqft) + ' sq ft');
+        if (s.plumbing !== 'none') put(o, 'Interior', 'Plumbing rough-in \u2014 pipe, fittings, stubs (' + (s.plumbing === 'full' ? 'full bathroom' : 'water + drain') + ')', '1 lot');
+        if (s.exhaustFans) put(o, 'Interior', 'Ventilation / exhaust fans', s.exhaustFans + ' fans');
+        if (s.ceilingFans) put(o, 'Interior', 'Big ceiling fans', s.ceilingFans + ' fans');
+        if (s.epoxy) put(o, 'Finishing', 'Epoxy floor coating kits (\u2248250 sq ft per kit)', '\u2248 ' + Math.ceil(d.sqft / 250) + ' kits');
+        if (s.radiantHeat) put(o, 'Finishing', 'Radiant heat PEX tubing', '\u2248 ' + fmt(d.sqft) + ' lin ft');
+        if (s.gutters) { put(o, 'Finishing', 'Gutters', fmt(2 * s.length) + ' lin ft'); put(o, 'Finishing', 'Downspouts', '4 downspouts'); }
+        if (s.overhang > 0 && s.soffit !== 'none') put(o, 'Finishing', 'Soffit panels, ' + s.soffit, fmt(2 * s.length) + ' lin ft');
+        if (s.cupola > 0) put(o, 'Finishing', 'Cupola, ' + s.cupola + ' in', '1 cupola' + (s.weathervane !== 'none' ? ' + weathervane' : ''));
+        put(o, 'Finishing', 'Screws & fasteners for roof + wall panels', '\u2248 ' + fmt(Math.round((d.roofArea + d.wallArea) / 100) * 100) + ' screws');
+        return o;
+      }
+
+      function houseMaterials() {
+        var H = BFAlt.states.house, d = BFAlt.houseDerived(), o = ML();
+        var perim = d.perim, living = d.living, foot = d.foot;
+        if (H.found === 'slab') put(o, 'Foundation', 'Ready-mix concrete for the slab foundation', '\u2248 ' + concYds(foot, 4).toFixed(1) + ' cu yd (includes ~10% extra)');
+        else if (H.found === 'crawl') { put(o, 'Foundation', 'Footing concrete', '\u2248 ' + (perim * 2 / 27 * 1.1).toFixed(1) + ' cu yd'); put(o, 'Foundation', 'Concrete block for stem walls', '\u2248 ' + Math.ceil(perim * 2.25) + ' blocks'); }
+        else { put(o, 'Foundation', 'Concrete for footings + basement walls', '\u2248 ' + (perim * 8 / 27 * 1.1 + perim * 2 / 27 * 1.1).toFixed(1) + ' cu yd'); put(o, 'Foundation', 'Basement waterproofing + drain tile', fmt(perim) + ' lin ft'); }
+        var intWallFt = living / 9;
+        put(o, 'Framing', '2\u00D76 wall studs (exterior + interior walls)', '\u2248 ' + Math.ceil((perim * H.stories + intWallFt) / 1.33 * 1.1) + ' studs (includes ~10% extra)');
+        put(o, 'Framing', 'Wall plates (top + bottom)', '\u2248 ' + fmt((perim * H.stories + intWallFt) * 3) + ' lin ft');
+        put(o, 'Framing', 'Roof trusses, 24 in on center', (Math.ceil(H.l / 2) + 1) + ' trusses');
+        if (H.stories === 2 || H.found !== 'slab') put(o, 'Framing', 'Floor joists', '\u2248 ' + Math.ceil(H.l / 1.33) + ' joists');
+        put(o, 'Framing', 'Wall + roof sheathing, 4\u00D78 sheets', '\u2248 ' + Math.ceil((d.wallArea + d.roofArea) * 1.1 / 32) + ' sheets (includes ~10% extra)');
+        if (H.garage > 0) put(o, 'Framing', 'Attached garage framing + slab', fmt(BFAlt.garageSq()) + ' sq ft of garage');
+        if (H.porch !== 'none') put(o, 'Framing', 'Porch posts + deck boards', (Math.ceil(BFAlt.porchWEff() / 8) + 1) + ' posts \u00B7 ' + fmt(BFAlt.porchSqEff()) + ' sq ft of deck');
+        if (H.roofMat === 'shingle') put(o, 'Roofing', 'Roofing shingles', '\u2248 ' + Math.ceil(d.roofArea * 1.1 / 100 * 3) + ' bundles (includes ~10% extra)');
+        else put(o, 'Roofing', (H.roofMat === 'standing' ? 'Standing seam metal roofing' : 'Metal panel roofing'), '\u2248 ' + (d.roofArea / 100).toFixed(1) + ' squares (' + fmt(d.roofArea) + ' sq ft)');
+        put(o, 'Roofing', 'Roof underlayment', '\u2248 ' + Math.max(1, Math.ceil(d.roofArea / 1000)) + ' rolls (10-square rolls)');
+        put(o, 'Siding', 'Siding \u2014 ' + H.siding, '\u2248 ' + fmt(d.wallArea * 1.1) + ' sq ft (includes ~10% extra)');
+        if (H.styleBF) put(o, 'Siding', 'Stone veneer for wainscot band + chimney', '1 lot');
+        put(o, 'Doors & Windows', 'Windows', H.windows + ' windows');
+        put(o, 'Doors & Windows', 'Exterior doors', H.doors + ' doors');
+        if (H.garage > 0) put(o, 'Doors & Windows', H.garage === 3 ? 'Glass-panel garage doors' : 'Overhead garage door(s)', H.garage + ' door(s)');
+        put(o, 'Doors & Windows', 'Interior doors', '\u2248 ' + (H.beds + Math.ceil(H.baths) + 3) + ' doors');
+        put(o, 'Interior', 'Insulation (walls + ceiling)', '\u2248 ' + fmt((d.wallArea + living) * 1.1) + ' sq ft (includes ~10% extra)');
+        put(o, 'Interior', 'Drywall sheets, 4\u00D78', '\u2248 ' + Math.ceil(living * 3 / 32) + ' sheets');
+        put(o, 'Interior', 'Kitchen cabinets', '\u2248 ' + ({ basic: 10, standard: 14, premium: 20 })[H.kitchen] + ' lin ft of cabinets (' + H.kitchen + ')');
+        var full = Math.floor(H.baths), half = (H.baths % 1) ? 1 : 0;
+        if (full) put(o, 'Interior', 'Bathroom sets \u2014 tub/shower, toilet, vanity', full + ' full bath set(s)');
+        if (half) put(o, 'Interior', 'Half bath set \u2014 toilet + sink', '1 set');
+        if (H.guest) { put(o, 'Interior', 'Guest house kitchen + full bath sets', '1 set'); put(o, 'Framing', 'Guest house framing + roof (in the counts above by size)', fmt(BFAlt.guestSq()) + ' sq ft'); }
+        put(o, 'Interior', 'Rough plumbing \u2014 PEX, drain pipe, fittings', '1 lot');
+        put(o, 'Interior', 'Rough electric \u2014 panel, wire, boxes, devices', '1 lot');
+        put(o, 'Interior', 'Heating system \u2014 ' + H.heat, '1 system');
+        put(o, 'Finishing', 'Flooring (' + H.finish + ' level)', '\u2248 ' + fmt(living) + ' sq ft (includes ~10% extra)');
+        put(o, 'Finishing', 'Paint, walls + ceilings, 2 coats', '\u2248 ' + Math.ceil(living * 2.6 / 350 * 2) + ' gallons');
+        put(o, 'Finishing', 'Baseboard + door/window trim', '\u2248 ' + fmt(perim * 1.2) + ' lin ft');
+        return o;
+      }
+
+      function garageMaterials() {
+        var G = BFAlt.states.garage, o = ML(), sq = G.w * G.l, per = 2 * (G.w + G.l);
+        if (G.slab !== 'gravel') put(o, 'Foundation', 'Ready-mix concrete for the slab (' + G.slab.slice(-1) + ' in)', '\u2248 ' + concYds(sq, G.slab === 'conc6' ? 6 : 4).toFixed(1) + ' cu yd (includes ~10% extra)');
+        else put(o, 'Foundation', 'Gravel floor stone', '\u2248 ' + fmt(gravelTons(sq)) + ' tons');
+        put(o, 'Framing', '2\u00D76 wall studs, 16 in on center', '\u2248 ' + Math.ceil(per / 1.33 * 1.1) + ' studs (includes ~10% extra)');
+        put(o, 'Framing', 'Roof trusses, 24 in on center', (Math.ceil(G.l / 2) + 1) + ' trusses');
+        put(o, 'Roofing', 'Metal roof panels, 3 ft wide', (2 * Math.ceil(G.l / 3)) + ' panels');
+        put(o, 'Siding', 'Metal siding panels, 3 ft wide', Math.ceil(per / 3) + ' panels');
+        put(o, 'Doors & Windows', 'Overhead door ' + G.doorSize.replace('x', ' \u00D7 ') + ' ft, insulated', G.doors + ' door(s)');
+        if (G.walk) put(o, 'Doors & Windows', 'Walk-in door, 3 ft steel', G.walk + ' door(s)');
+        if (G.windows) put(o, 'Doors & Windows', 'Windows', G.windows + ' windows');
+        if (G.elec !== 'none') put(o, 'Interior', 'Electric package \u2014 subpanel, wire, lights, devices (' + G.elec + ')', '1 lot');
+        if (G.bump === 'on') put(o, 'Framing', 'Bump-out posts + roof panels', (2 * (Math.ceil(G.bumpL / 8) + 1)) + ' posts \u00B7 ' + fmt(G.bumpW * G.bumpL) + ' sq ft');
+        put(o, 'Finishing', 'Screws & fasteners', '\u2248 ' + fmt(Math.round(sq * 2.2 / 100) * 100) + ' screws');
+        return o;
+      }
+
+      function shedMaterials() {
+        var S = BFAlt.states.shed, o = ML(), sq = S.w * S.l, per = 2 * (S.w + S.l);
+        if (S.base === 'conc') put(o, 'Foundation', 'Ready-mix concrete for the slab base', '\u2248 ' + concYds(sq, 4).toFixed(1) + ' cu yd (includes ~10% extra)');
+        else if (S.base === 'skid') put(o, 'Foundation', 'Treated 4\u00D76 skids', '3 skids');
+        else put(o, 'Foundation', 'Gravel for the pad', '\u2248 ' + gravelTons(sq).toFixed(1) + ' tons');
+        put(o, 'Framing', 'Floor joists + plywood floor', '\u2248 ' + Math.ceil(S.l / 1.33) + ' joists \u00B7 ' + Math.ceil(sq / 32) + ' sheets');
+        put(o, 'Framing', '2\u00D74 wall studs, 24 in on center', '\u2248 ' + Math.ceil(per / 2 * 1.1) + ' studs (includes ~10% extra)');
+        if (S.roof === 'metal') put(o, 'Roofing', 'Metal roof panels, 3 ft wide', (2 * Math.ceil(S.l / 3)) + ' panels');
+        else put(o, 'Roofing', 'Roofing shingles', '\u2248 ' + Math.ceil(sq * 1.3 * 1.1 / 100 * 3) + ' bundles (includes ~10% extra)');
+        put(o, 'Siding', 'Siding sheets, 4\u00D78', Math.ceil(per * 8 / 32) + ' sheets');
+        put(o, 'Doors & Windows', 'Door set \u2014 ' + S.door, '1 set with hinges + latch');
+        if (S.windows) put(o, 'Doors & Windows', 'Windows', S.windows + ' window(s)');
+        if (S.ramp === 'yes' || S.door === 'ramp') put(o, 'Finishing', 'Ramp deck boards, 2\u00D76', '\u2248 ' + (S.rampLen * 4) + ' boards (' + S.rampLen + ' ft ramp)');
+        if (S.loft === 'yes') put(o, 'Finishing', 'Loft shelf decking', '\u2248 ' + fmt(sq / 2) + ' sq ft');
+        if (S.lean === 'on') put(o, 'Framing', 'Lean-to posts + roof panels', (2 * (Math.ceil(S.leanL / 8) + 1)) + ' posts \u00B7 ' + fmt(S.leanW * S.leanL) + ' sq ft');
+        return o;
+      }
+
+      function carportMaterials() {
+        var C = BFAlt.states.carport, o = ML(), sq = C.w * C.l, posts = 2 * (Math.ceil(C.l / 10) + 1);
+        put(o, 'Foundation', '6\u00D76 posts', posts + ' posts');
+        put(o, 'Foundation', 'Concrete for post footings', '\u2248 ' + (posts * 0.3).toFixed(1) + ' cu yd');
+        if (C.pad === 'conc') put(o, 'Foundation', 'Ready-mix concrete for the pad', '\u2248 ' + concYds(sq, 4).toFixed(1) + ' cu yd (includes ~10% extra)');
+        if (C.pad === 'gravel') put(o, 'Foundation', 'Gravel for the pad', '\u2248 ' + fmt(gravelTons(sq)) + ' tons');
+        put(o, 'Framing', 'Beams, full length', '2 beams \u00D7 ' + C.l + ' ft');
+        put(o, 'Roofing', (C.roofMat === 'standing' ? 'Standing seam roof panels' : 'Metal roof panels, 3 ft wide'), (2 * Math.ceil(C.l / 3)) + ' panels');
+        if (C.sides > 0) put(o, 'Siding', 'Side panels, 3 ft wide', (C.sides * Math.ceil(C.l / 3)) + ' panels');
+        if (C.store === 'on') put(o, 'Interior', 'Storage room \u2014 framing, siding, door', '1 room, ' + fmt(C.storeW * C.storeL) + ' sq ft');
+        put(o, 'Finishing', 'Screws, brackets & post bases', '\u2248 ' + (posts * 8) + ' brackets/screws lot');
+        return o;
+      }
+
+      function barndoMaterials() {
+        var B = BFAlt.states.barndo, o = ML(), sq = B.w * B.l, live = B.w * B.liveLen, per = 2 * (B.w + B.l);
+        put(o, 'Foundation', '6\u00D76 treated posts', (2 * (Math.ceil(B.l / 8) + 1) + 2 * Math.max(0, Math.ceil(B.w / 8) - 1)) + ' posts');
+        put(o, 'Foundation', 'Ready-mix concrete for the slab (4 in)', '\u2248 ' + concYds(sq, 4).toFixed(1) + ' cu yd (includes ~10% extra)');
+        put(o, 'Foundation', 'Welded wire mesh for the slab', '\u2248 ' + fmt(sq) + ' sq ft');
+        put(o, 'Framing', 'Roof trusses', (Math.round(B.l / 4) + 1) + ' trusses');
+        put(o, 'Roofing', 'Metal roof panels, 3 ft wide', (2 * Math.ceil(B.l / 3)) + ' panels');
+        put(o, 'Siding', 'Metal siding panels, 3 ft wide', Math.ceil(per / 3) + ' panels');
+        put(o, 'Doors & Windows', 'Shop overhead doors, 12 \u00D7 12 ft', B.doors + ' door(s)');
+        put(o, 'Interior', 'Interior studs for living quarters', '\u2248 ' + Math.ceil((live / 9) / 1.33) + ' studs');
+        put(o, 'Interior', 'Insulation for living quarters', '\u2248 ' + fmt(live * 1.6) + ' sq ft');
+        put(o, 'Interior', 'Drywall sheets for living quarters, 4\u00D78', '\u2248 ' + Math.ceil(live * 3 / 32) + ' sheets');
+        put(o, 'Interior', 'Kitchen cabinets + counters (' + B.finish + ')', '1 kitchen');
+        var full = Math.floor(B.baths), half = (B.baths % 1) ? 1 : 0;
+        if (full) put(o, 'Interior', 'Bathroom sets \u2014 tub/shower, toilet, vanity', full + ' full bath set(s)');
+        if (half) put(o, 'Interior', 'Half bath set \u2014 toilet + sink', '1 set');
+        put(o, 'Finishing', 'Flooring for living quarters', '\u2248 ' + fmt(live) + ' sq ft (includes ~10% extra)');
+        return o;
+      }
+
+      function curMaterials() {
+        var s = curStruct();
+        return s === 'barn' ? barnMaterials() : s === 'house' ? houseMaterials() : s === 'garage' ? garageMaterials() : s === 'shed' ? shedMaterials() : s === 'carport' ? carportMaterials() : barndoMaterials();
+      }
+      function materialsText() {
+        var o = curMaterials(), out = ['MATERIALS LIST \u2014 ' + NAMES[curStruct()].toUpperCase(), new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), ''];
+        CATS.forEach(function (c) {
+          if (!o[c].length) return;
+          out.push(c.toUpperCase());
+          o[c].forEach(function (it) { out.push('- ' + it.item + ': ' + it.qty); });
+          out.push('');
+        });
+        out.push('Quantities are estimates worked out from the design \u2014 lines marked "includes ~10% extra" already carry a waste allowance. Confirm counts against a real material takeoff before ordering.');
+        return out.join('\n');
+      }
+      function renderMaterials() {
+        var o = curMaterials(), html = '<table class="price">';
+        CATS.forEach(function (c) {
+          if (!o[c].length) return;
+          html += '<tr class="cathead"><td colspan="2">' + esc(c) + '</td></tr>';
+          o[c].forEach(function (it) { html += '<tr><td>' + esc(it.item) + '</td><td class="amt">' + esc(it.qty) + '</td></tr>'; });
+        });
+        $('matListBody').innerHTML = html + '</table>';
+      }
+      function copyText(txt, msgEl, okMsg) {
+        function done() { msgEl.textContent = okMsg; }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { fallback(); });
+        else fallback();
+        function fallback() {
+          var ta = document.createElement('textarea');
+          ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); done(); } catch (e) { msgEl.textContent = 'Copy didn\u2019t work here \u2014 use Download instead.'; }
+          document.body.removeChild(ta);
+        }
+      }
+      $('matCopy').addEventListener('click', function () { copyText(materialsText(), $('matMsg'), 'Copied \u2014 paste it anywhere.'); });
+      $('matDownload').addEventListener('click', function () {
+        var blob = new Blob([materialsText()], { type: 'text/plain' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = curStruct() + '-materials-list.txt';
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+      });
+
+      /* ================================================================
+         3) COST BY BUILD STEP — slices of the same price sheets.
+         Slices are adjusted after rounding so they sum EXACTLY to the
+         sheet totals. Barn erection labor (one lump on the sheet) is
+         spread across steps in proportion to their materials.
+         ================================================================ */
+      var STEP_DEFS = {
+        barn: [
+          { t: 'Foundation \u2014 dig holes, set posts, foundation (steps 4\u20135)', re: /foundation|uplift|rat wall|drain tile/ },
+          { t: 'Floor \u2014 pour the slab / floor (step 6)', re: /under slab|rebar|slab insulation|epoxy|radiant|floor drain|gravel floor|concrete apron/ },
+          { t: 'Framing, siding & roofing \u2014 the shell (steps 7\u201310)', fb: 1, re: /shingle|standing seam|condensation|ridge vent|dormer|skylight|snow guard|gauge|wainscot|board-and-batten|building wrap|eave light/ },
+          { t: 'Doors & windows (step 11)', re: /door|window|opener|glass panel/ },
+          { t: 'Insulation & interior (step 12)', re: /insulation|liner|interior walls|loft|stall|wash bay|tack room|vapor barrier/ },
+          { t: 'Electric & plumbing rough-ins', re: /electrical|plumbing|exhaust fan|ceiling fan/ },
+          { t: 'Trim, gutters & finish (step 13)', re: /overhang|soffit|gutter|cupola|weathervane/ }
+        ],
+        house: [
+          { t: 'Permits, plans & site prep', re: /$^/ },
+          { t: 'Excavation', re: /$^/ },
+          { t: 'Foundation', re: /foundation/ },
+          { t: 'Framing & siding', re: /framing|siding|brick|fiber|porch|garage|stone accents/, fb: 1 },
+          { t: 'Roof', re: /roof/ },
+          { t: 'Windows & exterior doors', re: /windows|exterior doors/ },
+          { t: 'Rough plumbing', re: /plumbing/ },
+          { t: 'Rough electric', re: /electric/ },
+          { t: 'HVAC \u2014 heating', re: /heating/ },
+          { t: 'Insulation', re: /insulation/ },
+          { t: 'Drywall', re: /drywall/ },
+          { t: 'Cabinets & kitchen', re: /kitchen/ },
+          { t: 'Flooring', re: /flooring/ },
+          { t: 'Trim, paint & finishes', re: /trim|bathroom|half bath/ },
+          { t: 'Final inspections & move-in', re: /$^/ }
+        ],
+        garage: [
+          { t: 'Permits & site prep', re: /$^/ },
+          { t: 'Slab & floor', re: /slab|gravel floor/ },
+          { t: 'Framing', re: /shell|bump-out/, fb: 1 },
+          { t: 'Roof & siding', re: /$^/ },
+          { t: 'Doors & windows', re: /door|windows/ },
+          { t: 'Electric', re: /electric/ }
+        ],
+        shed: [
+          { t: 'Base & floor', re: /base/ },
+          { t: 'Walls', re: /shed kit/, fb: 1 },
+          { t: 'Roof', re: /roof/ },
+          { t: 'Doors, ramp & loft', re: /doors|ramp|loft|windows/ }
+        ],
+        carport: [
+          { t: 'Layout & holes', re: /$^/ },
+          { t: 'Pad', re: /pad/ },
+          { t: 'Posts & beams', re: /posts/, fb: 1 },
+          { t: 'Roof', re: /roof/ },
+          { t: 'Side panels & finish', re: /side panels|storage room/ }
+        ],
+        barndo: [
+          { t: 'Permits & plan', re: /$^/ },
+          { t: 'Foundation & slab', re: /slab/ },
+          { t: 'Barn shell', re: /shell|overhead doors|porch/, fb: 1 },
+          { t: 'Interior framing & firewall', re: /$^/ },
+          { t: 'Rough plumbing, electric & HVAC (living side)', re: /heating \/ cooling/ },
+          { t: 'Insulation, drywall & finishes (living side)', re: /living quarters|bathroom|half bath|kitchen/ },
+          { t: 'Final inspections', re: /$^/ }
+        ]
+      };
+      function classify(defs, label) {
+        var L = label.toLowerCase(), fb = 0;
+        for (var i = 0; i < defs.length; i++) {
+          if (defs[i].fb) fb = i;
+          if (defs[i].re && defs[i].re.test(L)) return i;
+        }
+        return fb;
+      }
+      function fixResidual(arr, target) {
+        var sum = arr.reduce(function (t, v) { return t + v; }, 0);
+        var diff = target - sum;
+        if (diff !== 0 && arr.length) {
+          var big = 0;
+          arr.forEach(function (v, i) { if (Math.abs(v) > Math.abs(arr[big])) big = i; });
+          arr[big] += diff;
+        }
+      }
+      function stepCosts() {
+        var struct = curStruct(), defs = STEP_DEFS[struct];
+        var mats = defs.map(function () { return 0; }), builts = defs.map(function () { return 0; });
+        var res = curRes(), totalMat, totalBuilt;
+        if (struct === 'barn') {
+          var r = res.barnRes;
+          r.lines.forEach(function (l) { mats[classify(defs, l.label)] += l.amount; });
+          var lab = defs.map(function () { return 0; });
+          r.builtLines.forEach(function (l) { lab[classify(defs, l.label)] += l.amount; });
+          var matSum = mats.reduce(function (t, v) { return t + v; }, 0);
+          mats.forEach(function (m, i) { builts[i] = m + lab[i] + (matSum > 0 ? r.labor * m / matSum : 0); });
+          var floorIdx = 1;
+          builts[floorIdx] += Math.max(0, r.floorInstalled);
+          totalMat = r.materials; totalBuilt = r.built;
+        } else {
+          res.lines.forEach(function (l) { var i = classify(defs, l.label); mats[i] += l.mat; builts[i] += l.mat + l.lab; });
+          totalMat = res.materials; totalBuilt = res.built;
+        }
+        var matR = mats.map(function (v) { return Math.round(v); });
+        fixResidual(matR, Math.round(totalMat));
+        var builtR = builts.map(function (v) { return Math.round(v); });
+        fixResidual(builtR, Math.round(totalBuilt));
+        return defs.map(function (d, i) { return { t: d.t, mat: matR[i], built: builtR[i] }; });
+      }
+      function renderStepCosts() {
+        var rows = stepCosts(), res = curRes();
+        var html = rows.map(function (r) {
+          return '<tr><td>' + esc(r.t) + '<span class="qty">Materials ' + money(r.mat) + '</span></td><td class="amt">' + money(r.built) + '</td></tr>';
+        }).join('');
+        html += '<tr class="subtotal"><td>All steps \u2014 materials total<span class="qty">Matches the Material Pricing Sheet</span></td><td class="amt">' + money(res.materials) + '</td></tr>';
+        html += '<tr class="grand"><td>All steps \u2014 with labor total<span class="qty">Right column, all steps added up \u00B7 matches the Material with Labor Pricing Sheet</span></td><td class="amt">' + money(res.built) + '</td></tr>';
+        $('stepCostBody').innerHTML = html;
+        $('stepCostNote').textContent = curStruct() === 'barn'
+          ? 'Each step shows its materials, and its share with labor on the right. The barn\u2019s erection labor is one lump sum on the price sheet, so here it is spread across the steps in proportion to their materials \u2014 the steps still add up exactly to both sheet totals.'
+          : 'Each step shows its materials, and its total with labor on the right. The steps add up exactly to both price sheet totals.';
+      }
+
+      /* ================================================================
+         4) MONTHLY PAYMENT ESTIMATE
+         ================================================================ */
+      var pay = { down: 20, years: 20, rate: 7.5 };
+      function bindPayPair(nId, rId, key) {
+        var n = $(nId), r = $(rId);
+        n.addEventListener('change', function () { pay[key] = parseFloat(n.value) || 0; n.value = pay[key]; r.value = pay[key]; updatePayment(); });
+        r.addEventListener('input', function () { pay[key] = parseFloat(r.value) || 0; n.value = pay[key]; updatePayment(); });
+      }
+      bindPayPair('payDownN', 'payDownR', 'down');
+      bindPayPair('payRateN', 'payRateR', 'rate');
+      $('payYears').addEventListener('change', function () { pay.years = parseInt($('payYears').value, 10); updatePayment(); });
+      function updatePayment() {
+        var total = curRes().built;
+        var downAmt = total * pay.down / 100, principal = total - downAmt;
+        var n = pay.years * 12, r = pay.rate / 100 / 12;
+        var m = r > 0 ? principal * r / (1 - Math.pow(1 + r, -n)) : (n > 0 ? principal / n : 0);
+        $('payAmt').textContent = 'about ' + money(m) + '/month';
+        $('paySub').textContent = money(principal) + ' financed (' + money(downAmt) + ' down, ' + pay.down + '%) \u00B7 ' + pay.years + ' years at ' + pay.rate + '% \u00B7 on the ' + money(total) + ' with-labor total. Estimate only \u2014 not a loan offer; real rates and terms vary.';
+      }
+
+      /* ================================================================
+         5) SNAPSHOT — save a picture of the 3D view or the blueprint.
+         Uses the share sheet with a real PNG file where the browser
+         supports it; otherwise downloads the PNG (in the Android app
+         the download hands off to the system download flow).
+         ================================================================ */
+      function deliverPNG(dataUrl, filename) {
+        function dl() {
+          var a = document.createElement('a');
+          a.href = dataUrl; a.download = filename;
+          document.body.appendChild(a); a.click();
+          setTimeout(function () { a.remove(); }, 400);
+        }
+        if (navigator.share && navigator.canShare && window.File) {
+          fetch(dataUrl).then(function (r) { return r.blob(); }).then(function (blob) {
+            var f = new File([blob], filename, { type: 'image/png' });
+            if (navigator.canShare({ files: [f] })) {
+              navigator.share({ files: [f] }).catch(function (e) { if (!e || e.name !== 'AbortError') dl(); });
+            } else dl();
+          }).catch(dl);
+        } else dl();
+      }
+      function takeSnapshot() {
+        var struct = curStruct();
+        var done = function (url) {
+          if (url) deliverPNG(url, struct + '-picture.png');
+        };
+        if (struct === 'barn') BFBarn.snapshot(done);
+        else BFAlt.snapshot(done);
+      }
+      $('snapBtn').addEventListener('click', takeSnapshot);
+      $('aSnapBtn').addEventListener('click', takeSnapshot);
+
+      /* ================================================================
+         6) LOT VIEW — drag the building around a top-down lot.
+         Coordinates: x = ft from the lot's left edge, y = ft from the
+         road (front) edge. Pieces are in building space (front edge at
+         y = 0), then normalized so the bounding box starts at 0,0.
+         ================================================================ */
+      var LOT_KEY = 'bf_lot_v1';
+      var lot = storeGet(LOT_KEY, null) || { w: 120, l: 160, pos: {} };
+      if (!lot.pos) lot.pos = {};
+      function saveLot() { storeSet(LOT_KEY, lot); }
+      function P(x, y, w, d, label, cls) { return { x: x, y: y, w: w, d: d, label: label, cls: cls || '' }; }
+      function PC(cx, cy, w, d, rot, label, cls) { return { cx: cx, cy: cy, w: w, d: d, rot: rot, label: label, cls: cls || '' }; }
+
+      function footprint() {
+        var s = curStruct(), pieces = [], driveX = null;
+        if (s === 'barn') {
+          var b = BFBarn.state;
+          pieces.push(P(0, 0, b.width, b.length, 'Barn ' + b.width + '\u00D7' + b.length));
+          if (b.leanto.side !== 'none') {
+            var ll = b.leanto.len > 0 ? Math.min(b.leanto.len, b.length) : b.length;
+            pieces.push(P(b.leanto.side === 'left' ? -b.leanto.width : b.width, (b.length - ll) / 2, b.leanto.width, ll, 'Lean-to', 'piece'));
+          }
+          var aw = b.apronWidth > 0 ? Math.min(b.apronWidth, b.width) : b.width;
+          if (b.apronDepth > 0) pieces.push(P((b.width - aw) / 2, -b.apronDepth, aw, b.apronDepth, 'Apron', 'conc'));
+          var pw = b.porch.width > 0 ? Math.min(b.porch.width, b.width) : b.width;
+          if (b.porch.depth > 0) pieces.push(P((b.width - pw) / 2, -b.porch.depth, pw, b.porch.depth, 'Porch', 'porch'));
+          driveX = b.width / 2;
+        } else if (s === 'house') {
+          var H = BFAlt.states.house;
+          if (H.guest && H.styleBF) {
+            // Black Farmhouse compound — same layout as the site plan:
+            // main house right, garage angled -32\u00B0, guest house +32\u00B0.
+            pieces.push(P(112, 108 - 16 - H.w, H.l, H.w, 'Main house ' + H.l + '\u00D7' + H.w));
+            pieces.push(PC(76, 108 - 42, 50, 24, 32, 'Garage', 'piece'));
+            pieces.push(PC(28, 108 - 38, H.guestL, H.guestW, -32, 'Guest house', 'piece'));
+            pieces.push({ poly: [[56, 108 - 64], [106, 108 - 64], [101, 108 - 104], [64, 108 - 104]], cls: 'conc', label: 'Court' });
+            return finishFootprint(pieces, 81);
+          }
+          pieces.push(P(0, 0, H.l, H.w, 'House ' + H.l + '\u00D7' + H.w));
+          if (H.garage > 0) { pieces.push(P(H.l, 0, H.garageD, H.garageW, 'Garage', 'piece')); driveX = H.l + H.garageD / 2; }
+          if (H.wing) pieces.push(P((H.l - H.wingL) / 2, H.w, H.wingL, H.wingW, 'Wing', 'piece'));
+          if (H.porch !== 'none') pieces.push(P((H.l - BFAlt.porchWEff()) / 2, -BFAlt.porchDEff(), BFAlt.porchWEff(), BFAlt.porchDEff(), 'Porch', 'porch'));
+          if (H.guest) pieces.push(P(-H.guestL - 14, 2, H.guestL, H.guestW, 'Guest house', 'piece'));
+          if (driveX === null) driveX = H.l / 2;
+        } else if (s === 'garage') {
+          var G = BFAlt.states.garage;
+          pieces.push(P(0, 0, G.w, G.l, 'Garage ' + G.w + '\u00D7' + G.l));
+          if (G.bump === 'on') pieces.push(P(G.w, (G.l - G.bumpL) / 2, G.bumpW, G.bumpL, 'Bump-out', 'piece'));
+          driveX = G.w / 2;
+        } else if (s === 'shed') {
+          var Sd = BFAlt.states.shed;
+          pieces.push(P(0, 0, Sd.w, Sd.l, 'Shed ' + Sd.w + '\u00D7' + Sd.l));
+          if (Sd.lean === 'on') pieces.push(P(Sd.w, 0, Sd.leanW, Sd.leanL, 'Lean-to', 'piece'));
+        } else if (s === 'carport') {
+          var C = BFAlt.states.carport;
+          pieces.push(P(0, 0, C.w, C.l, 'Carport ' + C.w + '\u00D7' + C.l));
+          if (C.store === 'on') pieces.push(P(0, C.l - C.storeL, C.storeW, C.storeL, 'Storage', 'inner'));
+          driveX = C.w / 2;
+        } else {
+          var B = BFAlt.states.barndo;
+          pieces.push(P(0, 0, B.w, B.l, 'Shop'));
+          pieces.push(P(0, 0, B.w, B.liveLen, 'Living ' + B.liveLen + ' ft', 'inner'));
+          driveX = B.w / 2;
+        }
+        return finishFootprint(pieces, driveX);
+      }
+      function pieceCorners(p) {
+        if (p.poly) return p.poly;
+        if (p.cx !== undefined) {
+          var rad = (p.rot || 0) * Math.PI / 180, c = Math.cos(rad), sn = Math.sin(rad);
+          var pts = [];
+          [[-p.w / 2, -p.d / 2], [p.w / 2, -p.d / 2], [p.w / 2, p.d / 2], [-p.w / 2, p.d / 2]].forEach(function (o) {
+            pts.push([p.cx + o[0] * c - o[1] * sn, p.cy + o[0] * sn + o[1] * c]);
+          });
+          return pts;
+        }
+        return [[p.x, p.y], [p.x + p.w, p.y], [p.x + p.w, p.y + p.d], [p.x, p.y + p.d]];
+      }
+      function finishFootprint(pieces, driveX) {
+        var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+        pieces.forEach(function (p) {
+          pieceCorners(p).forEach(function (pt) {
+            minX = Math.min(minX, pt[0]); maxX = Math.max(maxX, pt[0]);
+            minY = Math.min(minY, pt[1]); maxY = Math.max(maxY, pt[1]);
+          });
+        });
+        return { pieces: pieces, offX: minX, offY: minY, bw: maxX - minX, bd: maxY - minY, driveX: driveX === null ? null : driveX - minX };
+      }
+      function lotPos(fp) {
+        var key = curStruct();
+        var p = lot.pos[key];
+        if (!p) {
+          p = { x: Math.max(0, (lot.w - fp.bw) / 2), y: Math.max(0, Math.min(40, (lot.l - fp.bd) / 2)) };
+          lot.pos[key] = p;
+        }
+        p.x = Math.max(-(fp.bw - 6), Math.min(lot.w - 6, p.x));
+        p.y = Math.max(-(fp.bd - 6), Math.min(lot.l - 6, p.y));
+        return p;
+      }
+      var lotDrag = null;
+      function renderLot() {
+        var fp = footprint(), pos = lotPos(fp);
+        var sc = Math.min(860 / lot.w, 560 / lot.l);
+        var W = Math.round(lot.w * sc), Hh = Math.round(lot.l * sc), pad = 8;
+        function X(f) { return pad + f * sc; }
+        function Y(f) { return pad + (lot.l - f) * sc; } // f = ft from the road
+        var out = '<svg id="lotSvg" viewBox="0 0 ' + (W + pad * 2) + ' ' + (Hh + pad * 2 + 30) + '" role="img" aria-label="Top-down lot view">';
+        out += '<rect x="' + pad + '" y="' + pad + '" width="' + W + '" height="' + Hh + '" fill="#5d8148" stroke="#3c5a2c" stroke-width="2"/>';
+        for (var gx = 10; gx < lot.w; gx += 10) out += '<line x1="' + X(gx) + '" y1="' + pad + '" x2="' + X(gx) + '" y2="' + (pad + Hh) + '" stroke="rgba(255,255,255,0.07)"/>';
+        for (var gy = 10; gy < lot.l; gy += 10) out += '<line x1="' + pad + '" y1="' + Y(gy) + '" x2="' + (pad + W) + '" y2="' + Y(gy) + '" stroke="rgba(255,255,255,0.07)"/>';
+        // road along the bottom
+        out += '<rect x="' + pad + '" y="' + (pad + Hh + 4) + '" width="' + W + '" height="20" fill="#4a4d52"/>';
+        out += '<text x="' + (pad + W / 2) + '" y="' + (pad + Hh + 19) + '" fill="#e8e8e8" font-size="12" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">ROAD</text>';
+        // driveway from the road to the building front
+        if (fp.driveX !== null && pos.y > 1) {
+          var dx = pos.x + fp.driveX;
+          out += '<rect x="' + X(dx - 6) + '" y="' + Y(pos.y) + '" width="' + (12 * sc) + '" height="' + (pos.y * sc) + '" fill="#9a9a94" stroke="rgba(0,0,0,0.25)"/>';
+          out += '<text x="' + X(dx) + '" y="' + (Y(pos.y) + (pos.y * sc) / 2 + 4) + '" fill="#333" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">DRIVE</text>';
+        }
+        // building pieces
+        out += '<g id="lotBldg" style="cursor:grab;">';
+        fp.pieces.forEach(function (p) {
+          var pts = pieceCorners(p).map(function (pt) { return X(pos.x + pt[0] - fp.offX) + ',' + Y(pos.y + pt[1] - fp.offY); }).join(' ');
+          var fill = p.cls === 'conc' ? '#b9b9b2' : p.cls === 'porch' ? 'rgba(159,216,255,0.55)' : p.cls === 'inner' ? 'rgba(255,217,138,0.5)' : p.cls === 'piece' ? '#7a4a38' : '#8e2f26';
+          var stroke = p.cls === 'inner' ? '#ffd98a' : '#ffffff';
+          out += '<polygon points="' + pts + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (p.cls === 'inner' ? 1.5 : 2.5) + '"/>';
+          if (p.label) {
+            var c = pieceCorners(p).reduce(function (a, pt) { return [a[0] + pt[0] / 4, a[1] + pt[1] / 4]; }, [0, 0]);
+            out += '<text x="' + X(pos.x + c[0] - fp.offX) + '" y="' + (Y(pos.y + c[1] - fp.offY) + 4) + '" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif" style="pointer-events:none;">' + esc(p.label) + '</text>';
+          }
+        });
+        out += '</g></svg>';
+        $('lotWrap').innerHTML = out;
+        var svg = $('lotSvg');
+        svg.addEventListener('pointerdown', function (e) {
+          var g = e.target.closest('#lotBldg'); if (!g) return;
+          var pt = svgPoint(svg, e);
+          lotDrag = { dx: pt.x - pos.x, dy: pt.y - pos.y };
+          try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+          e.preventDefault();
+        });
+        svg.addEventListener('pointermove', function (e) {
+          if (!lotDrag) return;
+          var pt = svgPoint(svg, e);
+          pos.x = Math.round((pt.x - lotDrag.dx) * 2) / 2;
+          pos.y = Math.round((pt.y - lotDrag.dy) * 2) / 2;
+          lotPos(fp); renderLot();
+        });
+        ['pointerup', 'pointercancel'].forEach(function (ev) { svg.addEventListener(ev, function () { if (lotDrag) { lotDrag = null; saveLot(); } }); });
+        // clearance readouts + fit check
+        var left = pos.x, right = lot.w - (pos.x + fp.bw), front = pos.y, back = lot.l - (pos.y + fp.bd);
+        $('lotRead').innerHTML =
+          '<div class="lr">Left side<b>' + fmt(left) + ' ft</b></div>'
+          + '<div class="lr">Right side<b>' + fmt(right) + ' ft</b></div>'
+          + '<div class="lr">Front (road side)<b>' + fmt(front) + ' ft</b></div>'
+          + '<div class="lr">Back<b>' + fmt(back) + ' ft</b></div>';
+        var warn = '';
+        if (fp.bw > lot.w) warn = 'Too wide for this lot by ' + fmt(fp.bw - lot.w) + ' ft \u2014 the building is ' + fmt(fp.bw) + ' ft across (with its pieces) and the lot is ' + fmt(lot.w) + ' ft.';
+        else if (fp.bd > lot.l) warn = 'Too deep for this lot by ' + fmt(fp.bd - lot.l) + ' ft \u2014 the building needs ' + fmt(fp.bd) + ' ft of depth and the lot has ' + fmt(lot.l) + ' ft.';
+        else if (left < 0 || right < 0 || front < 0 || back < 0) warn = 'Part of the building is hanging off the lot \u2014 drag it back inside, or make the lot bigger.';
+        if (warn) $('lotMsg').innerHTML = '<div class="lot-warn">' + esc(warn) + '</div>';
+        else {
+          var minClr = Math.min(left, right, front, back);
+          $('lotMsg').innerHTML = '<div class="lot-ok">It fits \u2014 the building covers <b>' + fmt(fp.bw) + ' \u00D7 ' + fmt(fp.bd) + ' ft</b> of your ' + fmt(lot.w) + ' \u00D7 ' + fmt(lot.l) + ' ft lot, with at least <b>' + fmt(minClr) + ' ft</b> open on every side. Check your local setback rules before you build \u2014 most lots require the building to sit a set distance from every line.</div>';
+        }
+      }
+      function svgPoint(svg, e) {
+        var pt = svg.createSVGPoint();
+        pt.x = e.clientX; pt.y = e.clientY;
+        var m = svg.getScreenCTM();
+        var p = m ? pt.matrixTransform(m.inverse()) : { x: 0, y: 0 };
+        // convert svg units back to feet using the same transform as renderLot
+        var fp = footprint();
+        var sc = Math.min(860 / lot.w, 560 / lot.l), pad = 8;
+        return { x: (p.x - pad) / sc, y: lot.l - (p.y - pad) / sc };
+      }
+      function bindLotPair(nId, rId, key) {
+        var n = $(nId), r = $(rId);
+        n.addEventListener('change', function () { lot[key] = Math.max(40, Math.min(400, parseFloat(n.value) || lot[key])); n.value = lot[key]; r.value = lot[key]; saveLot(); renderLot(); });
+        r.addEventListener('input', function () { lot[key] = parseFloat(r.value) || lot[key]; n.value = lot[key]; saveLot(); renderLot(); });
+      }
+      bindLotPair('lotWN', 'lotWR', 'w');
+      bindLotPair('lotLN', 'lotLR', 'l');
+      (function () {
+        if (lot.w !== 120) { $('lotWN').value = lot.w; $('lotWR').value = lot.w; }
+        if (lot.l !== 160) { $('lotLN').value = lot.l; $('lotLR').value = lot.l; }
+        function nudge(dx, dy) {
+          var fp = footprint(), pos = lotPos(fp);
+          pos.x += dx; pos.y += dy; lotPos(fp); saveLot(); renderLot();
+        }
+        $('nudL').addEventListener('click', function () { nudge(-2, 0); });
+        $('nudR').addEventListener('click', function () { nudge(2, 0); });
+        $('nudF').addEventListener('click', function () { nudge(0, -2); });
+        $('nudB').addEventListener('click', function () { nudge(0, 2); });
+      })();
+
+      /* ================================================================
+         7) COMPARE TWO BUILDS
+         ================================================================ */
+      $('cmpGo').addEventListener('click', function () {
+        var builds = getBuilds();
+        var a = builds[parseInt($('cmpA').value, 10)], b = builds[parseInt($('cmpB').value, 10)];
+        if (!a || !b) { $('cmpMsg').textContent = 'Save at least two builds first, then compare them.'; return; }
+        if (a === b) { $('cmpMsg').textContent = 'Pick two different builds to compare.'; return; }
+        openCompare(a, b);
+      });
+      $('cmpClose').addEventListener('click', function () { $('compareOverlay').classList.remove('open'); });
+      function specTable(rec) {
+        return '<table class="spec"><tbody>' + (rec.spec || []).map(function (r) {
+          return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+      }
+      function totalsBoxes(rec) {
+        return '<div class="totals-compare" style="padding:10px 0 4px;">'
+          + '<div class="total-box"><div class="t-lab">Material Pricing Sheet</div><div class="t-amt">' + money(rec.totals.materials) + '</div></div>'
+          + '<div class="total-box built"><div class="t-lab">Material with Labor</div><div class="t-amt">' + money(rec.totals.built) + '</div></div></div>'
+          + '<p class="fineprint" style="padding:4px 0;">' + fmt(rec.sqft) + ' sq ft</p>';
+      }
+      function diffLine(label, av, bv, aName, bName, isMoney) {
+        var d = bv - av, f = isMoney ? money : fmt;
+        if (Math.round(d) === 0) return '<div><b>' + esc(label) + ':</b> about the same (' + f(av) + ').</div>';
+        var hi = d > 0 ? bName : aName, lo = d > 0 ? aName : bName;
+        return '<div><b>' + esc(label) + ':</b> \u201C' + esc(hi) + '\u201D is ' + f(Math.abs(d)) + (isMoney ? '' : ' sq ft') + ' more than \u201C' + esc(lo) + '\u201D (' + f(av) + ' vs ' + f(bv) + ').</div>';
+      }
+      function openCompare(a, b) {
+        var html = '<div class="cmp-grid">';
+        [a, b].forEach(function (rec) {
+          html += '<div class="cmp-col"><h3>' + esc(rec.name) + '</h3>'
+            + '<p class="sec-sub">' + esc(NAMES[rec.struct] || rec.struct) + ' \u00B7 saved ' + esc(rec.dateText) + '</p>'
+            + (rec.thumb ? '<img src="' + rec.thumb + '" alt="" />' : '')
+            + totalsBoxes(rec) + specTable(rec) + '</div>';
+        });
+        html += '</div>';
+        if (a.struct === b.struct) {
+          var labels = [], seen = {};
+          a.spec.forEach(function (r) { if (!seen[r[0]]) { seen[r[0]] = 1; labels.push(r[0]); } });
+          b.spec.forEach(function (r) { if (!seen[r[0]]) { seen[r[0]] = 1; labels.push(r[0]); } });
+          function val(rec, lab) { var v = '\u2014'; (rec.spec || []).forEach(function (r) { if (r[0] === lab) v = r[1]; }); return v; }
+          html += '<h3>Spec, side by side</h3><table class="compare" style="width:100%;margin:8px 0;"><tr><th></th><th>' + esc(a.name) + '</th><th>' + esc(b.name) + '</th></tr>'
+            + labels.map(function (lab) { return '<tr><td><b>' + esc(lab) + '</b></td><td>' + esc(val(a, lab)) + '</td><td>' + esc(val(b, lab)) + '</td></tr>'; }).join('') + '</table>';
+        }
+        html += '<div class="cmp-diff"><b>The difference</b>'
+          + diffLine('With labor', a.totals.built, b.totals.built, a.name, b.name, true)
+          + diffLine('Materials only', a.totals.materials, b.totals.materials, a.name, b.name, true)
+          + diffLine('Size', a.sqft, b.sqft, a.name, b.name, false)
+          + '</div>';
+        $('cmpBody').innerHTML = html;
+        $('cmpDate').textContent = 'Compared ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        $('compareOverlay').classList.add('open');
+        $('compareOverlay').scrollTop = 0;
+      }
+
+      /* ---------- refresh wiring: keep every panel on the current build ---------- */
+      var refreshTimer = null;
+      function scheduleRefresh() {
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(function () {
+          try { renderMaterials(); } catch (e) {}
+          try { renderStepCosts(); } catch (e) {}
+          try { updatePayment(); } catch (e) {}
+          try { renderLot(); } catch (e) {}
+          scheduleSaveLast();
+        }, 450);
+      }
+      var priceBody = $('priceBody');
+      if (priceBody && window.MutationObserver) {
+        new MutationObserver(scheduleRefresh).observe(priceBody, { childList: true });
+      }
+      $('structGrid').addEventListener('click', function () { setTimeout(scheduleRefresh, 60); });
+
+      /* ---------- init ---------- */
+      restoreLast();
+      renderBuilds();
+      scheduleRefresh();
+    })();
+    </script>
     })();
     </script>
   </body>
