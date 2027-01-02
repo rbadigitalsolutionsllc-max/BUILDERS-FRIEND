@@ -53,6 +53,11 @@
         line-height: 1.45;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
+      /* The page itself never scrolls sideways on a phone: any stray wide
+         content is clipped at the page edge instead of letting the whole
+         screen drift left/right (wide inner panels keep their own scroll). */
+      html, body { overflow-x: hidden; }
+      @supports (overflow: clip) { html, body { overflow-x: clip; } }
       button, select, input { font: inherit; color: inherit; }
       button { cursor: pointer; }
       .wrap { max-width: 1020px; margin: 0 auto; padding: 12px 12px 36px; }
@@ -253,6 +258,11 @@
       table.compare th { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
       table.compare td.amt { text-align: right; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
       @media (max-width: 560px) { table.compare .hide-sm { display: none; } }
+      @media (max-width: 640px) {
+        /* on phones, long quantity/amount strings wrap inside their cell instead of forcing the table wider than the screen and getting clipped */
+        table.price .amt, table.compare .amt { white-space: normal; overflow-wrap: break-word; }
+        table.price td, table.compare td { padding-left: 10px; padding-right: 10px; }
+      }
       .btn {
         min-height: 46px; padding: 10px 18px; border-radius: 11px; border: 1px solid var(--line);
         background: var(--chip); color: var(--ink); font-weight: 700; font-size: 15.5px;
@@ -9275,6 +9285,10 @@
           mdlRenderMini();
         });
       })();
+      /* Coming back to the app (it may have sat open in the background for
+         days) always re-seats the model, so a design never reopens with its
+         roof floated by an exploded view left on earlier. */
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) mdlResetExplode(); });
       /* ---------- tap-to-select on the 3D canvas ---------- */
       (function wireModelTap() {
         var downAt = null;
@@ -9578,6 +9592,7 @@
         syncAltPieces();
       }
       function setAltView(v) {
+        mdlResetExplode(); // entering any view starts with the model put together — an exploded view can never be left on invisibly (reset runs before the mode flips so it can re-seat the model on screen)
         if ((v === 'inside' || v === 'cutaway') && active !== 'house') v = '3d';
         if (v === 'adj' && active !== 'house' && active !== 'barndo') v = 'bp1';
         if (v === 'bp1') aFloor = 1; else if (v === 'bp2') aFloor = 2;
