@@ -94,6 +94,19 @@
         font-weight: 600; font-size: 15px;
       }
       .vbtn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .walkpad { position: absolute; left: 10px; bottom: 10px; z-index: 6; display: none; grid-template-columns: 46px 46px 46px; grid-template-rows: 46px 46px; gap: 5px; }
+      .walkpad.show { display: grid; }
+      .walkpad button { border-radius: 10px; border: 1px solid rgba(255,255,255,.35); background: rgba(10,14,17,.68); color: #eef3f5; font-size: 19px; font-weight: 700; touch-action: none; user-select: none; -webkit-user-select: none; }
+      .walkpad button:active { background: var(--accent); }
+      .walkpad .wf { grid-column: 2; grid-row: 1; }
+      .walkpad .wl { grid-column: 1; grid-row: 2; }
+      .walkpad .wb { grid-column: 2; grid-row: 2; }
+      .walkpad .wr { grid-column: 3; grid-row: 2; }
+      .walkpad .wlab { grid-column: 1 / 4; grid-row: 3; color: #eef3f5; font-size: 11.5px; font-weight: 700; text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+      .cadbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border-top: 1px solid var(--line); background: var(--field); }
+      .cadbar .vbtn.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+      .cad-read { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-left: 4px; }
+      .prow-note { font-size: 13px; color: var(--muted); }
       .dims {
         display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline;
         padding: 10px 4px 0; font-size: 15px;
@@ -370,7 +383,15 @@
 
       <!-- 3D PREVIEW -->
       <div class="viewer-card">
-        <div id="gl"><div class="gl-hint" id="glHint">Drag to spin &middot; pinch or scroll to zoom</div><div class="gl-total" id="glTotal"></div></div>
+        <div id="gl"><div class="gl-hint" id="glHint">Drag to spin &middot; pinch or scroll to zoom</div><div class="gl-total" id="glTotal"></div>
+          <div class="walkpad" id="walkPad">
+            <button type="button" class="wf" data-walk="f" aria-label="Walk forward">&#9650;</button>
+            <button type="button" class="wl" data-walk="l" aria-label="Step left">&#9664;</button>
+            <button type="button" class="wb" data-walk="b" aria-label="Walk back">&#9660;</button>
+            <button type="button" class="wr" data-walk="r" aria-label="Step right">&#9654;</button>
+            <span class="wlab">Walk &middot; drag to look</span>
+          </div>
+        </div>
         <div class="viewbar">
           <span class="lbl">View</span>
           <button class="vbtn" type="button" data-view="front">Front</button>
@@ -381,10 +402,19 @@
           <button class="vbtn" type="button" id="cutawayBtn">Cutaway: Off</button>
           <button class="vbtn on" type="button" id="spinBtn">Auto-spin: On</button>
           <button class="vbtn" type="button" id="snapBtn">Save picture</button>
+          <button class="vbtn" type="button" id="photoPackBtn">Photo pack (4 angles)</button>
+          <button class="vbtn" type="button" id="cleanBgBtn">Clean background: Off</button>
+          <button class="vbtn" type="button" id="dimsBtn">Dimensions: Off</button>
+          <button class="vbtn" type="button" id="xrayBtn">X-ray walls: Off</button>
           <span class="lbl" style="margin-left:4px;">Background</span>
           <button class="vbtn on" type="button" data-bg="day">Day</button>
           <button class="vbtn" type="button" data-bg="sunset">Sunset</button>
           <button class="vbtn" type="button" data-bg="night">Night</button>
+          <span class="lbl" style="margin-left:4px;">Season</span>
+          <button class="vbtn" type="button" data-season="spring">Spring</button>
+          <button class="vbtn on" type="button" data-season="summer">Summer</button>
+          <button class="vbtn" type="button" data-season="fall">Fall</button>
+          <button class="vbtn" type="button" data-season="snow">Snow</button>
         </div>
       </div>
       <div class="dims" id="dimsLine"></div>
@@ -446,8 +476,29 @@
 
       <!-- ALT VIEWER (house / garage / shed / carport / barndo) -->
       <div class="viewer-card" id="altView">
-        <div id="altCanvasWrap"><div class="gl-hint">Drag to spin &middot; pinch or scroll to zoom</div><div class="gl-total" id="altTotal"></div></div>
+        <div id="altCanvasWrap"><div class="gl-hint">Drag to spin &middot; pinch or scroll to zoom</div><div class="gl-total" id="altTotal"></div>
+          <div class="walkpad" id="aWalkPad">
+            <button type="button" class="wf" data-awalk="f" aria-label="Walk forward">&#9650;</button>
+            <button type="button" class="wl" data-awalk="l" aria-label="Step left">&#9664;</button>
+            <button type="button" class="wb" data-awalk="b" aria-label="Walk back">&#9660;</button>
+            <button type="button" class="wr" data-awalk="r" aria-label="Step right">&#9654;</button>
+            <span class="wlab">Walk &middot; drag to look</span>
+          </div>
+        </div>
         <div id="bpHolder" class="bp-wrap" style="display:none;"></div>
+        <div class="cadbar" id="cadBar" style="display:none;">
+          <span class="lbl">Plan tools</span>
+          <button class="vbtn" type="button" id="cadStyleBtn">Style: Color plan</button>
+          <button class="vbtn on" type="button" id="cadGridBtn">Grid + scale: On</button>
+          <button class="vbtn on" type="button" id="cadLDims">Dimensions</button>
+          <button class="vbtn on" type="button" id="cadLLabels">Room labels</button>
+          <button class="vbtn on" type="button" id="cadLFurn">Furniture</button>
+          <button class="vbtn on" type="button" id="cadLEp">Electric &amp; plumbing points</button>
+          <button class="vbtn" type="button" id="cadMeasBtn">Measure: Off</button>
+          <button class="vbtn" type="button" id="cadDxfBtn">Download CAD file (DXF)</button>
+          <button class="vbtn" type="button" id="cadSvgBtn">Download SVG</button>
+          <span class="cad-read" id="cadRead"></span>
+        </div>
         <div class="viewbar" id="altViewbar">
           <span class="lbl">View</span>
           <button class="vbtn on" type="button" data-aview="3d">Exterior 3D</button>
@@ -456,11 +507,21 @@
           <button class="vbtn" type="button" data-aview="inside" id="hInsideBtn" style="display:none;">Inside</button>
           <button class="vbtn" type="button" data-aview="cutaway" id="hCutBtn" style="display:none;">Cutaway</button>
           <span id="aFloorWrap" style="display:none;"><span class="lbl" style="margin-left:4px;">Floor</span><button class="vbtn" type="button" data-afloor="1">1</button><button class="vbtn" type="button" data-afloor="2">2</button></span>
+          <button class="vbtn" type="button" id="aSpinBtn">Auto-spin: Off</button>
           <button class="vbtn" type="button" id="aSnapBtn">Save picture</button>
+          <button class="vbtn" type="button" id="aPhotoPackBtn">Photo pack (4 angles)</button>
+          <button class="vbtn" type="button" id="aCleanBgBtn">Clean background: Off</button>
+          <button class="vbtn" type="button" id="aDimsBtn">Dimensions: Off</button>
+          <button class="vbtn" type="button" id="aXrayBtn">X-ray walls: Off</button>
           <span class="lbl" style="margin-left:4px;">Background</span>
           <button class="vbtn on" type="button" data-abg="day">Day</button>
           <button class="vbtn" type="button" data-abg="sunset">Sunset</button>
           <button class="vbtn" type="button" data-abg="night">Night</button>
+          <span class="lbl" style="margin-left:4px;">Season</span>
+          <button class="vbtn" type="button" data-aseason="spring">Spring</button>
+          <button class="vbtn on" type="button" data-aseason="summer">Summer</button>
+          <button class="vbtn" type="button" data-aseason="fall">Fall</button>
+          <button class="vbtn" type="button" data-aseason="snow">Snow</button>
         </div>
         <div class="alt-note" id="altDims"></div>
       </div>
@@ -666,6 +727,20 @@
               <button type="button" data-val="false">No</button>
             </span></span>
           </div>
+          <div class="row">
+            <span class="lab">Premium insulated overhead doors<small>Upgrade over the standard insulated door: 2 in thick, high R-value panels — priced per overhead door</small></span>
+            <span class="ctl"><span class="seg" data-key="doorInsul" data-type="bool">
+              <button type="button" data-val="true">Yes</button>
+              <button type="button" data-val="false">No</button>
+            </span></span>
+          </div>
+          <div class="row">
+            <span class="lab">High-lift door tracks<small>Tracks run up the wall before turning, so the open door hugs the ceiling — room for a car lift or tall racks under it. Priced per overhead door</small></span>
+            <span class="ctl"><span class="seg" data-key="highLift" data-type="bool">
+              <button type="button" data-val="true">Yes</button>
+              <button type="button" data-val="false">No</button>
+            </span></span>
+          </div>
         </div>
       </details>
 
@@ -749,6 +824,37 @@
             <span class="ctl"><span class="seg" data-key="glassRow" data-type="bool">
               <button type="button" data-val="true">Yes</button>
               <button type="button" data-val="false">No</button>
+            </span></span>
+          </div>
+        </div>
+      </details>
+
+      <!-- PRO SHOP (contractor-grade barn options) -->
+      <details class="card" id="proShopCard">
+        <summary><span class="sec-title">Pro Shop — Spacing, Lift &amp; Solar</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <p class="steps-intro">The picks a working shop actually gets built around. Each one prices as its own line on both sheets, and the post / truss counts in the Materials List follow the spacing you pick.</p>
+          <div class="row">
+            <span class="lab">Post spacing<small>How far apart the posts (and the truss lines) stand. Wider spacing = fewer posts and trusses, a little cheaper; tighter spacing = a stiffer building for heavy snow or a loft</small></span>
+            <span class="ctl"><span class="seg" data-key="postSpacing" data-type="num">
+              <button type="button" data-val="8">8 ft</button>
+              <button type="button" data-val="10">10 ft</button>
+              <button type="button" data-val="12">12 ft</button>
+            </span></span>
+          </div>
+          <div class="row">
+            <span class="lab">Car lift package<small>A thickened 6 in concrete lift pad, 12 &times; 20 ft, poured with the floor — drawn as the marked pad in the Inside view — plus shop air lines roughed in around the walls</small></span>
+            <span class="ctl"><span class="seg" data-key="carLift" data-type="bool">
+              <button type="button" data-val="true">Yes</button>
+              <button type="button" data-val="false">No</button>
+            </span></span>
+          </div>
+          <div class="row">
+            <span class="lab">Solar panels<small>Panels on the south roof slope, drawn in the 3D view. The count is worked out from your roof size — partial covers part of the slope, full covers the whole south slope</small></span>
+            <span class="ctl"><span class="seg" data-key="solar">
+              <button type="button" data-val="none">None</button>
+              <button type="button" data-val="partial">Partial roof</button>
+              <button type="button" data-val="full">Full south roof</button>
             </span></span>
           </div>
         </div>
@@ -1315,6 +1421,20 @@
           <div class="row"><span class="lab">Yard details<small>Concrete walkway to the front door, driveway apron and shrubs by the foundation, drawn in the 3D view</small></span><span class="ctl"><select id="hlYard"><option value="off" selected>Yard details off</option><option value="on">Yard details on</option></select></span></div>
         </div>
       </details>
+      <details class="card" id="houseSystemsCard">
+        <summary><span class="sec-title">House Systems — Heat, Water, Power &amp; Solar</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <p class="steps-intro">The mechanical picks. The heating plant itself is the Heating pick above (furnace, heat pump or radiant) and the kitchen level already includes the countertops — everything here is an add-on or upgrade on top of those, priced as its own line. The outdoor units are drawn in the 3D view.</p>
+          <div class="row"><span class="lab">Air conditioning<small>Cooling on top of the heating pick — a heat pump above already cools as well as heats</small></span><span class="ctl"><select id="hsAC"><option value="none" selected>No AC (heating only)</option><option value="central">Central AC — outdoor condenser</option><option value="splits">Mini-split system (ductless)</option></select></span></div>
+          <div class="row"><span class="lab">Water heater</span><span class="ctl"><select id="hsWaterHeater"><option value="tank" selected>Tank water heater (standard)</option><option value="tankless">Tankless water heater (upgrade)</option></select></span></div>
+          <div class="row"><span class="lab">Water &amp; sewer</span><span class="ctl"><select id="hsWaterSewer"><option value="city" selected>City water + sewer hookups (standard)</option><option value="wellseptic">Well + septic system (rural)</option></select></span></div>
+          <div class="row"><span class="lab">Electrical service</span><span class="ctl"><select id="hsElecService"><option value="200" selected>200 amp service (standard)</option><option value="400">400 amp service (upgrade)</option></select></span></div>
+          <div class="row"><span class="lab">Flooring material<small>On top of the finish-level flooring already in the price — per square foot of living space</small></span><span class="ctl"><select id="hsFlooring"><option value="standard" selected>Carpet &amp; vinyl (standard)</option><option value="lvp">Luxury vinyl plank</option><option value="hardwood">Hardwood</option><option value="tile">Tile</option></select></span></div>
+          <div class="row"><span class="lab">EV charger in the garage<small>Wall charger unit + its circuit — needs a garage on the house; drawn on the garage wall in the 3D view</small></span><span class="ctl"><select id="hsEV"><option value="off" selected>No EV charger</option><option value="on">EV wall charger</option></select></span></div>
+          <div class="row"><span class="lab">Standby generator<small>Sits on a pad beside the house, drawn in the 3D view</small></span><span class="ctl"><select id="hsGenerator"><option value="none" selected>No generator</option><option value="hookup">Hookup only — transfer switch + inlet</option><option value="full">Hookup + generator</option></select></span></div>
+          <div class="row"><span class="lab">Solar panels<small>Panels on the south roof slope, drawn in the 3D view — count worked out from your roof size</small></span><span class="ctl"><select id="hsSolar"><option value="none" selected>No solar</option><option value="partial">Partial roof</option><option value="full">Full south roof</option></select></span></div>
+        </div>
+      </details>
       </div>
 
       <!-- ============ GARAGE UI ============ -->
@@ -1340,6 +1460,7 @@
           <div class="row"><span class="lab">Siding color</span><span class="ctl"><select id="gColor"><option value="#8e2f26">Barn Red</option><option value="#33373b">Charcoal</option><option value="#eef0ee">Bright White</option><option value="#2e4a38">Forest Green</option><option value="#c2a878">Tan</option><option value="#54687c">Slate Blue</option></select></span></div>
           <div class="row"><span class="lab">Slab</span><span class="ctl"><select id="gSlab"><option value="conc4" selected>Concrete 4 in</option><option value="conc6">Concrete 6 in</option><option value="gravel">Gravel</option></select></span></div>
           <div class="row"><span class="lab">Electric package</span><span class="ctl"><select id="gElec"><option value="none">None</option><option value="basic" selected>Basic — lights &amp; outlets</option><option value="shop">Shop — extra circuits, 240V</option></select></span></div>
+          <div class="row"><span class="lab">Solar panels<small>On the south roof slope, drawn in the 3D view — count worked out from the roof size</small></span><span class="ctl"><select id="gSolar"><option value="none" selected>No solar</option><option value="partial">Partial roof</option><option value="full">Full south roof</option></select></span></div>
         </div>
       </details>
       <details class="card">
@@ -1465,9 +1586,41 @@
           </div>
         </div>
       </details>
+      <details class="card" id="barndoSystemsCard">
+        <summary><span class="sec-title">Shop &amp; Living Systems — Lift, Solar, Water &amp; Cooling</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <p class="steps-intro">The same pro picks as the barn and the house, split the way a barndominium is: the lift and solar belong to the shop side, the water and cooling picks to the living side. Each prices as its own line.</p>
+          <div class="row"><span class="lab">Car lift package (shop side)<small>Thickened 6 in concrete lift pad, 12 &times; 20 ft, poured with the slab, plus shop air lines roughed in around the shop walls</small></span><span class="ctl"><select id="bdLift"><option value="off" selected>No lift package</option><option value="on">Lift pad + shop air lines</option></select></span></div>
+          <div class="row"><span class="lab">Solar panels<small>On the south roof slope, drawn in the 3D view — count worked out from the roof size</small></span><span class="ctl"><select id="bdSolar"><option value="none" selected>No solar</option><option value="partial">Partial roof</option><option value="full">Full south roof</option></select></span></div>
+          <div class="row"><span class="lab">Air conditioning (living side)<small>On top of the living-quarters heating already in the price</small></span><span class="ctl"><select id="bdAC"><option value="none" selected>No AC (heating only)</option><option value="central">Central AC — outdoor condenser</option><option value="splits">Mini-split system (ductless)</option></select></span></div>
+          <div class="row"><span class="lab">Water heater (living side)</span><span class="ctl"><select id="bdWaterHeater"><option value="tank" selected>Tank water heater (standard)</option><option value="tankless">Tankless water heater (upgrade)</option></select></span></div>
+          <div class="row"><span class="lab">Water &amp; sewer</span><span class="ctl"><select id="bdWaterSewer"><option value="city" selected>City water + sewer hookups (standard)</option><option value="wellseptic">Well + septic system (rural)</option></select></span></div>
+        </div>
+      </details>
       </div>
 
       <div class="group-label">Price It</div>
+      <!-- BUILDER TOOLS (all structures) -->
+      <details class="card" id="builderToolsCard">
+        <summary><span class="sec-title">Builder Tools — Markup, Plans &amp; Site Prep</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <p class="steps-intro">The numbers a builder adds on top of the build itself. Everything here is off / zero until you pick it, and each pick prices as its own line on both sheets below.</p>
+          <div class="slider-row">
+            <div class="slider-top"><span class="lab">Builder markup<small style="display:block;font-weight:400;color:var(--muted);font-size:13px;">Your percentage on top of each sheet total — the sheets show a &ldquo;Customer price&rdquo; line under each total while this is above zero</small></span><span class="numin-wrap"><input class="numin" id="markupN" type="number" min="0" max="40" step="1" value="0" /> %</span></div>
+            <input type="range" id="markupR" min="0" max="40" step="1" value="0" />
+          </div>
+          <div class="row">
+            <span class="lab">Engineered drawings &amp; permits package<small>Stamped engineered plans plus a permit fee allowance, priced by building size — the plans go in with the permit application (Build Steps, step 1)</small></span>
+            <span class="ctl"><select id="engSel"><option value="off" selected>Not included</option><option value="on">Include the package</option></select></span>
+          </div>
+          <div class="row">
+            <span class="lab">Site prep package<small>Clearing, grading and a gravel pad under the building, priced per square foot of footprint including the pieces (lean-to, porch, garage)</small></span>
+            <span class="ctl"><select id="siteSel"><option value="off" selected>Not included</option><option value="on">Include site prep</option></select></span>
+          </div>
+          <p class="fineprint" id="proMsg" style="padding-top:0;"></p>
+        </div>
+      </details>
+
       <!-- PRICE SHEET -->
       <details class="card" open id="priceCard">
         <summary><span class="sec-title">Price Sheets — Material &amp; Material with Labor</span><span class="chev">&#9662;</span></summary>
@@ -1549,6 +1702,9 @@
             <button type="button" id="nudF" aria-label="Move building toward the road">&#8595;</button>
             <button type="button" id="nudB" aria-label="Move building toward the back">&#8593;</button>
           </span></div>
+          <div class="row"><span class="lab">Turn the building<small>Rotates the building on the lot — the fit check uses the turned footprint. The driveway is drawn at no turn</small></span><span class="ctl"><button class="btn" type="button" id="lotRotBtn">Rotate 90&deg; &middot; now <span id="lotRotVal">0&deg;</span></button></span></div>
+          <div class="row"><span class="lab">Measure on the lot<small>Turn Measure on, then tap two points on the drawing to read the distance between them</small></span><span class="ctl"><button class="btn" type="button" id="lotMeasBtn">Measure: Off</button></span></div>
+          <p class="fineprint" id="lotMeasRead" style="padding-top:0;"></p>
           <div id="lotMsg"></div>
           <div class="lot-read" id="lotRead"></div>
         </div>
@@ -1570,6 +1726,7 @@
                 <li>Decide where electric, water, and a driveway will go now &mdash; trenching is cheap before the barn is up and painful after.</li>
               </ul>
               <div class="need"><b>You need</b>Permit application, a simple site sketch with distances to property lines, and your truss/plan packet from the supplier.</div>
+              <div class="yours" id="engStepNote" style="display:none;"><b>Your package</b>You picked the engineered drawings &amp; permits package in Builder Tools above — the stamped engineered plans go in with this permit application, and the permit fee allowance is already in your price sheets.</div>
             </div>
           </details>
 
@@ -1627,7 +1784,7 @@
                 <li>Let concrete cure at least a day or two before you start hanging framing on the posts.</li>
               </ul>
               <div class="need"><b>You need</b>Posts, braces (2&times;4s and stakes), level, string line, concrete or clean fill gravel.</div>
-              <div class="yours"><b>For your barn</b><span data-dyn="postsCap"></span> posts total, spaced about 8 ft apart. Post size is usually 6&times;6 for walls up to 14 ft and 8&times;8 or laminated columns for taller or wider buildings.</div>
+              <div class="yours"><b>For your barn</b><span data-dyn="postsCap"></span> posts total, spaced about <span data-dyn="postSpacing">8</span> ft apart (your Pro Shop pick). Post size is usually 6&times;6 for walls up to 14 ft and 8&times;8 or laminated columns for taller or wider buildings.</div>
               <div class="yours"><b>Your foundation</b><span id="foundStep5"></span></div>
             </div>
           </details>
@@ -1850,6 +2007,21 @@
     </script>
 
     <script>
+    /* ============ BUILDER TOOLS — shared quote-level picks (all structures).
+       Markup is a display percentage on top of the sheet totals (never part
+       of the totals themselves, so Cost by Build Step still sums to the
+       sheets). The engineered package and site prep are real price lines,
+       added inside each structure's own price math. Defaults are all
+       off / zero, so every structure's standard totals stay exact. ======= */
+    window.BFPro = { markup: 0, engineered: false, sitePrep: false };
+    window.BFProTier = function (sqft) { // engineered drawings & permits, flat by size tier (general published 2026 ranges)
+      if (sqft <= 1500) return { mat: 1400, lab: 450, name: 'up to 1,500 sq ft' };
+      if (sqft <= 3000) return { mat: 2250, lab: 650, name: '1,501\u20133,000 sq ft' };
+      return { mat: 3400, lab: 1000, name: 'over 3,000 sq ft' };
+    };
+    window.BFProSitePrep = { mat: 0.85, lab: 1.65 }; // per sq ft of footprint: gravel material / clearing, grading & compacting
+    </script>
+    <script>
     (function () {
       'use strict';
 
@@ -1927,6 +2099,13 @@
         weathervaneFlat: { mat: 185, built: 40 },        // weathervane for the cupola, flat
         windowGridPerWindow: { mat: 45, built: 10 },     // window grids / grilles, per window
         apronPerSqFt: { mat: 5.50, built: 2.50 },        // concrete apron, per sq ft ($6-$10 total range)
+        /* ---- PRO SHOP (contractor-grade picks) ---- */
+        doorInsulPerDoor: { mat: 325, built: 60 },       // premium insulated overhead door upgrade (2 in, high R-value) over the standard insulated door, per door
+        highLiftPerDoor: { mat: 240, built: 110 },       // high-lift tracks, per overhead door
+        liftPad: { mat: 685, built: 515 },               // thickened 6 in lift pad 12x20 ft: extra concrete, rebar, forming & pour
+        shopAir: { mat: 420, built: 260 },               // shop air lines rough-in around the walls
+        solarPerPanel: { mat: 385, built: 265 },         // solar panel + racking + inverter share, per panel (about $650/panel installed)
+        spacingSave: { perPost: { mat: 85, built: 40 }, perTruss: { mat: 520, built: 120 } }, // material/labor saved per post & truss NOT needed at wider spacing
         erectionLaborPerSqFt: 8.00,  // BUILT add-on: erection labor per sq ft of floor ($5–$11 published range)
         erectionLaborLeanPorchPerSqFt: 5.50, // BUILT add-on: labor per sq ft of lean-to / porch footprint
         /* ---- FOUNDATION (general published 2026 ranges).
@@ -1991,6 +2170,7 @@
         glassEntry: { count: 0 },
         dutch: { count: 0 },
         opener: false,
+        postSpacing: 8, doorInsul: false, highLift: false, carLift: false, solar: 'none',
         windows:  { count: 4, size: '3x4', wall: 'all' },
         colors:   { roof: '#33373b', siding: '#8e2f26', trim: '#eef0ee', wainscot: '#33373b' },
         wainscotOn: true,
@@ -2029,6 +2209,14 @@
          A stored 0 means "auto" — the piece spans the full side of the
          barn, exactly like it always has, so defaults never change. */
       function leanLenEff() { var s = state; return s.leanto.len > 0 ? Math.min(s.leanto.len, s.length) : s.length; }
+      /* Solar panel count from roof size: one slope of the roof, a panel
+         with its racking gap takes about 22 sq ft. Partial covers 40% of
+         the south slope, full covers the whole slope. */
+      function solarPanels() {
+        var s = state, d = derived();
+        if (!s.solar || s.solar === 'none') return 0;
+        return Math.max(0, Math.floor((d.roofArea / 2) * (s.solar === 'full' ? 1 : 0.4) / 22));
+      }
       function porchWEff() { var s = state; return s.porch.width > 0 ? Math.min(s.porch.width, s.width) : s.width; }
       function apronWEff() { var s = state; return s.apronWidth > 0 ? Math.min(s.apronWidth, s.width) : s.width; }
 
@@ -2038,8 +2226,9 @@
         var sqft = s.width * s.length;
         var rise = (s.width / 2) * (s.pitch / 12) * (s.style === 'gambrel' ? 1.35 : 1);
         var perim = 2 * (s.width + s.length);
-        var posts = 2 * (Math.ceil(s.length / 8) + 1) + 2 * Math.max(0, Math.ceil(s.width / 8) - 1);
-        var trusses = Math.round(s.length / 4) + 1;
+        var sp = s.postSpacing || 8; // Pro Shop pick — 8 ft is the long-standing default, so standard counts/totals never move
+        var posts = 2 * (Math.ceil(s.length / sp) + 1) + 2 * Math.max(0, Math.ceil(s.width / sp) - 1);
+        var trusses = Math.round(s.length / (sp / 2)) + 1; // a truss line every half-spacing (every 4 ft at the 8 ft default)
         var wallArea = perim * s.height + s.width * rise;
         var slopeLen = Math.hypot(s.width / 2, (s.width / 2) * (s.pitch / 12));
         var roofArea = 2 * slopeLen * (s.length + 2) * (s.style === 'gambrel' ? 1.07 : (s.style === 'monitor' ? 1.10 : 1.0));
@@ -2095,6 +2284,48 @@
         document.querySelectorAll('[data-bg]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-bg') === bg); });
       }
       var roofGroupRef = null, rightWallGroupRef = null, interiorLights = [];
+      /* Views & Picture options: season, dimension overlay, X-ray walls,
+         clean-background pictures, walkthrough. Pure visuals — none of
+         these touch prices or defaults. */
+      var season = 'summer', dimsOn = false, xrayOn = false, cleanBg = false;
+      var groundMesh = null, leafMatRef = null, foliageMeshes = [], worldProps = [];
+      var walkDir = null, walkLast = 0;
+      var SEASON_GRASS = {
+        spring: ['#79a855', ['#6c9c4a', '#8ab964', '#639144', '#94c46e']],
+        summer: ['#6f9a4e', ['#628c43', '#7cab58', '#5b843e', '#83b464']],
+        fall:   ['#8f8a4c', ['#7f7c40', '#a39a58', '#776f38', '#b3a05e']],
+        snow:   ['#e9edee', ['#dde3e4', '#f4f7f7', '#d2d9da', '#ffffff']]
+      };
+      var SEASON_LEAF = { spring: '#4c7a38', summer: '#3d6034', fall: '#b0601f', snow: '#3d6034' };
+      function applySeason() {
+        document.querySelectorAll('[data-season]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-season') === season); });
+        if (!threeOK) return;
+        var sg = SEASON_GRASS[season] || SEASON_GRASS.summer;
+        if (groundMesh) { groundMesh.material.map = noiseTexture(sg[0], sg[1], 2600); groundMesh.material.needsUpdate = true; }
+        if (leafMatRef) leafMatRef.color.set(SEASON_LEAF[season]);
+        foliageMeshes.forEach(function (m) { m.visible = season !== 'snow'; }); // snow = bare trees
+        buildBarn(); // the snow roof overlay is part of the barn build
+      }
+      function textSprite(txt, big) {
+        var cv = document.createElement('canvas'); cv.width = 384; cv.height = 112;
+        var g = cv.getContext('2d');
+        g.fillStyle = 'rgba(250,250,248,0.94)';
+        var tw = Math.min(368, 30 + txt.length * 27);
+        g.beginPath(); g.roundRect((384 - tw) / 2, 18, tw, 76, 16); g.fill();
+        g.fillStyle = '#1d2126'; g.font = '700 44px Barlow, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(txt, 192, 58);
+        var tex = new THREE.CanvasTexture(cv);
+        var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+        var sc = big || 1;
+        sp.scale.set(11.5 * sc, 3.35 * sc, 1);
+        sp.renderOrder = 20;
+        return sp;
+      }
+      function dimLine(grp, mat, x1, y1, z1, x2, y2, z2, label, lx, ly, lz, big) {
+        var geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x1, y1, z1), new THREE.Vector3(x2, y2, z2)]);
+        grp.add(new THREE.Line(geo, mat));
+        if (label) { var s = textSprite(label, big); s.position.set(lx, ly, lz); grp.add(s); }
+      }
       function applyViewVisibility() {
         if (roofGroupRef) roofGroupRef.visible = !cutawayOn;
         if (rightWallGroupRef) rightWallGroupRef.visible = !cutawayOn;
@@ -2102,8 +2333,10 @@
         interiorLights.forEach(function (l) { l.intensity = boost; });
         var hint = document.getElementById('glHint');
         if (hint) hint.innerHTML = viewMode === 'inside'
-          ? 'Inside the barn &middot; drag to look around &middot; pinch or scroll to zoom'
+          ? 'Inside the barn &middot; drag to look around &middot; hold the arrows to walk'
           : (cutawayOn ? 'Cutaway &middot; roof &amp; near wall lifted &middot; drag to spin' : 'Drag to spin &middot; pinch or scroll to zoom');
+        var wp = document.getElementById('walkPad');
+        if (wp) wp.classList.toggle('show', viewMode === 'inside');
         var cb = document.getElementById('cutawayBtn');
         if (cb) { cb.classList.toggle('on', cutawayOn); cb.textContent = cutawayOn ? 'Cutaway: On' : 'Cutaway: Off'; }
       }
@@ -2285,9 +2518,11 @@
           new THREE.MeshStandardMaterial({ map: TEX.grass, roughness: 1, metalness: 0 }));
         ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
         scene.add(ground);
+        groundMesh = ground; worldProps.push(ground);
 
         var trunkMat = plainMat('#6d5136', 0.9, 0);
         var leafMat = plainMat('#3d6034', 0.9, 0);
+        leafMatRef = leafMat;
         var treeSpots = [[-72, -44, 1.1], [64, -74, 1.3], [-98, 12, 1.0], [88, 34, 1.2], [-64, 84, 0.9],
           [78, 98, 1.15], [112, -22, 1.0], [-124, -64, 1.25], [44, -114, 1.05], [-34, -124, 1.2],
           [134, 62, 0.95], [-146, 44, 1.1], [150, -70, 1.2], [-160, -10, 0.9]];
@@ -2296,12 +2531,13 @@
           var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.8, 5, 7), trunkMat);
           trunk.position.y = 2.5; trunk.castShadow = true; tree.add(trunk);
           var c1 = new THREE.Mesh(new THREE.ConeGeometry(5.2, 11, 9), leafMat);
-          c1.position.y = 10; c1.castShadow = true; tree.add(c1);
+          c1.position.y = 10; c1.castShadow = true; tree.add(c1); foliageMeshes.push(c1);
           var c2 = new THREE.Mesh(new THREE.ConeGeometry(3.6, 8, 9), leafMat);
-          c2.position.y = 15.5; c2.castShadow = true; tree.add(c2);
+          c2.position.y = 15.5; c2.castShadow = true; tree.add(c2); foliageMeshes.push(c2);
           tree.position.set(t[0], 0, t[1]);
           tree.scale.setScalar(t[2]);
           scene.add(tree);
+          worldProps.push(tree);
         });
 
         controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -2339,6 +2575,24 @@
               camera.position.lerpVectors(camTween.fromP, camTween.toP, e);
               controls.target.lerpVectors(camTween.fromT, camTween.toT, e);
               if (t >= 1) camTween = null;
+            }
+            if (walkDir && viewMode === 'inside') { // walkthrough: hold an arrow on the pad to walk
+              var now = performance.now(), dt = Math.min(0.05, (now - (walkLast || now)) / 1000); walkLast = now;
+              var fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0;
+              if (fwd.lengthSq() > 0.001) {
+                fwd.normalize();
+                var rgt = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0));
+                var mv = new THREE.Vector3();
+                if (walkDir === 'f') mv.add(fwd); else if (walkDir === 'b') mv.sub(fwd);
+                else if (walkDir === 'r') mv.add(rgt); else if (walkDir === 'l') mv.sub(rgt);
+                mv.normalize().multiplyScalar(7 * dt);
+                camera.position.add(mv); controls.target.add(mv);
+                var mx = state.width / 2 - 1.6, mz = state.length / 2 - 1.6; // basic collision: stop at the walls
+                camera.position.x = Math.max(-mx, Math.min(mx, camera.position.x));
+                camera.position.z = Math.max(-mz, Math.min(mz, camera.position.z));
+                controls.target.x = Math.max(-mx - 14, Math.min(mx + 14, controls.target.x));
+                controls.target.z = Math.max(-mz - 14, Math.min(mz + 14, controls.target.z));
+              }
             }
             controls.update();
             renderer.render(scene, camera);
@@ -2740,6 +2994,65 @@
           });
         }
 
+        // ----- solar panels on the +X (south) roof slope (Pro Shop pick) -----
+        var nPanDraw = solarPanels();
+        if (nPanDraw > 0) {
+          var panMat = plainMat('#16283f', 0.35, 0.4);
+          var placedPan = 0;
+          (function panRow(p1, p2, rows) {
+            var ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+            var segLen = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+            var cols = Math.max(1, Math.floor((L - 6) / 4.3));
+            for (var rI = 0; rI < rows && placedPan < nPanDraw; rI++) {
+              var f = rows === 1 ? 0.5 : 0.24 + 0.5 * (rI / (rows - 1));
+              var cx = p1.x + (p2.x - p1.x) * f, cy = p1.y + (p2.y - p1.y) * f;
+              for (var cI = 0; cI < cols && placedPan < nPanDraw; cI++) {
+                var pz = cols === 1 ? 0 : -((cols - 1) * 4.3) / 2 + cI * 4.3;
+                var pm = new THREE.Mesh(new THREE.BoxGeometry(segLen * 0.30, 0.16, 3.9), panMat);
+                pm.position.set(cx, cy + 0.34, pz); pm.rotation.z = ang; pm.castShadow = true;
+                roofGroup.add(pm); placedPan++;
+              }
+            }
+          });
+          var rowsN = s.solar === 'full' ? 3 : 2;
+          if (s.style === 'gable') panRow({ x: 0.3, y: ridgeY + 0.1 }, { x: a + ov - 0.3, y: ridgeY - (a + ov - 0.3) * tan }, rowsN);
+          else if (s.style === 'gambrel') panRow(B, ext, rowsN);
+          else panRow({ x: mw, y: yM }, { x: a + ov - 0.3, y: fy + H - ov * tan }, rowsN);
+        }
+        // ----- snow load on the roof (Season: Snow) -----
+        if (season === 'snow') {
+          var snowMat = plainMat('#edf1f2', 0.95, 0);
+          if (s.style === 'gable') {
+            panelBetween(roofGroup, { x: -0.25, y: ridgeY + 0.25 * tan + 0.24 }, { x: eaveR.x, y: eaveR.y + 0.24 }, roofDepth, 0.13, snowMat);
+            panelBetween(roofGroup, { x: 0.25, y: ridgeY + 0.25 * tan + 0.24 }, { x: eaveL.x, y: eaveL.y + 0.24 }, roofDepth, 0.13, snowMat);
+          } else if (s.style === 'gambrel') {
+            panelBetween(roofGroup, { x: ext.x, y: ext.y + 0.24 }, { x: B.x, y: B.y + 0.24 }, roofDepth, 0.13, snowMat);
+            panelBetween(roofGroup, { x: B.x, y: B.y + 0.24 }, { x: -0.25, y: ridgeY + 0.34 }, roofDepth, 0.13, snowMat);
+            panelBetween(roofGroup, { x: -ext.x, y: ext.y + 0.24 }, { x: -B.x, y: B.y + 0.24 }, roofDepth, 0.13, snowMat);
+            panelBetween(roofGroup, { x: -B.x, y: B.y + 0.24 }, { x: 0.25, y: ridgeY + 0.34 }, roofDepth, 0.13, snowMat);
+          } else {
+            panelBetween(roofGroup, { x: a + ov, y: fy + H - ov * tan + 0.24 }, { x: mw, y: yM + 0.24 }, roofDepth, 0.13, snowMat);
+            panelBetween(roofGroup, { x: -(a + ov), y: fy + H - ov * tan + 0.24 }, { x: -mw, y: yM + 0.24 }, roofDepth, 0.13, snowMat);
+            panelBetween(roofGroup, { x: mw, y: topY + 0.24 }, { x: -0.25, y: ridgeY + 0.25 * tan + 0.24 }, roofDepth, 0.13, snowMat);
+            panelBetween(roofGroup, { x: -mw, y: topY + 0.24 }, { x: 0.25, y: ridgeY + 0.25 * tan + 0.24 }, roofDepth, 0.13, snowMat);
+          }
+        }
+        // ----- dimension overlay (Views & Picture option) -----
+        if (dimsOn) {
+          var dg = new THREE.Group(); barn.add(dg);
+          var dlm = new THREE.LineBasicMaterial({ color: 0x22262b });
+          var zF = L / 2 + 3.4, xS = W / 2 + 3.4;
+          dimLine(dg, dlm, -W / 2, 0.15, zF, W / 2, 0.15, zF, s.width + ' ft wide', 0, 1.8, zF);
+          dimLine(dg, dlm, xS, 0.15, -L / 2, xS, 0.15, L / 2, s.length + ' ft long', xS, 1.8, 0);
+          dimLine(dg, dlm, xS, fy, L / 2, xS, fy + H, L / 2, s.height + ' ft walls', xS, fy + H + 2, L / 2);
+          if (s.leanto.side !== 'none') { var lx2 = (s.leanto.side === 'right' ? 1 : -1) * (W / 2 + s.leanto.width); dimLine(dg, dlm, lx2, 0.15, -leanLenEff() / 2, lx2, 0.15, leanLenEff() / 2, 'Lean-to ' + s.leanto.width + ' ft wide', lx2, 1.8, 0); }
+          if (s.porch.depth > 0) dimLine(dg, dlm, -W / 2 - 2.8, 0.15, L / 2, -W / 2 - 2.8, 0.15, L / 2 + s.porch.depth, 'Porch ' + s.porch.depth + ' ft deep', -W / 2 - 2.8, 1.8, L / 2 + s.porch.depth + 1.6);
+        }
+        // ----- X-ray walls (Views & Picture option) -----
+        if (xrayOn) {
+          [sidingMat, gableMat, roofMat, wainsMat].forEach(function (m) { if (m) { m.transparent = true; m.opacity = 0.32; m.depthWrite = false; } });
+        }
+
         // front porch (in addition to any side lean-to): sloped roof slab + posts across the front
         if (s.porch.depth > 0) {
           var pd = s.porch.depth;
@@ -2874,6 +3187,19 @@
             var jx, jz;
             for (jx = -W / 2 + 10; jx < W / 2 - 2; jx += 10) box(interiorGroup, 0.09, 0.02, L - 0.5, darkMetal, jx, fy + 0.11, 0).castShadow = false;
             for (jz = -L / 2 + 10; jz < L / 2 - 2; jz += 10) box(interiorGroup, W - 0.5, 0.02, 0.09, darkMetal, 0, fy + 0.11, jz).castShadow = false;
+          }
+          // car lift pad (Pro Shop): a marked, thickened pad area on the floor + an air drop reel on the wall
+          if (s.carLift) {
+            var padW = Math.min(12, W - 4), padL = Math.min(20, L - 6);
+            box(interiorGroup, padW, 0.1, padL, plainMat('#b9bcba', 0.9, 0), 0, fy + 0.16, 0).castShadow = false;
+            var markM = plainMat('#d8a723', 0.7, 0);
+            box(interiorGroup, padW, 0.03, 0.35, markM, 0, fy + 0.23, -padL / 2 + 0.18).castShadow = false;
+            box(interiorGroup, padW, 0.03, 0.35, markM, 0, fy + 0.23, padL / 2 - 0.18).castShadow = false;
+            box(interiorGroup, 0.35, 0.03, padL, markM, -padW / 2 + 0.18, fy + 0.23, 0).castShadow = false;
+            box(interiorGroup, 0.35, 0.03, padL, markM, padW / 2 - 0.18, fy + 0.23, 0).castShadow = false;
+            box(interiorGroup, 1.4, 0.22, 1.4, darkMetal, -padW / 2 + 1.3, fy + 0.2, 0).castShadow = false; // lift post bases
+            box(interiorGroup, 1.4, 0.22, 1.4, darkMetal, padW / 2 - 1.3, fy + 0.2, 0).castShadow = false;
+            box(interiorGroup, 0.5, 1.1, 1.1, plainMat('#a33b32', 0.5, 0.3), -W / 2 + 0.55, fy + 5.4, -padL / 2 + 2); // air hose reel by the pad
           }
           // floor drains
           if (s.floorDrains > 0) {
@@ -3263,6 +3589,15 @@
         if (s.frame === 'laminated') add('Laminated columns upgrade', d.posts + ' posts', d.posts * P.laminatedPerPost);
         // Precast concrete columns are NOT charged here — that lives in the foundation section below and is charged once (frame pick and foundation pick are kept in sync).
         if (s.frame === 'steel') add('Steel frame upgrade, materials', fmt(d.sqft) + ' sq ft', d.sqft * P.steelFramePerSqFt);
+        var spacingBuiltSave = 0;
+        if ((s.postSpacing || 8) !== 8) { // wider spacing honestly needs fewer posts & trusses than the 8 ft baseline baked into the shell price
+          var p8 = 2 * (Math.ceil(s.length / 8) + 1) + 2 * Math.max(0, Math.ceil(s.width / 8) - 1), t8 = Math.round(s.length / 4) + 1;
+          var dp = p8 - d.posts, dt = t8 - d.trusses;
+          if (dp > 0 || dt > 0) {
+            add('Wider post spacing (' + s.postSpacing + ' ft) \u2014 fewer posts & trusses, materials', dp + ' fewer posts, ' + dt + ' fewer trusses than 8 ft spacing', -(dp * P.spacingSave.perPost.mat + dt * P.spacingSave.perTruss.mat));
+            spacingBuiltSave = dp * P.spacingSave.perPost.built + dt * P.spacingSave.perTruss.built;
+          }
+        }
         if (s.floor === 'gravel' && !SLAB_FOUNDATIONS[s.foundation]) add('Gravel floor stone, materials', fmt(d.sqft) + ' sq ft \u00B7 ~' + fmt(d.gravelTons) + ' tons', d.sqft * P.floorPerSqFt.gravel);
         if (s.insulation !== 'none') add(INSUL_NAMES[s.insulation] + ', materials', fmt(d.wallArea + d.sqft) + ' sq ft (walls + ceiling)', (d.wallArea + d.sqft) * P.insulationPerSqFt[s.insulation]);
         if (s.liner) add('Interior liner panels, materials', fmt(d.wallArea) + ' sq ft of wall', d.wallArea * P.linerPerWallSqFt);
@@ -3272,6 +3607,8 @@
         if (s.eavelights) add('Eave lights (translucent side panels), materials', fmt(2 * s.length) + ' lin ft (both eaves)', 2 * s.length * P.eavelightPerLinFt);
         if (s.overhead.count) add('Overhead door ' + s.overhead.size.replace('x', ' \u00D7 ') + ' ft, insulated (door only)', s.overhead.count + ' \u00D7 ' + money(P.overheadDoor[s.overhead.size]), s.overhead.count * P.overheadDoor[s.overhead.size]);
         if (s.overhead.count && s.opener) add('Overhead door openers', s.overhead.count + ' \u00D7 ' + money(P.overheadOpenerEach), s.overhead.count * P.overheadOpenerEach);
+        if (s.overhead.count && s.doorInsul) add('Premium insulated overhead doors (2 in, high R-value \u2014 upgrade over the standard insulated door), materials', s.overhead.count + ' door(s) \u00D7 ' + money(P.doorInsulPerDoor.mat), s.overhead.count * P.doorInsulPerDoor.mat);
+        if (s.overhead.count && s.highLift) add('High-lift door tracks, materials', s.overhead.count + ' door(s) \u00D7 ' + money(P.highLiftPerDoor.mat), s.overhead.count * P.highLiftPerDoor.mat);
         if (s.sliding.count) add('Sliding door ' + s.sliding.size.replace('x', ' \u00D7 ') + ' ft (door only)', s.sliding.count + ' \u00D7 ' + money(P.slidingDoor[s.sliding.size]), s.sliding.count * P.slidingDoor[s.sliding.size]);
         if (s.biparting.count) add('Bi-parting sliding door ' + s.biparting.size.replace('x', ' \u00D7 ') + ' ft (door only)', s.biparting.count + ' \u00D7 ' + money(P.bipartingDoor[s.biparting.size]), s.biparting.count * P.bipartingDoor[s.biparting.size]);
         if (s.walkin.count) add('Walk-in door, 3 ft steel (door only)', s.walkin.count + ' \u00D7 ' + money(P.walkInDoor), s.walkin.count * P.walkInDoor);
@@ -3376,6 +3713,21 @@
           add('Glass panel row in overhead doors, materials', s.overhead.count + ' door(s) \u00D7 ' + money(P.glassRowPerDoor.mat), s.overhead.count * P.glassRowPerDoor.mat);
           addBuilt('Glass panel row, installed', s.overhead.count + ' door(s) \u00D7 ' + money(P.glassRowPerDoor.built), s.overhead.count * P.glassRowPerDoor.built);
         }
+        // --- PRO SHOP built portions + packages ---
+        if (s.overhead.count && s.doorInsul) addBuilt('Premium insulated overhead doors, installed', s.overhead.count + ' door(s) \u00D7 ' + money(P.doorInsulPerDoor.built), s.overhead.count * P.doorInsulPerDoor.built);
+        if (s.overhead.count && s.highLift) addBuilt('High-lift door tracks, installed', s.overhead.count + ' door(s) \u00D7 ' + money(P.highLiftPerDoor.built), s.overhead.count * P.highLiftPerDoor.built);
+        if (spacingBuiltSave) addBuilt('Wider post spacing \u2014 fewer posts & trusses, labor saved', 'fewer posts & trusses to set', -spacingBuiltSave);
+        if (s.carLift) {
+          add('Car lift pad \u2014 thickened 6 in concrete pad, 12 \u00D7 20 ft, materials', 'extra concrete + rebar for the pad', P.liftPad.mat);
+          addBuilt('Car lift pad, formed & poured', 'thickened pad poured with the floor', P.liftPad.built);
+          add('Shop air lines rough-in, materials', 'piped air around the shop walls, drops at the benches', P.shopAir.mat);
+          addBuilt('Shop air lines rough-in, installed', 'pipe, fittings & drops', P.shopAir.built);
+        }
+        var nPan = solarPanels();
+        if (nPan > 0) {
+          add('Solar panels on the south roof slope, materials', nPan + ' panels \u00D7 ' + money(P.solarPerPanel.mat) + ' (panels, racking, inverter share)', nPan * P.solarPerPanel.mat);
+          addBuilt('Solar panels, installed', nPan + ' panels \u00D7 ' + money(P.solarPerPanel.built), nPan * P.solarPerPanel.built);
+        }
         var iwTier = P.interiorWallsPerLinFt[s.interiorWalls];
         if (iwTier) {
           add('Interior walls (' + (s.interiorWalls === 'finished' ? 'finished — framed + panel finish' : 'framed stud walls') + '), materials', fmt(d.perim) + ' lin ft of perimeter wall \u00D7 ' + money(iwTier.mat) + '/lin ft', d.perim * iwTier.mat);
@@ -3466,6 +3818,18 @@
           addBuilt('Concrete apron, poured', fmt(apronSq) + ' sq ft \u00D7 ' + money(P.apronPerSqFt.built), apronSq * P.apronPerSqFt.built);
         }
 
+        // --- BUILDER TOOLS (shared picks, every structure) ---
+        if (window.BFPro && BFPro.engineered) {
+          var eT = BFProTier(d.sqft);
+          add('Engineered drawings & permits package \u2014 stamped plans, materials side', 'flat, ' + eT.name + ' tier', eT.mat);
+          addBuilt('Engineered drawings & permits package \u2014 permit fee allowance', 'flat allowance toward the permit fees', eT.lab);
+        }
+        if (window.BFPro && BFPro.sitePrep) {
+          var fpSq = d.sqft + leanSq + porchSq;
+          add('Site prep package \u2014 gravel for the pad, materials', fmt(fpSq) + ' sq ft of footprint \u00D7 ' + money(BFProSitePrep.mat), fpSq * BFProSitePrep.mat);
+          addBuilt('Site prep package \u2014 clearing, grading & compacting', fmt(fpSq) + ' sq ft of footprint \u00D7 ' + money(BFProSitePrep.lab), fpSq * BFProSitePrep.lab);
+        }
+
         var materials = lines.reduce(function (t, l) { return t + l.amount; }, 0);
 
         // --- BUILT add-ons (labor + floor as installed) ---
@@ -3486,12 +3850,15 @@
           return '<tr><td>' + l.label + '<span class="qty">' + l.qty + '</span></td><td class="amt">' + money(l.amount) + '</td></tr>';
         }).join('');
         html += '<tr class="subtotal"><td>Material Pricing Sheet — total<span class="qty">' + money(res.matPer) + ' per sq ft of floor · materials only, no labor, no concrete</span></td><td class="amt">' + money(res.materials) + '</td></tr>';
+        var mk = (window.BFPro && BFPro.markup) || 0;
+        if (mk > 0) html += '<tr><td><b>Customer price (with ' + mk + '% markup)</b><span class="qty">Material Pricing Sheet total + your ' + mk + '% builder markup</span></td><td class="amt">' + money(res.materials * (1 + mk / 100)) + '</td></tr>';
         html += '<tr><td>Erection labor (with-labor add-on)<span class="qty">' + money(PRICES.erectionLaborPerSqFt) + ' per sq ft of floor</span></td><td class="amt">' + money(res.labor) + '</td></tr>';
         if (res.floorInstalled > 0) html += '<tr><td>' + res.floorLabel + '<span class="qty">Installed floor — not in the material list</span></td><td class="amt">' + money(res.floorInstalled) + '</td></tr>';
         (res.builtLines || []).forEach(function (l) {
           html += '<tr><td>' + l.label + '<span class="qty">' + l.qty + ' · with-labor add-on (installed portion)</span></td><td class="amt">' + money(l.amount) + '</td></tr>';
         });
         html += '<tr class="grand"><td>Material with Labor Pricing Sheet — total<span class="qty">' + money(res.per) + ' per sq ft of floor · materials + labor + floor</span></td><td class="amt">' + money(res.built) + '</td></tr>';
+        if (mk > 0) html += '<tr><td><b>Customer price (with ' + mk + '% markup)</b><span class="qty">Material with Labor total + your ' + mk + '% builder markup</span></td><td class="amt">' + money(res.built * (1 + mk / 100)) + '</td></tr>';
         return html;
       }
 
@@ -3532,6 +3899,7 @@
           perimFt: fmt(d.perim),
           posts: String(d.posts),
           postsCap: String(d.posts),
+          postSpacing: String(s.postSpacing || 8),
           diagonal: d.diagonal.toFixed(1) + ' ft',
           concThick: s.floor === 'conc6' ? '6-inch' : '4-inch',
           concYards: d.concYards.toFixed(1),
@@ -3565,6 +3933,8 @@
         document.getElementById('insulNone').classList.toggle('hidden', hasInsul);
         if (hasInsul) document.getElementById('insulText').textContent = insulText[s.insulation];
         document.getElementById('leanWidthRow').classList.toggle('hidden', s.leanto.side === 'none');
+        var engN = document.getElementById('engStepNote');
+        if (engN) engN.style.display = (window.BFPro && BFPro.engineered) ? '' : 'none';
 
         // --- foundation-specific step notes (depths, counts, yards from your design) ---
         var depthFt = s.foundationDepth / 12;
@@ -3683,7 +4053,12 @@
           ['Stone veneer wainscot', (s.stoneVeneer && s.wainscotOn) ? 'Yes, replaces steel wainscot' : 'No'],
           ['Weathervane', (s.weathervane !== 'none' && s.cupola > 0) ? s.weathervane.charAt(0).toUpperCase() + s.weathervane.slice(1) + ', on the cupola' : 'None'],
           ['Window grids', s.windowGrids ? 'Yes' : 'No'],
-          ['Concrete apron', s.apronDepth ? s.apronDepth + ' ft deep \u00D7 ' + apronWEff() + ' ft wide in front of the doors' : 'None']
+          ['Concrete apron', s.apronDepth ? s.apronDepth + ' ft deep \u00D7 ' + apronWEff() + ' ft wide in front of the doors' : 'None'],
+          ['Post spacing', (s.postSpacing || 8) + ' ft \u2014 ' + d.posts + ' posts, ' + d.trusses + ' trusses'],
+          ['Premium insulated doors', s.doorInsul && s.overhead.count ? 'Yes, on the overhead doors' : 'No'],
+          ['High-lift door tracks', s.highLift && s.overhead.count ? 'Yes, on the overhead doors' : 'No'],
+          ['Car lift package', s.carLift ? 'Thickened 6 in lift pad, 12 \u00D7 20 ft + shop air lines' : 'No'],
+          ['Solar panels', s.solar && s.solar !== 'none' ? solarPanels() + ' panels on the south roof slope (' + (s.solar === 'full' ? 'full slope' : 'partial') + ')' : 'None']
         ];
         return rows;
       }
@@ -3700,6 +4075,11 @@
           (lastRes.builtLines || []).forEach(function (l) { out.push('- ' + l.label + ' (' + l.qty + '): ' + money(l.amount)); });
         }
         out.push('MATERIAL WITH LABOR PRICING SHEET TOTAL: ' + money(lastBuilt) + '  (' + money(lastBuilt / d.sqft) + ' per sq ft)');
+        var mk2 = (window.BFPro && BFPro.markup) || 0;
+        if (mk2 > 0) {
+          out.push('', 'CUSTOMER PRICE (with ' + mk2 + '% builder markup)');
+          out.push('Materials: ' + money(lastMaterials * (1 + mk2 / 100)) + '  ·  With labor: ' + money(lastBuilt * (1 + mk2 / 100)));
+        }
         out.push('', 'Ballpark estimates only, based on general published 2026 U.S. post-frame price ranges. Not a quote — get a material list quote and builder quotes.');
         return out.join('\n');
       }
@@ -3934,6 +4314,45 @@
         controls.autoRotate = !controls.autoRotate;
         syncSpinBtn();
       });
+      /* ---------- Views & Picture wiring: seasons, dims, X-ray, clean background, walk pad ---------- */
+      document.querySelectorAll('[data-season]').forEach(function (b) {
+        b.addEventListener('click', function () { season = b.getAttribute('data-season'); applySeason(); });
+      });
+      function togBtn(id, get, set) {
+        var b = document.getElementById(id); if (!b) return;
+        b.addEventListener('click', function () {
+          var v = !get(); set(v);
+          b.classList.toggle('on', v);
+          b.textContent = b.textContent.replace(/: (On|Off)/, ': ' + (v ? 'On' : 'Off'));
+        });
+      }
+      togBtn('dimsBtn', function () { return dimsOn; }, function (v) { dimsOn = v; requestRefresh(); });
+      togBtn('xrayBtn', function () { return xrayOn; }, function (v) { xrayOn = v; requestRefresh(); });
+      togBtn('cleanBgBtn', function () { return cleanBg; }, function (v) { cleanBg = v; });
+      (function () { // walk pad: hold to walk, a tap steps once
+        var pad = document.getElementById('walkPad'); if (!pad) return;
+        function stepOnce(dir) {
+          if (viewMode !== 'inside' || !threeOK) return;
+          var fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0;
+          if (fwd.lengthSq() < 0.001) return;
+          fwd.normalize();
+          var rgt = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0));
+          var mv = new THREE.Vector3();
+          if (dir === 'f') mv.add(fwd); else if (dir === 'b') mv.sub(fwd);
+          else if (dir === 'r') mv.add(rgt); else if (dir === 'l') mv.sub(rgt);
+          mv.normalize().multiplyScalar(1.6);
+          camera.position.add(mv); controls.target.add(mv);
+          var mx = state.width / 2 - 1.6, mz = state.length / 2 - 1.6;
+          camera.position.x = Math.max(-mx, Math.min(mx, camera.position.x));
+          camera.position.z = Math.max(-mz, Math.min(mz, camera.position.z));
+        }
+        pad.querySelectorAll('[data-walk]').forEach(function (btn) {
+          var dir = btn.getAttribute('data-walk');
+          btn.addEventListener('pointerdown', function (e) { e.preventDefault(); walkDir = dir; walkLast = performance.now(); });
+          ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { btn.addEventListener(ev, function () { if (walkDir === dir) walkDir = null; }); });
+          btn.addEventListener('click', function () { stepOnce(dir); });
+        });
+      })();
       function flyTo(view) {
         if (!threeOK) return;
         var s = state, fy = floorY();
@@ -4080,11 +4499,24 @@
         var pr = document.getElementById('presets');
         if (pr) pr.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.remove('on'); });
       }
+      function captureClean(cb) { // one render with the farm world hidden, if Clean background is on
+        if (!cleanBg) { cb(); return; }
+        var oldBg = scene.background, oldFog = scene.fog;
+        scene.background = new THREE.Color(0xf2f3f4); scene.fog = null;
+        worldProps.forEach(function (p) { p.visible = false; });
+        try { cb(); } finally {
+          scene.background = oldBg; scene.fog = oldFog;
+          worldProps.forEach(function (p) { p.visible = true; });
+          if (season === 'snow') foliageMeshes.forEach(function (m) { m.visible = false; });
+        }
+      }
       window.BFBarn = {
         state: state,
         derived: derived,
         price: computePrice,
         spec: specRows,
+        solarPanels: solarPanels,
+        refresh: function () { requestRefresh(); },
         setState: function (obj) { if (obj) deepAssignB(state, JSON.parse(JSON.stringify(obj))); syncBarnUI(); requestRefresh(); },
         syncUI: syncBarnUI,
         snapshot: function (cb) {
@@ -4093,12 +4525,43 @@
             var oldPR = renderer.getPixelRatio();
             var pr = renderer.domElement.width >= 1400 ? oldPR : 2; // crisp on phones, no giant renders on desktop
             renderer.setPixelRatio(pr);
-            renderer.render(scene, camera);
+            captureClean(function () { renderer.render(scene, camera); });
             var url = renderer.domElement.toDataURL('image/png');
             renderer.setPixelRatio(oldPR);
             renderer.render(scene, camera);
             cb(url);
           } catch (e) { cb(null); }
+        },
+        photoPack: function (cb) { // front / side / back / top, camera set to each angle in turn
+          if (!threeOK || !renderer || !scene || !camera) { cb([]); return; }
+          try {
+            var s = state, fy = floorY();
+            var dist = Math.max(s.width, s.length) * 1.12 + s.height * 1.7 + 30;
+            var ty = (fy + s.height) * 0.45;
+            var angles = [
+              { name: 'front', p: [0, fy + s.height * 0.8 + 3, dist] },
+              { name: 'side', p: [dist, fy + s.height * 0.8 + 3, 0] },
+              { name: 'back', p: [0, fy + s.height * 0.8 + 3, -dist] },
+              { name: 'top', p: [0.01, dist * 1.35, 0.01] }
+            ];
+            var keepP = camera.position.clone(), keepT = controls.target.clone(), keepVM = viewMode;
+            viewMode = 'outside'; applyViewVisibility();
+            var out = [];
+            var oldPR = renderer.getPixelRatio();
+            var pr2 = renderer.domElement.width >= 1400 ? oldPR : 2;
+            renderer.setPixelRatio(pr2);
+            angles.forEach(function (an) {
+              camera.position.set(an.p[0], an.p[1], an.p[2]);
+              controls.target.set(0, ty, 0);
+              controls.update();
+              captureClean(function () { renderer.render(scene, camera); });
+              out.push({ name: an.name, url: renderer.domElement.toDataURL('image/png') });
+            });
+            renderer.setPixelRatio(oldPR);
+            camera.position.copy(keepP); controls.target.copy(keepT); viewMode = keepVM; applyViewVisibility();
+            renderer.render(scene, camera);
+            cb(out);
+          } catch (e) { cb([]); }
         }
       };
     })();
@@ -4124,11 +4587,16 @@
            house total ($100,048 / $174,000) does not move. */
         porchStyle: 'covered', deck: 'none', dormers: 0, chimney: 'none',
         shutters: false, doorType: 'single', doorColor: '#33373b',
-        garageDoorStyle: 'standard', yard: false };
-      var G = { w: 24, l: 24, h: 9, doors: 2, doorSize: '16x7', walk: 1, windows: 2, roof: 'gable', color: '#8e2f26', slab: 'conc4', elec: 'basic', bump: 'off', bumpW: 12, bumpL: 16 };
+        garageDoorStyle: 'standard', yard: false,
+        /* House Systems — all default standard / off so the standard
+           house total ($100,048 / $174,000) does not move. */
+        hvacAC: 'none', waterHeater: 'tank', waterSewer: 'city', elecService: 200,
+        flooring: 'standard', evCharger: false, generator: 'none', solar: 'none' };
+      var G = { w: 24, l: 24, h: 9, doors: 2, doorSize: '16x7', walk: 1, windows: 2, roof: 'gable', color: '#8e2f26', slab: 'conc4', elec: 'basic', bump: 'off', bumpW: 12, bumpL: 16, solar: 'none' };
       var S = { w: 10, l: 12, door: 'double', windows: 1, ramp: 'yes', rampLen: 5, loft: 'yes', roof: 'shingle', color: '#c2a878', base: 'gravel', lean: 'off', leanW: 6, leanL: 8 };
       var C = { w: 18, l: 20, h: 10, style: 'free', roofMat: 'metal', color: '#c9ced2', pad: 'gravel', sides: 0, store: 'off', storeW: 8, storeL: 10 };
-      var B = { w: 40, l: 60, livePct: 40, liveLen: 24, beds: 2, baths: 2, finish: 'standard', doors: 2, color: '#8e2f26', porch: 'front' };
+      var B = { w: 40, l: 60, livePct: 40, liveLen: 24, beds: 2, baths: 2, finish: 'standard', doors: 2, color: '#8e2f26', porch: 'front',
+        lift: false, solar: 'none', hvacAC: 'none', waterHeater: 'tank', waterSewer: 'city' };
       function bLivePct() { return Math.round(B.liveLen / B.l * 100); }
 
       var HOUSE_COLORS = [
@@ -4144,7 +4612,7 @@
         cards.forEach(function (cd) {
           if (cd.id === 'priceCard' || cd.id === 'barnStepsCard') return;
           if (cd.id === 'houseStepsCard' || cd.id === 'garageStepsCard' || cd.id === 'shedStepsCard' || cd.id === 'carportStepsCard' || cd.id === 'barndoStepsCard') return; // build steps cards sit with the lot card; toggled per structure in switchStruct
-          if (cd.id === 'myBuildsCard' || cd.id === 'stepCostCard' || cd.id === 'matListCard' || cd.id === 'lotCard') return; // added features show for every structure
+          if (cd.id === 'myBuildsCard' || cd.id === 'stepCostCard' || cd.id === 'matListCard' || cd.id === 'lotCard' || cd.id === 'builderToolsCard') return; // added features show for every structure
           if (cd.querySelector('table.compare')) return; // About These Prices stays for all
           barnCards.push(cd);
         });
@@ -4159,10 +4627,13 @@
           return '<tr><td>' + esc(ln.label) + '<span class="qty">' + esc(ln.qty) + '</span></td><td class="amt">' + money(ln.mat) + '</td></tr>';
         }).join('');
         html += '<tr class="subtotal"><td>Material Pricing Sheet \u2014 total<span class="qty">' + money(res.materials / res.sqft) + ' per sq ft \u00B7 materials only, no labor</span></td><td class="amt">' + money(res.materials) + '</td></tr>';
+        var mkA = (window.BFPro && BFPro.markup) || 0;
+        if (mkA > 0) html += '<tr><td><b>Customer price (with ' + mkA + '% markup)</b><span class="qty">Material Pricing Sheet total + your ' + mkA + '% builder markup</span></td><td class="amt">' + money(res.materials * (1 + mkA / 100)) + '</td></tr>';
         res.lines.forEach(function (ln) {
           if (ln.lab > 0) html += '<tr><td>' + esc(ln.label) + ' \u2014 labor<span class="qty">With-labor add-on (installed portion)</span></td><td class="amt">' + money(ln.lab) + '</td></tr>';
         });
         html += '<tr class="grand"><td>Material with Labor Pricing Sheet \u2014 total<span class="qty">' + money(res.built / res.sqft) + ' per sq ft \u00B7 materials + labor' + (perSqLabel ? ' \u00B7 ' + perSqLabel : '') + '</span></td><td class="amt">' + money(res.built) + '</td></tr>';
+        if (mkA > 0) html += '<tr><td><b>Customer price (with ' + mkA + '% markup)</b><span class="qty">Material with Labor total + your ' + mkA + '% builder markup</span></td><td class="amt">' + money(res.built * (1 + mkA / 100)) + '</td></tr>';
         $('priceBody').innerHTML = html;
         $('matTotal').textContent = money(res.materials);
         $('matSub').textContent = money(res.materials / res.sqft) + '/sq ft \u00B7 Materials list only. No labor.';
@@ -4235,7 +4706,34 @@
       function dormersEff() { return H.roofStyle === 'gable' ? (H.dormers || 0) : 0; } // dormers need a gable roof slope
       function lookReset() { // back to off / as-is — used by the Black Ranch package so its totals stay the plan's totals
         H.porchStyle = 'covered'; H.deck = 'none'; H.dormers = 0; H.shutters = false; H.yard = false;
+        H.hvacAC = 'none'; H.waterHeater = 'tank'; H.waterSewer = 'city'; H.elecService = 200;
+        H.flooring = 'standard'; H.evCharger = false; H.generator = 'none'; H.solar = 'none';
       }
+      /* ---------- Systems rates (house + barndo living side) ----------
+         General published 2026 ranges, estimates like everything else on
+         the page. mat = Material Pricing Sheet, lab = the extra installed
+         portion on the Material with Labor sheet. */
+      var SYS_RATES = {
+        acCentral: { m: 4200, l: 1900, n: 'Central AC' },
+        acSplits: { m: 7400, l: 2600, n: 'Mini-split system (ductless)' },
+        tankless: { m: 1150, l: 450 },
+        wellSeptic: { m: 13500, l: 8500 },
+        service400: { m: 1450, l: 850 },
+        evCharger: { m: 780, l: 420 },
+        genHookup: { m: 650, l: 450 },
+        genFull: { m: 4850, l: 1150 },
+        floorDelta: { lvp: { m: 1.85, l: 0.65, n: 'Luxury vinyl plank' }, hardwood: { m: 4.60, l: 1.90, n: 'Hardwood' }, tile: { m: 3.90, l: 2.60, n: 'Tile' } },
+        solarPerPanel: { m: 385, l: 265 },
+        liftPad: { m: 685, l: 515 },
+        shopAir: { m: 420, l: 260 }
+      };
+      /* Solar panel count from a roof area (both slopes): one slope,
+         a panel with racking gaps takes about 22 sq ft. */
+      function solarCount(roofAreaBoth, pick) {
+        if (!pick || pick === 'none') return 0;
+        return Math.max(0, Math.floor((roofAreaBoth / 2) * (pick === 'full' ? 1 : 0.4) / 22));
+      }
+      function houseSolar() { return solarCount(houseDerived().roofArea, H.solar); }
       function houseDerived() {
         var mainFoot = H.w * H.l, wSq = wingSq(), gSq = guestSq();
         var foot = mainFoot + wSq + gSq, living = mainFoot * H.stories + wSq + gSq;
@@ -4314,6 +4812,19 @@
         if (H.garage > 0 && H.garageDoorStyle === 'carriage') lines.push(L('Garage door style \u2014 carriage (per door)', H.garage + ' door(s)', H.garage * LK.garageCarriagePerDoor.m, H.garage * LK.garageCarriagePerDoor.l));
         if (H.garage > 0 && H.garage < 3 && H.garageDoorStyle === 'glass') lines.push(L('Garage door style \u2014 glass panels (per door)', H.garage + ' door(s)', H.garage * LK.garageGlassPerDoor.m, H.garage * LK.garageGlassPerDoor.l));
         if (H.yard) lines.push(L('Yard details \u2014 concrete walkway, driveway apron + foundation shrubs', 'flat package', LK.yardFlat.m, LK.yardFlat.l));
+        /* ---- House Systems (each its own line; all off / standard by default) ---- */
+        var SY = SYS_RATES;
+        if (H.hvacAC === 'central') lines.push(L('Air conditioning \u2014 central AC (condenser, coil, lineset)', 'whole house', SY.acCentral.m, SY.acCentral.l));
+        if (H.hvacAC === 'splits') lines.push(L('Air conditioning \u2014 mini-split system, ductless (outdoor unit + indoor heads)', 'whole house', SY.acSplits.m, SY.acSplits.l));
+        if (H.waterHeater === 'tankless') lines.push(L('Tankless water heater (upgrade over a standard tank)', 'flat', SY.tankless.m, SY.tankless.l));
+        if (H.waterSewer === 'wellseptic') lines.push(L('Well + septic system (rural water & sewer \u2014 drilled well, pump, tank + drain field)', 'flat package', SY.wellSeptic.m, SY.wellSeptic.l));
+        if (H.elecService === 400) lines.push(L('Electrical service upgrade \u2014 400 amp panel + meter base', 'flat', SY.service400.m, SY.service400.l));
+        if (H.flooring !== 'standard' && SY.floorDelta[H.flooring]) { var fdR = SY.floorDelta[H.flooring]; lines.push(L('Flooring upgrade \u2014 ' + fdR.n.toLowerCase() + ' over the standard carpet & vinyl', fmt(d.living) + ' sq ft of living space', d.living * fdR.m, d.living * fdR.l)); }
+        if (H.evCharger && H.garage > 0) lines.push(L('EV charger \u2014 wall charger unit + circuit in the garage', 'flat', SY.evCharger.m, SY.evCharger.l));
+        if (H.generator === 'hookup') lines.push(L('Standby generator hookup \u2014 transfer switch + inlet box (generator itself not included)', 'flat', SY.genHookup.m, SY.genHookup.l));
+        if (H.generator === 'full') lines.push(L('Standby generator \u2014 hookup + generator on a pad beside the house', 'flat', SY.genFull.m, SY.genFull.l));
+        var hPan = houseSolar();
+        if (hPan > 0) lines.push(L('Solar panels on the south roof slope', hPan + ' panels (about 22 sq ft of roof each, racking + inverter share included)', hPan * SY.solarPerPanel.m, hPan * SY.solarPerPanel.l));
         if (H.styleBF) lines.push(L('Stone accents \u2014 stone wainscot band + stone chimney (Black Farmhouse style)', 'flat', 3800, 2200));
         var dimsT = fmt(d.living) + ' sq ft of living space \u00B7 ' + fmt(d.foot) + ' sq ft footprint \u00B7 ' + H.finish + ' finish';
         if (d.wingSq) dimsT += ' \u00B7 incl. rear wing ' + fmt(d.wingSq) + ' sq ft';
@@ -4341,6 +4852,14 @@
         if (H.shutters) rows.push(['Shutters', 'On the front windows, trim color']);
         if (H.garage > 0) rows.push(['Garage door style', H.garageDoorStyle === 'glass' ? (H.garage === 3 ? 'Glass panels (already in the 3-car garage price)' : 'Glass panels') : H.garageDoorStyle === 'carriage' ? 'Carriage style' : 'Standard panels']);
         if (H.yard) rows.push(['Yard details', 'Concrete walkway, driveway apron + foundation shrubs']);
+        rows.push(['Air conditioning', H.hvacAC === 'central' ? 'Central AC (condenser outside)' : H.hvacAC === 'splits' ? 'Mini-split system (ductless)' : 'None \u2014 heating only' + (H.heat === 'pump' ? ' (the heat pump cools too)' : '')]);
+        rows.push(['Water heater', H.waterHeater === 'tankless' ? 'Tankless' : 'Tank (standard)']);
+        rows.push(['Water & sewer', H.waterSewer === 'wellseptic' ? 'Well + septic system' : 'City water + sewer hookups']);
+        rows.push(['Electrical service', H.elecService + ' amp']);
+        rows.push(['Flooring material', H.flooring === 'standard' ? 'Carpet & vinyl (standard)' : SYS_RATES.floorDelta[H.flooring].n]);
+        if (H.evCharger) rows.push(['EV charger', H.garage > 0 ? 'Wall charger in the garage' : 'Picked, but this house has no garage \u2014 not priced']);
+        if (H.generator !== 'none') rows.push(['Standby generator', H.generator === 'full' ? 'Hookup + generator on a pad' : 'Hookup only (transfer switch + inlet)']);
+        if (houseSolar() > 0) rows.push(['Solar panels', houseSolar() + ' panels on the south roof slope (' + (H.solar === 'full' ? 'full slope' : 'partial') + ')']);
         if (H.wing) rows.push(['Rear wing', H.wingL + ' \u00D7 ' + H.wingW + ' ft off the back \u2014 ' + ({ family: 'family room', suite: 'suite + its own bath', beds: 'two bedrooms' })[H.wingUse] + ' (' + fmt(wingSq()) + ' sq ft of living space)']);
         if (H.guest) rows.push(['Guest house', 'Detached ' + H.guestL + ' \u00D7 ' + H.guestW + ' ft \u2014 own bedroom, bath, kitchen and living room (' + fmt(guestSq()) + ' sq ft) \u00B7 totals: ' + (H.beds + 1) + ' bed / ' + (Math.floor(H.baths) + 1) + ' bath counting the guest house']);
         if (H.styleBF) rows.push(['Style', 'Black Farmhouse \u2014 black siding, black standing-seam metal roof, stone wainscot + chimney, timber porch posts, wood front door']);
@@ -4360,10 +4879,12 @@
         if (G.slab !== 'gravel') lines.push(L(G.slab === 'conc6' ? 'Concrete slab, 6 in, poured' : 'Concrete slab, 4 in, poured', fmt(sq) + ' sq ft', sq * 1.2, sq * (G.slab === 'conc6' ? 8.3 : 5.05)));
         else lines.push(L('Gravel floor, placed and compacted', fmt(sq) + ' sq ft', sq * 1.85, sq * 0.75));
         if (G.elec !== 'none') { var e = G.elec === 'shop' ? { m: 3.5, l: 2.5 } : { m: 2, l: 1.5 }; lines.push(L('Electric package (' + G.elec + ')', fmt(sq) + ' sq ft', sq * e.m, sq * e.l)); }
+        var gPan = solarCount(sq * 1.3, G.solar);
+        if (gPan > 0) lines.push(L('Solar panels on the south roof slope', gPan + ' panels (about 22 sq ft of roof each, racking + inverter share included)', gPan * SYS_RATES.solarPerPanel.m, gPan * SYS_RATES.solarPerPanel.l));
         if (G.bump === 'on') { var bsq = G.bumpW * G.bumpL; lines.push(L('Storage bump-out / lean-to \u2014 ' + G.bumpW + ' \u00D7 ' + G.bumpL + ' ft', fmt(bsq) + ' sq ft', bsq * 10.5, bsq * 6)); }
         return sumRes('Garage \u2014 ' + G.w + ' \u00D7 ' + G.l + ' ft, ' + G.h + ' ft walls', fmt(sq) + ' sq ft \u00B7 ' + G.doors + ' overhead door(s)' + (G.bump === 'on' ? ' \u00B7 + ' + fmt(G.bumpW * G.bumpL) + ' sq ft bump-out' : ''), sq, lines);
       }
-      function garageSpec() { var rows = [['Structure', 'Garage'], ['Size', G.w + ' \u00D7 ' + G.l + ' ft, ' + G.h + ' ft walls'], ['Overhead doors', G.doors + ' \u00D7 ' + G.doorSize.replace('x', ' \u00D7 ') + ' ft'], ['Walk-in doors', String(G.walk)], ['Windows', String(G.windows)], ['Roof', G.roof], ['Slab', G.slab === 'gravel' ? 'Gravel' : 'Concrete ' + G.slab.slice(-1) + ' in'], ['Electric', G.elec]]; if (G.bump === 'on') rows.push(['Storage bump-out', G.bumpW + ' \u00D7 ' + G.bumpL + ' ft lean-to on the side (' + fmt(G.bumpW * G.bumpL) + ' sq ft)']); return rows; }
+      function garageSpec() { var rows = [['Structure', 'Garage'], ['Size', G.w + ' \u00D7 ' + G.l + ' ft, ' + G.h + ' ft walls'], ['Overhead doors', G.doors + ' \u00D7 ' + G.doorSize.replace('x', ' \u00D7 ') + ' ft'], ['Walk-in doors', String(G.walk)], ['Windows', String(G.windows)], ['Roof', G.roof], ['Slab', G.slab === 'gravel' ? 'Gravel' : 'Concrete ' + G.slab.slice(-1) + ' in'], ['Electric', G.elec]]; if (G.bump === 'on') rows.push(['Storage bump-out', G.bumpW + ' \u00D7 ' + G.bumpL + ' ft lean-to on the side (' + fmt(G.bumpW * G.bumpL) + ' sq ft)']); var gp2 = solarCount(G.w * G.l * 1.3, G.solar); if (gp2 > 0) rows.push(['Solar panels', gp2 + ' panels on the south roof slope (' + (G.solar === 'full' ? 'full slope' : 'partial') + ')']); return rows; }
       function shedPrice() {
         var sq = S.w * S.l, lines = [];
         lines.push(L('Shed kit, materials \u2014 framing, siding, trim', fmt(sq) + ' sq ft', sq * 16, sq * 9));
@@ -4400,17 +4921,35 @@
         if (half) lines.push(L('Half bath in living quarters', '1 \u00D7 half bath', 2500, 1800));
         lines.push(L('Kitchen in living quarters (' + B.finish + ')', 'flat', KITCHEN_RATES[B.finish].m, KITCHEN_RATES[B.finish].l));
         lines.push(L('Heating / cooling for living quarters', 'flat', 9000, 4500));
+        /* ---- Shop & Living Systems (same picks as the barn Pro Shop and the house Systems card) ---- */
+        var SY2 = SYS_RATES;
+        if (B.lift) {
+          lines.push(L('Car lift pad \u2014 thickened 6 in concrete pad, 12 \u00D7 20 ft (shop side)', 'extra concrete + rebar for the pad', SY2.liftPad.m, SY2.liftPad.l));
+          lines.push(L('Shop air lines rough-in (shop side)', 'piped air around the shop walls, drops at the benches', SY2.shopAir.m, SY2.shopAir.l));
+        }
+        var bPan = solarCount(sq * 1.25, B.solar);
+        if (bPan > 0) lines.push(L('Solar panels on the south roof slope', bPan + ' panels (about 22 sq ft of roof each, racking + inverter share included)', bPan * SY2.solarPerPanel.m, bPan * SY2.solarPerPanel.l));
+        if (B.hvacAC === 'central') lines.push(L('Air conditioning \u2014 central AC for the living quarters (condenser, coil, lineset)', 'living side', SY2.acCentral.m, SY2.acCentral.l));
+        if (B.hvacAC === 'splits') lines.push(L('Air conditioning \u2014 mini-split system for the living quarters (ductless)', 'living side', SY2.acSplits.m, SY2.acSplits.l));
+        if (B.waterHeater === 'tankless') lines.push(L('Tankless water heater \u2014 living quarters (upgrade over a standard tank)', 'flat', SY2.tankless.m, SY2.tankless.l));
+        if (B.waterSewer === 'wellseptic') lines.push(L('Well + septic system (rural water & sewer \u2014 drilled well, pump, tank + drain field)', 'flat package', SY2.wellSeptic.m, SY2.wellSeptic.l));
         if (B.porch === 'front') lines.push(L('Front porch at living end', 'flat', 4500, 2500));
         if (B.porch === 'wrap') lines.push(L('Wrap-around porch', 'flat', 11000, 6000));
         return sumRes('Barndominium \u2014 ' + B.w + ' \u00D7 ' + B.l + ' ft', fmt(sq) + ' sq ft total \u00B7 ' + fmt(live) + ' sq ft living (' + bLivePct() + '%) \u00B7 ' + fmt(shop) + ' sq ft shop', sq, lines);
       }
-      function barndoSpec() { var sq = B.w * B.l; return [['Structure', 'Barndominium / Workshop'], ['Size', B.w + ' \u00D7 ' + B.l + ' ft (' + fmt(sq) + ' sq ft)'], ['Living section', B.liveLen + ' ft of the ' + B.l + ' ft length (' + bLivePct() + '%) \u2014 ' + fmt(B.w * B.liveLen) + ' sq ft living, ' + fmt(sq - B.w * B.liveLen) + ' sq ft shop'], ['Bedrooms / bathrooms', B.beds + ' bed \u00B7 ' + String(B.baths).replace('.5', ' and a half') + ' bath'], ['Finish level', B.finish], ['Shop overhead doors', String(B.doors)], ['Porch', B.porch]]; }
+      function barndoSpec() { var sq = B.w * B.l; var rows = [['Structure', 'Barndominium / Workshop'], ['Size', B.w + ' \u00D7 ' + B.l + ' ft (' + fmt(sq) + ' sq ft)'], ['Living section', B.liveLen + ' ft of the ' + B.l + ' ft length (' + bLivePct() + '%) \u2014 ' + fmt(B.w * B.liveLen) + ' sq ft living, ' + fmt(sq - B.w * B.liveLen) + ' sq ft shop'], ['Bedrooms / bathrooms', B.beds + ' bed \u00B7 ' + String(B.baths).replace('.5', ' and a half') + ' bath'], ['Finish level', B.finish], ['Shop overhead doors', String(B.doors)], ['Porch', B.porch]];
+        if (B.lift) rows.push(['Car lift package (shop)', 'Thickened 6 in lift pad, 12 \u00D7 20 ft + shop air lines']);
+        var bp3 = solarCount(sq * 1.25, B.solar); if (bp3 > 0) rows.push(['Solar panels', bp3 + ' panels on the south roof slope (' + (B.solar === 'full' ? 'full slope' : 'partial') + ')']);
+        rows.push(['Air conditioning (living)', B.hvacAC === 'central' ? 'Central AC' : B.hvacAC === 'splits' ? 'Mini-split system (ductless)' : 'None \u2014 heating only']);
+        rows.push(['Water heater (living)', B.waterHeater === 'tankless' ? 'Tankless' : 'Tank (standard)']);
+        rows.push(['Water & sewer', B.waterSewer === 'wellseptic' ? 'Well + septic system' : 'City water + sewer hookups']);
+        return rows; }
       /* ---------- BLUEPRINT generation ---------- */
       // Rooms are packed on a simple grid: living zone on the left, sleeping zone on the right.
       function roomRect(x, y, w, h, name, sub, fill) {
-        return '<g><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + (fill || 'rgba(255,255,255,0.07)') + '" stroke="#ffffff" stroke-width="2"/>'
-          + '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 - 4) + '" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">' + esc(name) + '</text>'
-          + (sub ? '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 15) + '" fill="#cfe2f5" font-size="12" text-anchor="middle" font-family="Barlow, sans-serif">' + esc(sub) + '</text>' : '') + '</g>';
+        return '<g class="bp-room"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + (fill || 'rgba(255,255,255,0.07)') + '" stroke="#ffffff" stroke-width="2"/>'
+          + '<text class="bp-lab" x="' + (x + w / 2) + '" y="' + (y + h / 2 - 4) + '" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">' + esc(name) + '</text>'
+          + (sub ? '<text class="bp-lab" x="' + (x + w / 2) + '" y="' + (y + h / 2 + 15) + '" fill="#cfe2f5" font-size="12" text-anchor="middle" font-family="Barlow, sans-serif">' + esc(sub) + '</text>' : '') + '</g>';
       }
       function doorSwing(x, y, r, flip) {
         return '<path d="M ' + x + ' ' + y + ' L ' + (x + (flip ? -r : r)) + ' ' + y + ' A ' + r + ' ' + r + ' 0 0 ' + (flip ? 0 : 1) + ' ' + x + ' ' + (y + r) + '" fill="none" stroke="#ffd98a" stroke-width="1.6"/>';
@@ -4434,12 +4973,22 @@
         var topPx = topFt * sc, botPx = botFt * sc, myM = my + topPx, phT = ph + topPx + botPx;
         var leftPx = leftFt * sc, totW = leftPx + pw + rightFt * sc, mxH = mx + leftPx; // mxH = the house's own left edge
         var vw = totW + mx * 2, vh = phT + my * 2 + 26;
-        var grid = '';
+        bpMetric = { sc: sc, mx: mxH, my: myM, W: W, L: L };
+        var grid = '<g class="bp-grid">';
         for (var gx = mx; gx < mx + totW; gx += sc) grid += '<line x1="' + gx + '" y1="' + my + '" x2="' + gx + '" y2="' + (my + phT) + '" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>';
         for (var gy = my; gy < my + phT; gy += sc) grid += '<line x1="' + mx + '" y1="' + gy + '" x2="' + (mx + totW) + '" y2="' + gy + '" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>';
-        var dims = '<g stroke="#ffd98a" stroke-width="1.4" fill="#ffd98a" font-family="Barlow, sans-serif">'
+        for (var gx5 = mx; gx5 <= mx + totW + 0.5; gx5 += sc * 5) grid += '<line x1="' + gx5 + '" y1="' + my + '" x2="' + gx5 + '" y2="' + (my + phT) + '" stroke="rgba(255,255,255,0.22)" stroke-width="1.6"/>';
+        for (var gy5 = my; gy5 <= my + phT + 0.5; gy5 += sc * 5) grid += '<line x1="' + mx + '" y1="' + gy5 + '" x2="' + (mx + totW) + '" y2="' + gy5 + '" stroke="rgba(255,255,255,0.22)" stroke-width="1.6"/>';
+        grid += '</g>';
+        var sbY = vh - 15, sbX = mx;
+        var scaleBar = '<g font-size="10.5" text-anchor="middle">'
+          + '<rect x="' + sbX + '" y="' + sbY + '" width="' + (5 * sc) + '" height="5" fill="#ffd98a" stroke="none"/><rect x="' + (sbX + 5 * sc) + '" y="' + sbY + '" width="' + (5 * sc) + '" height="5" fill="none"/>'
+          + '<text x="' + sbX + '" y="' + (sbY - 3) + '" stroke="none">0</text><text x="' + (sbX + 5 * sc) + '" y="' + (sbY - 3) + '" stroke="none">5</text><text x="' + (sbX + 10 * sc) + '" y="' + (sbY - 3) + '" stroke="none">10 ft</text></g>';
+        var north = '<g><circle cx="' + (vw - 42) + '" cy="42" r="16" fill="none"/><path d="M ' + (vw - 42) + ' 30 L ' + (vw - 36) + ' 50 L ' + (vw - 42) + ' 45 L ' + (vw - 48) + ' 50 Z" fill="#ffd98a" stroke="none"/><text x="' + (vw - 42) + '" y="18" font-size="13" font-weight="700" text-anchor="middle" fill="#ffd98a" stroke="none">N</text></g>';
+        var dims = '<g class="bp-dims" stroke="#ffd98a" stroke-width="1.4" fill="#ffd98a" font-family="Barlow, sans-serif">'
           + '<line x1="' + mxH + '" y1="' + (myM + ph + botPx + 26) + '" x2="' + (mxH + pw) + '" y2="' + (myM + ph + botPx + 26) + '"/><text x="' + (mxH + pw / 2) + '" y="' + (myM + ph + botPx + 48) + '" font-size="15" font-weight="700" text-anchor="middle" fill="#ffd98a" stroke="none">' + L + ' ft (length)</text>'
-          + '<line x1="' + (mxH - 28) + '" y1="' + myM + '" x2="' + (mxH - 28) + '" y2="' + (myM + ph) + '"/><text x="' + (mxH - 40) + '" y="' + (myM + ph / 2) + '" font-size="15" font-weight="700" text-anchor="middle" fill="#ffd98a" stroke="none" transform="rotate(-90 ' + (mxH - 40) + ' ' + (myM + ph / 2) + ')">' + W + ' ft (width)</text></g>';
+          + '<line x1="' + (mxH - 28) + '" y1="' + myM + '" x2="' + (mxH - 28) + '" y2="' + (myM + ph) + '"/><text x="' + (mxH - 40) + '" y="' + (myM + ph / 2) + '" font-size="15" font-weight="700" text-anchor="middle" fill="#ffd98a" stroke="none" transform="rotate(-90 ' + (mxH - 40) + ' ' + (myM + ph / 2) + ')">' + W + ' ft (width)</text>'
+          + scaleBar + north + '</g>';
         var outline = (ext && ext.outline) ? ext.outline(mxH, myM, pw, ph, sc)
           : '<rect x="' + mxH + '" y="' + myM + '" width="' + pw + '" height="' + ph + '" fill="none" stroke="#ffffff" stroke-width="4"/>';
         return '<svg viewBox="0 0 ' + vw + ' ' + vh + '" role="img" aria-label="' + esc(title) + '" xmlns="http://www.w3.org/2000/svg">'
@@ -4566,6 +5115,8 @@
           var out = '';
           lay.rooms.forEach(function (r) { out += roomRect(mx + r.fx * pw, my + r.fy * ph, r.fw * pw, r.fh * ph, r.name, r.sub, r.fill); });
           lay.doors.forEach(function (dr) { if (!dr.hide && dr.rFt) out += doorSwing(mx + dr.fx * pw + (dr.px || 0), my + dr.fy * ph + (dr.py || 0), sc * dr.rFt, dr.flip); });
+          out += bpFurniture(lay, mx, my, pw, ph, sc);
+          out += bpPoints(lay, mx, my, pw, ph, sc);
           if (!isF2 && H.stories === 1) out += '<text x="' + (mx + pw * 0.77) + '" y="' + (my + 14) + '" fill="#cfe2f5" font-size="11" text-anchor="middle" font-family="Barlow, sans-serif">closets along hallway</text>';
           if (isF2) out += winMark(mx + pw * 0.2, my, sc * 4, true) + winMark(mx + pw * 0.7, my, sc * 4, true) + winMark(mx + pw * 0.2, my + ph, sc * 4, true) + winMark(mx + pw * 0.7, my + ph, sc * 4, true);
           else {
@@ -4605,6 +5156,7 @@
          sits at -32 degrees, the guest house at +32 degrees. */
       function blackfarmPlan() {
         var sc = Math.min(900 / 178, 640 / 108), mx = 46, my = 54;
+        bpMetric = { sc: sc, mx: mx, my: my, W: 108, L: 178, blackfarm: true };
         var vw = Math.round(178 * sc + mx * 2), vh = Math.round(108 * sc + my + 44);
         function X(f) { return mx + f * sc; }
         function Y(f) { return my + f * sc; }
@@ -4992,6 +5544,7 @@
             out += '<text x="' + (mx + lw / 2) + '" y="' + (my + 16) + '" fill="#cfe2f5" font-size="12" text-anchor="middle" font-family="Barlow, sans-serif">' + B.beds + ' bedroom(s) in living end \u2014 see spec</text>';
             out += roomRect(mx + lw, my, pw - lw, ph, 'SHOP / GARAGE', ftLabel(B.l - B.liveLen, B.w) + ' \u00B7 ' + B.doors + ' overhead door(s)', 'rgba(255,255,255,0.03)');
             out += doorSwing(mx + lw + 10, my + ph - 4, sc * 3, false);
+            out += bpSimpleEP('barndo', mx, my, pw, ph, sc, lw);
             return out;
           });
         }
@@ -5002,12 +5555,309 @@
           var out = roomRect(mx, my, pw, ph, cfg.room, cfg.sub, 'rgba(255,255,255,0.04)');
           out += doorSwing(mx + pw / 2, my + ph - 2, sc * 3, false);
           out += winMark(mx + pw * 0.25, my, sc * 3, true);
+          out += bpSimpleEP(kind, mx, my, pw, ph, sc, 0);
           return out;
         });
       }
 
+      /* ---------- CAD TOOLS (Blueprint toolbar) ----------
+         Style (color / CAD black & white), grid + scale, layer toggles
+         (dimensions, room labels, furniture, electrical & plumbing
+         points), a two-tap measure tool, and DXF / SVG downloads of the
+         plan. Pure drawing tools — nothing here touches prices. */
+      var bpOpts = { bw: false, grid: true, layers: { dims: true, labels: true, furn: true, ep: true }, measure: false };
+      var bpMetric = null; // { sc (px per ft), mx, my, W, L } of the plan on screen, set by planFrame / blackfarmPlan
+      var bpMeas = [];
+      function ftIn(ft) { var t = Math.round(ft * 12), f = Math.floor(t / 12), i = t % 12; return f + ' ft ' + i + ' in'; }
+      /* Simple furniture outlines per room kind, from the same layout the
+         3D interior furnishes. Feet-based so they scale with the plan. */
+      function bpFurniture(lay, mx, my, pw, ph, sc) {
+        var fx = pw / H.l, fy = ph / H.w, out = '';
+        function R(x, y, w, h) { out += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"/>'; }
+        lay.rooms.forEach(function (r) {
+          var x = mx + r.fx * pw, y = my + r.fy * ph, w = r.fw * pw, h = r.fh * ph;
+          if (r.kind === 'bed' || r.kind === 'suite') {
+            var bw = Math.min(5.4 * fx, w * 0.52), bh = Math.min(6.8 * fy, h * 0.66);
+            R(x + 3, y + 3, bw, bh); R(x + 3, y + 3, bw, Math.min(1.3 * fy, bh * 0.25)); // bed + pillows
+            if (w > 9 * fx) R(x + w - 1.6 * fx - 3, y + h * 0.3, 1.6 * fx, 4.2 * fy); // dresser
+          } else if (r.kind === 'bath') {
+            if (w > 9 * fx) R(x + 3, y + 3, 5 * fx, 2.4 * fy); else { R(x + 3, y + 3, 3 * fx, 3 * fy); out += '<line x1="' + (x + 3) + '" y1="' + (y + 3) + '" x2="' + (x + 3 + 3 * fx) + '" y2="' + (y + 3 + 3 * fy) + '"/><line x1="' + (x + 3 + 3 * fx) + '" y1="' + (y + 3) + '" x2="' + (x + 3) + '" y2="' + (y + 3 + 3 * fy) + '"/>'; } // tub, or shower with X
+            R(x + w * 0.52, y + 3, 1.5 * fx, 2.2 * fy); // toilet
+            R(x + w - 3.5 * fx - 3, y + 3, 3.5 * fx, 1.8 * fy); // vanity
+          } else if (r.kind === 'half') {
+            R(x + 3, y + 3, 1.5 * fx, 2.2 * fy); R(x + w - 2.8 * fx - 3, y + 3, 2.8 * fx, 1.7 * fy);
+          } else if (r.kind === 'kitchen') {
+            R(x + 2, y + 2, 2.1 * fx, Math.max(10, h - 4)); // counter run
+            R(x + 2, y + h * 0.38, 2.1 * fx, 2 * fy); // sink
+            out += '<circle cx="' + (x + 2 + 1.05 * fx) + '" cy="' + (y + h * 0.74) + '" r="' + (0.8 * fx) + '"/><circle cx="' + (x + 2 + 1.05 * fx) + '" cy="' + (y + h * 0.74 + 1.9 * fy) + '" r="' + (0.62 * fx) + '"/>'; // cooktop burners
+            R(x + 2, y + 2, 2.6 * fx, 2.6 * fy); // fridge block at the back end of the run
+          } else if (r.kind === 'living' || r.kind === 'family' || r.kind === 'great') {
+            R(x + w * 0.30, y + h - 2.6 * fy - 3, w * 0.40, 2.6 * fy); // sofa
+            R(x + w * 0.40, y + h - 5.6 * fy, w * 0.20, 1.4 * fy); // coffee table
+          } else if (r.kind === 'dining') {
+            R(x + w / 2 - 2.7 * fx, y + h / 2 - 1.7 * fy, 5.4 * fx, 3.4 * fy);
+            [[-3.4, -0.75], [3.4 - 1.3, -0.75], [-3.4, 2.45], [3.4 - 1.3, 2.45]].forEach(function (p) { R(x + w / 2 + p[0] * fx, y + h / 2 + p[1] * fy, 1.3 * fx, 1.3 * fy); }); // chairs
+          } else if (r.kind === 'laundry') {
+            R(x + 3, y + 3, 2.5 * fx, 2.5 * fy); R(x + 3 + 2.7 * fx, y + 3, 2.5 * fx, 2.5 * fy); // washer + dryer
+          } else if (r.kind === 'office') {
+            R(x + w * 0.25, y + 3, w * 0.5, 2.2 * fy); // desk
+          } else if (r.kind === 'pantry' || r.kind === 'closet') {
+            R(x + 2, y + 2, 1.1 * fx, Math.max(8, h - 4)); // shelves
+          } else if (r.kind === 'mud') {
+            R(x + 3, y + 3, Math.min(6 * fx, w - 6), 1.4 * fy); // bench
+          }
+        });
+        return '<g class="bp-furn" fill="rgba(255,217,138,0.10)" stroke="#ffd98a" stroke-width="1.3">' + out + '</g>';
+      }
+      /* Electrical & plumbing points in standard plan symbols: ceiling
+         light (circle + cross), outlet (small circle on a wall), switch
+         (small square), panel box; plumbing points (filled dots) at the
+         fixtures the layout already places, plus an outside spigot. */
+      function bpPoints(lay, mx, my, pw, ph, sc) {
+        var fx = pw / H.l, fy = ph / H.w, el = '', pl = '', panelDone = false;
+        function light(cx, cy) { el += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="4.2"/><line x1="' + (cx - 3) + '" y1="' + (cy - 3) + '" x2="' + (cx + 3) + '" y2="' + (cy + 3) + '"/><line x1="' + (cx - 3) + '" y1="' + (cy + 3) + '" x2="' + (cx + 3) + '" y2="' + (cy - 3) + '"/>'; }
+        function outlet(x, y) { el += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.6"/>'; }
+        function dot(x, y) { pl += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3" fill="#9fd8ff" stroke="none"/>'; }
+        lay.rooms.forEach(function (r) {
+          var x = mx + r.fx * pw, y = my + r.fy * ph, w = r.fw * pw, h = r.fh * ph, cx = x + w / 2, cy = y + h / 2;
+          light(cx, cy);
+          outlet(x + w * 0.3, y + h - 3); outlet(x + w * 0.7, y + h - 3);
+          el += '<rect x="' + (x + 5) + '" y="' + (y + h - 13) + '" width="4.5" height="4.5"/>'; // switch by the door side
+          if (!panelDone) { el += '<rect x="' + (x + 6) + '" y="' + (y + 6) + '" width="13" height="16"/><text x="' + (x + 12.5) + '" y="' + (y + 33) + '" font-size="8" text-anchor="middle" fill="#ffd98a" stroke="none" font-family="Barlow, sans-serif">PANEL</text>'; panelDone = true; }
+          if (r.kind === 'bath') { dot(x + w * 0.52 + 0.75 * fx, y + 5 + 1.1 * fy); dot(x + w - 3.5 * fx / 2 - 3, y + 5 + 0.9 * fy); if (w > 9 * fx) dot(x + 5 + 2.5 * fx, y + 5 + 1.2 * fy); }
+          else if (r.kind === 'half') { dot(x + 5 + 0.75 * fx, y + 5 + 1.1 * fy); dot(x + w - 1.4 * fx - 3, y + 5 + 0.85 * fy); }
+          else if (r.kind === 'kitchen') { dot(x + 2 + 1.05 * fx, y + h * 0.38 + 1 * fy); }
+          else if (r.kind === 'laundry') { dot(x + 5 + 1.25 * fx, y + 5 + 1.25 * fy); dot(x + 5 + 3.95 * fx, y + 5 + 1.25 * fy); }
+        });
+        pl += '<circle cx="' + (mx + pw * 0.08) + '" cy="' + (my + ph + 6) + '" r="3.2" fill="none" stroke="#9fd8ff"/><text x="' + (mx + pw * 0.08 + 7) + '" y="' + (my + ph + 9.5) + '" font-size="9" fill="#9fd8ff" stroke="none" font-family="Barlow, sans-serif">SPIGOT</text>';
+        return '<g class="bp-ep" fill="none" stroke="#ffd98a" stroke-width="1.3">' + el + '</g><g class="bp-ep">' + pl + '</g>';
+      }
+      /* Standard placements for the simple plans (no room layout there):
+         garage / barndo get lights, outlets and a panel; the shed gets a
+         light and outlets; the carport is an open cover — a plain note. */
+      function bpSimpleEP(kind, mx, my, pw, ph, sc, lw) {
+        var el = '<circle cx="' + (mx + pw / 2) + '" cy="' + (my + ph / 2) + '" r="4.2"/><line x1="' + (mx + pw / 2 - 3) + '" y1="' + (my + ph / 2 - 3) + '" x2="' + (mx + pw / 2 + 3) + '" y2="' + (my + ph / 2 + 3) + '"/><line x1="' + (mx + pw / 2 - 3) + '" y1="' + (my + ph / 2 + 3) + '" x2="' + (mx + pw / 2 + 3) + '" y2="' + (my + ph / 2 - 3) + '"/>';
+        [0.25, 0.5, 0.75].forEach(function (f) { el += '<circle cx="' + (mx + pw * f) + '" cy="' + (my + ph - 3) + '" r="2.6"/>'; });
+        if (kind === 'carport') return '<g class="bp-ep"><text x="' + (mx + pw / 2) + '" y="' + (my + ph - 10) + '" font-size="11.5" text-anchor="middle" fill="#cfe2f5" font-family="Barlow, sans-serif">No electric or plumbing points on this plan \u2014 open cover, posts and roof only.</text></g>';
+        if (kind === 'garage' || kind === 'barndo') el += '<rect x="' + (mx + 6) + '" y="' + (my + 6) + '" width="13" height="16"/><text x="' + (mx + 12.5) + '" y="' + (my + 33) + '" font-size="8" text-anchor="middle" fill="#ffd98a" stroke="none" font-family="Barlow, sans-serif">PANEL</text>';
+        var pl = '';
+        if (kind === 'barndo') { // kitchen + bath sit in the living end's lower strip
+          pl = '<circle cx="' + (mx + lw * 0.25) + '" cy="' + (my + ph * 0.72) + '" r="3" fill="#9fd8ff" stroke="none"/><circle cx="' + (mx + lw * 0.75) + '" cy="' + (my + ph * 0.72) + '" r="3" fill="#9fd8ff" stroke="none"/>';
+        }
+        return '<g class="bp-ep" fill="none" stroke="#ffd98a" stroke-width="1.3">' + el + '</g>' + (pl ? '<g class="bp-ep">' + pl + '</g>' : '');
+      }
+      function syncCadBar() {
+        var b;
+        b = $('cadStyleBtn'); if (b) b.textContent = 'Style: ' + (bpOpts.bw ? 'CAD black & white' : 'Color plan');
+        b = $('cadGridBtn'); if (b) { b.classList.toggle('on', bpOpts.grid); b.textContent = 'Grid: ' + (bpOpts.grid ? 'On' : 'Off'); }
+        [['cadLDims', 'dims', 'Dimensions'], ['cadLLabels', 'labels', 'Room labels'], ['cadLFurn', 'furn', 'Furniture'], ['cadLEp', 'ep', 'Electric & plumbing']].forEach(function (t) {
+          var el = $(t[0]); if (el) { el.classList.toggle('on', !!bpOpts.layers[t[1]]); el.textContent = t[2] + ': ' + (bpOpts.layers[t[1]] ? 'On' : 'Off'); }
+        });
+        b = $('cadMeasBtn'); if (b) { b.classList.toggle('on', bpOpts.measure); b.textContent = bpOpts.measure ? 'Measure: tap two points' : 'Measure'; }
+      }
+      function bpDecorate() {
+        var holder = $('bpHolder'); if (!holder) return;
+        holder.querySelectorAll('svg').forEach(function (svg) {
+          function tog(sel, on) { svg.querySelectorAll(sel).forEach(function (el) { el.style.display = on ? '' : 'none'; }); }
+          tog('.bp-grid', bpOpts.grid);
+          tog('.bp-dims', bpOpts.layers.dims);
+          tog('.bp-lab', bpOpts.layers.labels);
+          tog('.bp-furn', bpOpts.layers.furn);
+          tog('.bp-ep', bpOpts.layers.ep);
+          if (bpOpts.bw) { // CAD black & white: remap the palette in place (toggling back to Color re-renders the plan)
+            var FM = { '#17457c': '#ffffff', '#ffffff': '#111111', '#cfe2f5': '#444444', '#ffd98a': '#111111', '#9fd8ff': '#111111' };
+            svg.querySelectorAll('*').forEach(function (el) {
+              var f = el.getAttribute('fill');
+              if (f) {
+                if (FM[f]) el.setAttribute('fill', FM[f]);
+                else if (f.indexOf('rgba(255,255,255') === 0) el.setAttribute('fill', '#f2f2f2');
+                else if (f.indexOf('rgba(159,216,255') === 0) el.setAttribute('fill', '#e4e4e4');
+                else if (f.indexOf('rgba(255,217,138') === 0) el.setAttribute('fill', '#eaeaea');
+              }
+              var s = el.getAttribute('stroke');
+              if (s) {
+                if (FM[s]) el.setAttribute('stroke', FM[s]);
+                else if (s === 'rgba(255,255,255,0.10)') el.setAttribute('stroke', '#e6e6e6');
+                else if (s.indexOf('rgba(255,255,255') === 0) el.setAttribute('stroke', '#999999');
+              }
+            });
+          }
+        });
+        syncCadBar();
+      }
+      function bpDownload(name, text, type) {
+        try {
+          var blob = new Blob([text], { type: type || 'text/plain' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob); a.download = name;
+          document.body.appendChild(a); a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+        } catch (e) {}
+      }
+      /* Minimal valid DXF (text format, inches) of the plan on screen:
+         footprint outline + interior wall lines + piece outlines. */
+      function bpDXF() {
+        var segs = []; // [x1, y1, x2, y2, layer] in feet, plan coords (x = length, y = width, front edge at y = W)
+        function seg(x1, y1, x2, y2, layer) { segs.push([x1, y1, x2, y2, layer]); }
+        function rect(x, y, w, h, layer) { seg(x, y, x + w, y, layer); seg(x + w, y, x + w, y + h, layer); seg(x + w, y + h, x, y + h, layer); seg(x, y + h, x, y, layer); }
+        function rotRect(cx, cy, w, h, deg, layer) {
+          var a = deg * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), pts = [];
+          [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].forEach(function (p) { pts.push([cx + p[0] * ca - p[1] * sa, cy + p[0] * sa + p[1] * ca]); });
+          for (var i = 0; i < 4; i++) seg(pts[i][0], pts[i][1], pts[(i + 1) % 4][0], pts[(i + 1) % 4][1], layer);
+        }
+        if (active === 'house' && H.strategy === 'blackfarm' && H.stories === 1) {
+          rect(112, 16, H.l, H.w, 'OUTLINE');
+          rotRect(76, 42, 50, 24, -32, 'PIECES');
+          rotRect(28, 38, H.guestL, H.guestW, 32, 'PIECES');
+          seg(56, 64, 106, 64, 'PIECES'); seg(106, 64, 101, 104, 'PIECES'); seg(101, 104, 64, 104, 'PIECES'); seg(64, 104, 56, 64, 'PIECES'); // court
+        } else if (active === 'house') {
+          var lay = houseLayout(aFloor === 2 && H.stories === 2 ? 2 : 1);
+          if (H.strategy === 'lshape' && H.stories === 1) {
+            var ptsL = [[0.27 * H.l, 0], [H.l, 0], [H.l, H.w], [0, H.w], [0, 0.48 * H.w], [0.27 * H.l, 0.48 * H.w]];
+            for (var li = 0; li < 6; li++) seg(ptsL[li][0], ptsL[li][1], ptsL[(li + 1) % 6][0], ptsL[(li + 1) % 6][1], 'OUTLINE');
+          } else rect(0, 0, H.l, H.w, 'OUTLINE');
+          lay.rooms.forEach(function (r) { rect(r.fx * H.l, r.fy * H.w, r.fw * H.l, r.fh * H.w, 'WALLS'); });
+          lay.walls.forEach(function (wseg) { if (wseg.axis === 'v') seg(wseg.at * H.l, wseg.from * H.w, wseg.at * H.l, wseg.to * H.w, 'WALLS'); else seg(wseg.from * H.l, wseg.at * H.w, wseg.to * H.l, wseg.at * H.w, 'WALLS'); });
+          if (H.wing) rect(H.l - H.wingL, -H.wingW, H.wingL, H.wingW, 'PIECES');
+          if (garageOnSide()) { var gxD = H.garageSide === 'left' ? -H.garageW : H.l; rect(gxD, H.w - H.garageD, H.garageW, H.garageD, 'PIECES'); }
+          else if (H.garage) rect((H.l - H.garageW) / 2, -H.garageD - 1, H.garageW, H.garageD, 'PIECES');
+          if (guestSq() > 0) rect(H.l + 6, 0, H.guestL, H.guestW, 'PIECES');
+          if (H.porch !== 'none') { var pwD = Math.min(porchWEff(), H.l); rect((H.l - pwD) / 2, H.w, pwD, porchDEff(), 'PIECES'); }
+          if (H.deck !== 'none') rect((H.l - deckW()) / 2, -10, deckW(), 10, 'PIECES');
+        } else if (active === 'garage') {
+          rect(0, 0, G.l, G.w, 'OUTLINE');
+          if (G.bump === 'on') rect(G.l / 2 - G.bumpL / 2, G.w, G.bumpL, G.bumpW, 'PIECES');
+        } else if (active === 'shed') {
+          rect(0, 0, S.l, S.w, 'OUTLINE');
+          if (S.lean === 'on') rect(S.l / 2 - S.leanL / 2, S.w, S.leanL, S.leanW, 'PIECES');
+        } else if (active === 'carport') {
+          rect(0, 0, C.l, C.w, 'OUTLINE');
+          if (C.store === 'on') rect((C.l - C.storeL) / 2, 0, C.storeL, Math.min(C.storeW, C.w - 1), 'PIECES');
+        } else if (active === 'barndo') {
+          rect(0, 0, B.l, B.w, 'OUTLINE');
+          seg(B.liveLen, 0, B.liveLen, B.w, 'WALLS');
+        } else { return; }
+        var minX = 1e9, maxY = -1e9;
+        segs.forEach(function (s) { minX = Math.min(minX, s[0], s[2]); maxY = Math.max(maxY, s[1], s[3]); });
+        function n2(v) { return Math.round(v * 100) / 100; }
+        var out = '0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n1\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n';
+        segs.forEach(function (s) {
+          out += '0\nLINE\n8\n' + s[4] + '\n10\n' + n2((s[0] - minX) * 12) + '\n20\n' + n2((maxY - s[1]) * 12) + '\n30\n0.0\n11\n' + n2((s[2] - minX) * 12) + '\n21\n' + n2((maxY - s[3]) * 12) + '\n31\n0.0\n';
+        });
+        out += '0\nENDSEC\n0\nEOF\n';
+        bpDownload('builders-friend-plan.dxf', out, 'application/dxf');
+        var rd = $('cadRead'); if (rd) rd.textContent = 'CAD file (DXF) downloaded \u2014 ' + segs.length + ' lines, units in inches. Opens in any CAD program.';
+      }
+      function bpSVG() {
+        var svg = document.querySelector('#bpHolder svg');
+        if (!svg) return;
+        var clone = svg.cloneNode(true);
+        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        bpDownload('builders-friend-blueprint.svg', new XMLSerializer().serializeToString(clone), 'image/svg+xml');
+        var rd = $('cadRead'); if (rd) rd.textContent = 'Blueprint SVG downloaded \u2014 the same drawing as a vector file.';
+      }
+      (function wireCad() {
+        var st = $('cadStyleBtn'); if (st) st.addEventListener('click', function () { bpOpts.bw = !bpOpts.bw; refreshAlt(); }); // re-render restores colors when switching back
+        var gr = $('cadGridBtn'); if (gr) gr.addEventListener('click', function () { bpOpts.grid = !bpOpts.grid; bpDecorate(); });
+        [['cadLDims', 'dims'], ['cadLLabels', 'labels'], ['cadLFurn', 'furn'], ['cadLEp', 'ep']].forEach(function (t) {
+          var el = $(t[0]); if (el) el.addEventListener('click', function () { bpOpts.layers[t[1]] = !bpOpts.layers[t[1]]; bpDecorate(); });
+        });
+        var ms = $('cadMeasBtn');
+        if (ms) ms.addEventListener('click', function () {
+          bpOpts.measure = !bpOpts.measure; bpMeas = [];
+          var rd = $('cadRead'); if (rd) rd.textContent = bpOpts.measure ? 'Measure on: tap two points on the plan.' : '';
+          syncCadBar();
+        });
+        var dx = $('cadDxfBtn'); if (dx) dx.addEventListener('click', bpDXF);
+        var sv = $('cadSvgBtn'); if (sv) sv.addEventListener('click', bpSVG);
+        var holder = $('bpHolder');
+        if (holder) holder.addEventListener('click', function (e) {
+          if (!bpOpts.measure || !bpMetric) return;
+          var svg = e.target.closest('svg'); if (!svg || !svg.getScreenCTM) return;
+          var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+          var loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+          bpMeas.push({ x: loc.x, y: loc.y });
+          if (bpMeas.length > 2) bpMeas = [{ x: loc.x, y: loc.y }];
+          var old = svg.querySelector('.bp-meas'); if (old) old.remove();
+          var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('class', 'bp-meas');
+          var rd = $('cadRead');
+          if (bpMeas.length === 1) {
+            g.innerHTML = '<circle cx="' + loc.x + '" cy="' + loc.y + '" r="4" fill="#ff5d47"/>';
+            if (rd) rd.textContent = 'First point set \u2014 tap the second point.';
+          } else if (bpMeas.length === 2) {
+            var a = bpMeas[0], b2 = bpMeas[1];
+            var dFt = Math.hypot(b2.x - a.x, b2.y - a.y) / bpMetric.sc;
+            g.innerHTML = '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b2.x + '" y2="' + b2.y + '" stroke="#ff5d47" stroke-width="2.5"/><circle cx="' + a.x + '" cy="' + a.y + '" r="4" fill="#ff5d47"/><circle cx="' + b2.x + '" cy="' + b2.y + '" r="4" fill="#ff5d47"/><text x="' + ((a.x + b2.x) / 2) + '" y="' + ((a.y + b2.y) / 2 - 8) + '" font-size="14" font-weight="700" text-anchor="middle" fill="#ff5d47" font-family="Barlow, sans-serif">' + ftIn(dFt) + '</text>';
+            if (rd) rd.textContent = 'Distance: ' + ftIn(dFt) + ' (' + dFt.toFixed(2) + ' ft). Tap again to start a new measure.';
+          }
+          svg.appendChild(g);
+        });
+        syncCadBar();
+      })();
+
       /* ---------- ALT 3D (own small scene; barn scene untouched) ---------- */
       var aOK = false, aRen, aScene, aCam, aCtl, aGroup = null, aBg = 'day';
+      /* Views & Picture options for this viewer: season, dimension
+         overlay, X-ray walls, clean-background pictures, walkthrough.
+         Pure visuals — none of these touch prices or defaults. */
+      var aSeason = 'summer', aDims = false, aXray = false, aCleanBg = false;
+      var aGroundMesh = null, aWalkDir = null, aWalkLast = 0;
+      var A_SEASON_GROUND = { spring: '#7fa653', summer: '#6f9a4e', fall: '#96904c', snow: '#edf0f1' };
+      function applyAltSeason() {
+        document.querySelectorAll('[data-aseason]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-aseason') === aSeason); });
+        if (aGroundMesh) aGroundMesh.material.color.set(A_SEASON_GROUND[aSeason] || '#6f9a4e');
+        if (aOK && altViewMode === '3d') buildAlt3D(); // snow roof caps are part of the build
+      }
+      function aTextSprite(txt) {
+        var cv = document.createElement('canvas'); cv.width = 384; cv.height = 112;
+        var g = cv.getContext('2d');
+        g.fillStyle = 'rgba(250,250,248,0.94)';
+        var tw = Math.min(368, 30 + txt.length * 27);
+        g.beginPath(); g.roundRect((384 - tw) / 2, 18, tw, 76, 16); g.fill();
+        g.fillStyle = '#1d2126'; g.font = '700 44px Barlow, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(txt, 192, 58);
+        var tex = new THREE.CanvasTexture(cv);
+        var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+        sp.scale.set(11.5, 3.35, 1); sp.renderOrder = 20;
+        return sp;
+      }
+      function aDimLine(grp, x1, y1, z1, x2, y2, z2, label, lx, ly, lz) {
+        var geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x1, y1, z1), new THREE.Vector3(x2, y2, z2)]);
+        grp.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x22262b })));
+        if (label) { var s = aTextSprite(label); s.position.set(lx, ly, lz); grp.add(s); }
+      }
+      function aDimsBox(W, L, Hgt, y0, wLabel, lLabel, hLabel) {
+        var dg = new THREE.Group(); aGroup.add(dg);
+        var zF = L / 2 + 3.4, xS = W / 2 + 3.4;
+        aDimLine(dg, -W / 2, 0.15, zF, W / 2, 0.15, zF, wLabel, 0, 1.8, zF);
+        aDimLine(dg, xS, 0.15, -L / 2, xS, 0.15, L / 2, lLabel, xS, 1.8, 0);
+        aDimLine(dg, xS, y0, L / 2, xS, y0 + Hgt, L / 2, hLabel, xS, y0 + Hgt + 2, L / 2);
+        return dg;
+      }
+      /* Solar panels drawn on the +X slope of a roofPrism-style roof. */
+      function aSolarSlope(W, L, yBase, rise, n) {
+        if (n <= 0) return;
+        var a = W / 2, ang = Math.atan2(rise + 0.4, a + 1), len = Math.hypot(a + 1, rise + 0.4);
+        var cx = (a + 1) / 2, cy = yBase + rise / 2 + 0.15;
+        var dx = Math.cos(ang), dy = -Math.sin(ang);
+        var panM = aMat('#16283f', 0.35);
+        var cols = Math.max(1, Math.floor((L - 6) / 4.3)), placed = 0;
+        for (var rI = 0; rI < 3 && placed < n; rI++) {
+          var f = -0.62 + rI * 0.52;
+          var px = cx + dx * len * f / 2 + Math.sin(ang) * 0.32, py = cy + dy * len * f / 2 + Math.cos(ang) * 0.32;
+          for (var cI = 0; cI < cols && placed < n; cI++) {
+            var pz = cols === 1 ? 0 : -((cols - 1) * 4.3) / 2 + cI * 4.3;
+            var pm = new THREE.Mesh(new THREE.BoxGeometry(len * 0.3, 0.16, 3.9), panM);
+            pm.position.set(px, py, pz); pm.rotation.z = -ang; pm.castShadow = true; aGroup.add(pm); placed++;
+          }
+        }
+      }
+      function aSnowRoof(W, L, yBase, rise) {
+        var sm = aMat('#eef2f3', 0.95);
+        roofPrism(aGroup, W, L, yBase + 0.34, rise, sm, sm);
+      }
+      function aXrayMats(mats) { mats.forEach(function (m) { if (m) { m.transparent = true; m.opacity = 0.32; m.depthWrite = false; } }); }
       function aMat(hex, rough) { return new THREE.MeshStandardMaterial({ color: hex, roughness: rough == null ? 0.7 : rough, metalness: 0.05 }); }
       function aBox(parent, w, h, d, mat, x, y, z) { var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; }
       /* ---------- defined house siding ----------
@@ -5124,13 +5974,32 @@
         aScene.add(new THREE.HemisphereLight(0xd6ecff, 0x66784f, 1.0));
         var sun = new THREE.DirectionalLight(0xfff1da, 2.2); sun.position.set(60, 85, 40); sun.castShadow = true; aScene.add(sun);
         var ground = new THREE.Mesh(new THREE.CircleGeometry(420, 40), aMat('#6f9a4e', 1)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; aScene.add(ground);
+        aGroundMesh = ground;
         aCtl = new THREE.OrbitControls(aCam, aRen.domElement);
         aCtl.enableDamping = true; aCtl.maxPolarAngle = 1.52; aCtl.target.set(0, 6, 0);
         function rs() { var w = wrap.clientWidth, h = wrap.clientHeight; if (w > 0 && h > 0) { aRen.setSize(w, h); aCam.aspect = w / h; aCam.updateProjectionMatrix(); } }
         if (window.ResizeObserver) new ResizeObserver(rs).observe(wrap);
         window.addEventListener('resize', rs); rs();
         aOK = true;
-        (function tick() { requestAnimationFrame(tick); if (document.hidden || active === 'barn') return; try { aCtl.update(); aRen.render(aScene, aCam); } catch (e) {} })();
+        (function tick() { requestAnimationFrame(tick); if (document.hidden || active === 'barn') return; try {
+          if (aWalkDir && altViewMode === 'inside' && active === 'house') { // walkthrough: hold an arrow on the pad to walk
+            var now = performance.now(), dt = Math.min(0.05, (now - (aWalkLast || now)) / 1000); aWalkLast = now;
+            var fwd = new THREE.Vector3(); aCam.getWorldDirection(fwd); fwd.y = 0;
+            if (fwd.lengthSq() > 0.001) {
+              fwd.normalize();
+              var rgt = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0));
+              var mv = new THREE.Vector3();
+              if (aWalkDir === 'f') mv.add(fwd); else if (aWalkDir === 'b') mv.sub(fwd);
+              else if (aWalkDir === 'r') mv.add(rgt); else if (aWalkDir === 'l') mv.sub(rgt);
+              mv.normalize().multiplyScalar(7 * dt);
+              aCam.position.add(mv); aCtl.target.add(mv);
+              var mx = H.l / 2 - 1.6, mz = H.w / 2 - 1.6; // stop at the walls (plan length runs along X here)
+              aCam.position.x = Math.max(-mx, Math.min(mx, aCam.position.x));
+              aCam.position.z = Math.max(-mz, Math.min(mz, aCam.position.z));
+            }
+          }
+          aCtl.update(); aRen.render(aScene, aCam);
+        } catch (e) {} })();
         applyAltBg();
       }
       function applyAltBg() {
@@ -5179,12 +6048,15 @@
         function PX(fx) { return (fx - 0.5) * L; }
         function PZ(fy) { return (fy - 0.5) * W; }
         // ground slab; for floor 2 also the story-1 shell below and the floor slab
-        aBox(aGroup, L + 2, 0.5, W + 2, conc, 0, 0.25, 0);
-        if (F === 1) {
-          if (H.found === 'basement') aBox(aGroup, L + 0.4, 1.7, W + 0.4, conc, 0, 1.35, 0);
-        } else {
-          aBox(aGroup, L, wh - 0.6, W, body, 0, yExt + (wh - 0.6) / 2, 0);
-          aBox(aGroup, L + 0.4, 0.6, W + 0.4, conc, 0, baseY - 0.3, 0);
+        // (skipped in 'xray' mode — the exterior shell is already standing there)
+        if (mode !== 'xray') {
+          aBox(aGroup, L + 2, 0.5, W + 2, conc, 0, 0.25, 0);
+          if (F === 1) {
+            if (H.found === 'basement') aBox(aGroup, L + 0.4, 1.7, W + 0.4, conc, 0, 1.35, 0);
+          } else {
+            aBox(aGroup, L, wh - 0.6, W, body, 0, yExt + (wh - 0.6) / 2, 0);
+            aBox(aGroup, L + 0.4, 0.6, W + 0.4, conc, 0, baseY - 0.3, 0);
+          }
         }
         // per-room floor tints: wood tones for living / bedrooms, tile tones for kitchen / baths
         var deckM = aMat('#8a6b4a', 0.9), sunM = aMat('#cfd8d3', 0.6), shopM = aMat('#a9a9a4', 0.95);
@@ -5193,20 +6065,23 @@
           aBox(aGroup, Math.max(0.5, r.fw * L - 0.06), 0.07, Math.max(0.5, r.fh * W - 0.06), m, PX(r.fx + r.fw / 2), baseY + 0.035, PZ(r.fy + r.fh / 2));
         });
         // perimeter walls (front wall carries the front-door gap on floor 1; lifted off in cutaway)
+        // (skipped in 'xray' mode — the semi-transparent exterior shell stands in for them)
         var fd = null; lay.doors.forEach(function (dr) { if (dr.wall === 'front') fd = dr; });
         var backGaps = [];
         if (F === 1 && H.wing) backGaps.push({ c: PX(1 - H.wingL / H.l / 2), w: Math.min(9, H.wingL - 2), h: 7 }); // wide cased opening into the wing
-        wallRun(aGroup, 'x', -W / 2, -L / 2, L / 2, baseY, wh, wallM, backGaps, 0.45);
-        if (mode !== 'cutaway') wallRun(aGroup, 'x', W / 2, -L / 2, L / 2, baseY, wh, wallM, (F === 1 && fd) ? [{ c: PX(fd.fx) + 1.5, w: 3, h: 6.8 }] : [], 0.45);
-        wallRun(aGroup, 'z', -L / 2, -W / 2, W / 2, baseY, wh, wallM, [], 0.45);
-        wallRun(aGroup, 'z', L / 2, -W / 2, W / 2, baseY, wh, wallM, [], 0.45);
-        // rear wing: its own slab + three outer walls (the fourth side is the house back wall, opened above)
-        if (F === 1 && H.wing) {
-          var wx0 = PX(1 - H.wingL / H.l), wx1 = PX(1), wz1 = -W / 2 - H.wingW;
-          aBox(aGroup, H.wingL + 0.4, 0.5, H.wingW + 0.4, conc, (wx0 + wx1) / 2, baseY - 0.25, -W / 2 - H.wingW / 2);
-          wallRun(aGroup, 'x', wz1, wx0, wx1, baseY, wh, wallM, [], 0.45);
-          wallRun(aGroup, 'z', wx0, wz1, -W / 2, baseY, wh, wallM, [], 0.45);
-          wallRun(aGroup, 'z', wx1, wz1, -W / 2, baseY, wh, wallM, [], 0.45);
+        if (mode !== 'xray') {
+          wallRun(aGroup, 'x', -W / 2, -L / 2, L / 2, baseY, wh, wallM, backGaps, 0.45);
+          if (mode !== 'cutaway') wallRun(aGroup, 'x', W / 2, -L / 2, L / 2, baseY, wh, wallM, (F === 1 && fd) ? [{ c: PX(fd.fx) + 1.5, w: 3, h: 6.8 }] : [], 0.45);
+          wallRun(aGroup, 'z', -L / 2, -W / 2, W / 2, baseY, wh, wallM, [], 0.45);
+          wallRun(aGroup, 'z', L / 2, -W / 2, W / 2, baseY, wh, wallM, [], 0.45);
+          // rear wing: its own slab + three outer walls (the fourth side is the house back wall, opened above)
+          if (F === 1 && H.wing) {
+            var wx0 = PX(1 - H.wingL / H.l), wx1 = PX(1), wz1 = -W / 2 - H.wingW;
+            aBox(aGroup, H.wingL + 0.4, 0.5, H.wingW + 0.4, conc, (wx0 + wx1) / 2, baseY - 0.25, -W / 2 - H.wingW / 2);
+            wallRun(aGroup, 'x', wz1, wx0, wx1, baseY, wh, wallM, [], 0.45);
+            wallRun(aGroup, 'z', wx0, wz1, -W / 2, baseY, wh, wallM, [], 0.45);
+            wallRun(aGroup, 'z', wx1, wz1, -W / 2, baseY, wh, wallM, [], 0.45);
+          }
         }
         // window panes on the inside faces of the back and end walls
         var nw = Math.max(2, Math.round(L / 9)), wi;
@@ -5315,6 +6190,8 @@
           }
         });
         // camera: inside sits in the front rooms looking across; cutaway opens the front and looks in
+        // (xray keeps the exterior camera the 3D view already set)
+        if (mode === 'xray') { aCtl.minDistance = 8; return; }
         if (mode === 'inside') {
           if (F === 1) { aCam.position.set(PX(0.50), baseY + 5.3, PZ(0.93)); aCtl.target.set(PX(0.10), baseY + 4.4, PZ(0.50)); }
           else { aCam.position.set(PX(0.47), baseY + 5.3, PZ(0.94)); aCtl.target.set(PX(0.15), baseY + 4.4, PZ(0.30)); }
@@ -5590,6 +6467,28 @@
           }
           // driveway — runs to the side garage doors when a 1-story house has one
           var drv = new THREE.Mesh(new THREE.PlaneGeometry(garSide3D ? Math.min(Math.max(H.garageW, 12), 28) : 12, 26), aMat('#9aa0a3', 1)); drv.rotation.x = -Math.PI / 2; drv.position.set(garSide3D ? garSide3D.gx : 0, 0.04, garSide3D ? garSide3D.gz + H.garageD / 2 + 13 : H.l / 2 + 16); drv.receiveShadow = true; aGroup.add(drv);
+          /* ----- House Systems, drawn (condenser / generator / EV charger / solar) ----- */
+          if (H.hvacAC !== 'none' || H.heat === 'pump') { // outdoor unit beside the house: AC condenser, heat-pump unit, or the mini-split outdoor unit
+            var slim = H.hvacAC === 'splits';
+            aBox(aGroup, slim ? 1.3 : 3, slim ? 2.6 : 2.2, 3, aMat('#b9bfc4', 0.4), H.w / 2 + 1.8, y0 + (slim ? 1.3 : 1.1), -H.l * 0.22);
+            if (!slim) { var fan = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.18, 20), dark); fan.position.set(H.w / 2 + 1.8, y0 + 2.3, -H.l * 0.22); fan.castShadow = true; aGroup.add(fan); }
+            aBox(aGroup, 3.6, 0.25, 3.6, conc, H.w / 2 + 1.8, 0.32, -H.l * 0.22);
+          }
+          if (H.generator === 'full') { // standby generator on its pad, other side of the house
+            aBox(aGroup, 4.6, 0.25, 3.2, conc, -(H.w / 2 + 2.6), 0.32, H.l * 0.2);
+            aBox(aGroup, 3.9, 2.1, 2.3, aMat('#5d6660', 0.5), -(H.w / 2 + 2.6), y0 + 1.05, H.l * 0.2);
+            aBox(aGroup, 3.9, 0.3, 2.3, dark, -(H.w / 2 + 2.6), y0 + 2.25, H.l * 0.2);
+          } else if (H.generator === 'hookup') { // just the inlet box on the wall
+            aBox(aGroup, 0.35, 1.1, 1.1, dark, -(H.w / 2 + 0.2), y0 + 3.2, H.l * 0.2);
+          }
+          if (H.evCharger && H.garage > 0) { // wall charger on the garage front wall, by the door
+            if (garSide3D) aBox(aGroup, 0.9, 1.3, 0.4, dark, garSide3D.gx + H.garageW / 2 - 2.2, y0 + 3.4, garSide3D.gz + H.garageD / 2 + 0.3);
+            else aBox(aGroup, 0.9, 1.3, 0.4, dark, H.garageW / 2 - 2.2, y0 + 3.4, -H.l / 2 - 1 + 0.3);
+          }
+          if (!isL && H.roofStyle !== 'hip') aSolarSlope(H.w, H.l, y0 + wallH, rise, houseSolar());
+          if (aSeason === 'snow' && !isL && H.roofStyle !== 'hip') aSnowRoof(H.w, H.l, y0 + wallH, rise);
+          if (aDims) aDimsBox(H.w, H.l, wallH, y0, H.w + ' ft wide', H.l + ' ft long', (9 * H.stories) + ' ft walls');
+          if (aXray) { aXrayMats([sidMat, roofM]); buildHouseInterior('xray'); }
           aCam.position.set(H.l * 0.95 + 18, 24, H.l * 0.95 + 18); aCtl.target.set(0, 7, 0);
         } else if (active === 'garage') {
           var gb = aMat(G.color, 0.55), gr = aMat('#33373b', 0.5);
@@ -5604,6 +6503,11 @@
           var doorFt = parseFloat(G.doorSize.split('x')[0]) || 9;
           var dw = Math.max(5, Math.min(doorFt * 0.88, (G.w - 3) / G.doors - 1.6));
           for (var gi = 0; gi < G.doors; gi++) { var gx2 = G.doors === 1 ? 0 : (gi - (G.doors - 1) / 2) * (dw + 1.8); aBox(aGroup, dw, 6.6, 0.18, aMat('#d8dcde', 0.5), gx2, 0.5 + 3.3, G.l / 2 + 0.07); aBox(aGroup, dw + 0.5, 0.35, 0.2, trim, gx2, 0.5 + 6.75, G.l / 2 + 0.07); }
+          var gRise = (G.w / 2) * 0.33 * (G.roof === 'gambrel' ? 1.3 : 1);
+          aSolarSlope(G.w, G.l, 0.5 + G.h, gRise, solarCount(G.w * G.l * 1.3, G.solar));
+          if (aSeason === 'snow') aSnowRoof(G.w, G.l, 0.5 + G.h, gRise);
+          if (aDims) aDimsBox(G.w, G.l, G.h, 0.5, G.w + ' ft wide', G.l + ' ft long', G.h + ' ft walls');
+          if (aXray) aXrayMats([gb, gr]);
           aCam.position.set(G.l + 16, 18, G.l + 16); aCtl.target.set(0, 5, 0);
         } else if (active === 'shed') {
           var sb = aMat(S.color, 0.7), sr = aMat(S.roof === 'metal' ? '#54595e' : '#3a3f44', 0.6);
@@ -5616,6 +6520,9 @@
             aBox(aGroup, S.leanW, 5.2, S.leanL, sb, S.w / 2 + S.leanW / 2 - 0.15, 0.3 + 2.6, 0);
             var slr = aBox(aGroup, S.leanW + 1.4, 0.2, S.leanL + 1, sr, S.w / 2 + S.leanW / 2 - 0.15, 0.3 + 5.9, 0); slr.rotation.z = -0.15;
           }
+          if (aSeason === 'snow') aSnowRoof(S.w, S.l, 7.3, 2.6);
+          if (aDims) aDimsBox(S.w, S.l, 7, 0.3, S.w + ' ft wide', S.l + ' ft long', '7 ft walls');
+          if (aXray) aXrayMats([sb, sr]);
           aCam.position.set(S.l + 12, 12, S.l + 12); aCtl.target.set(0, 4, 0);
         } else if (active === 'carport') {
           var cm = aMat(C.color, 0.45), post = aMat('#8a6b4a', 0.85);
@@ -5630,6 +6537,9 @@
             aBox(aGroup, stw, C.h * 0.82, C.storeL, cm, 0, C.h * 0.41 + 0.15, -C.l / 2 + C.storeL / 2 + 0.3);
             aBox(aGroup, 3, C.h * 0.6, 0.16, dark, 0, C.h * 0.3 + 0.15, -C.l / 2 + C.storeL + 0.38);
           }
+          if (aSeason === 'snow') { if (C.style === 'gable') aSnowRoof(C.w, C.l, C.h, 2.8); else { var snw = aBox(aGroup, C.w + 2.4, 0.2, C.l + 1.6, aMat('#eef2f3', 0.95), 0, C.h + 0.85, 0); snw.rotation.z = C.style === 'attached' ? 0.1 : 0.06; } }
+          if (aDims) aDimsBox(C.w, C.l, C.h, 0, C.w + ' ft wide', C.l + ' ft long', C.h + ' ft posts');
+          if (aXray) aXrayMats([cm]);
           aCam.position.set(C.l + 15, 15, C.l + 15); aCtl.target.set(0, 5, 0);
         } else if (active === 'barndo') {
           var bb = aMat(B.color, 0.5), br = aMat('#33373b', 0.45);
@@ -5641,15 +6551,21 @@
           aBox(aGroup, 3, 6.8, 0.18, dark, -B.w / 4, 0.5 + 3.4, B.l / 2 + 0.07);
           for (var bj = 0; bj < 4; bj++) aBox(aGroup, 2.8, 3, 0.15, glass, -B.w / 2 + 5 + bj * 6.5, 0.5 + 6.4, B.l / 2 + 0.06);
           if (B.porch !== 'none') { aBox(aGroup, B.w * 0.7, 0.3, 7, aMat('#8a6b4a', 0.85), 0, 0.9, B.l / 2 + 3.5); var bpr = aBox(aGroup, B.w * 0.7 + 1, 0.24, 8, br, 0, 8.6, B.l / 2 + 3.5); bpr.rotation.x = 0.18; }
+          var bRise = (B.w / 2) * 0.33;
+          aSolarSlope(B.w, B.l, 13.5, bRise, solarCount(B.w * B.l * 1.25, B.solar));
+          if (aSeason === 'snow') aSnowRoof(B.w, B.l, 13.5, bRise);
+          if (aDims) aDimsBox(B.w, B.l, 13, 0.5, B.w + ' ft wide', B.l + ' ft long', '13 ft walls');
+          if (aXray) aXrayMats([bb, br]);
           aCam.position.set(B.l * 0.8 + 16, 24, B.l * 0.8 + 16); aCtl.target.set(0, 7, 0);
         }
       }
 
       /* ---------- BUILD STEPS (generated, with computed numbers) ---------- */
       function stepHTML(n, title, bullets, yours) {
+        var engNote = (n === 1 && window.BFPro && BFPro.engineered) ? '<div class="yours"><b>Engineered package on</b> With the Engineered drawings &amp; permits package (in the Price Sheets), this step starts from stamped engineered plans, and your permit fees are covered by the package allowance.</div>' : '';
         return '<details class="step"><summary><span class="stepnum">' + n + '</span><span class="steptitle">' + esc(title) + '</span><span class="chev">&#9662;</span></summary><div class="step-body"><ul>'
           + bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>'
-          + (yours ? '<div class="yours"><b>For your build</b>' + yours + '</div>' : '') + '</div></details>';
+          + (yours ? '<div class="yours"><b>For your build</b>' + yours + '</div>' : '') + engNote + '</div></details>';
       }
       function renderSteps() {
         var d = houseDerived();
@@ -5715,8 +6631,20 @@
 
       /* ---------- refresh + switching ---------- */
       var altViewMode = '3d';
+      function proFootprint() { // footprint incl. pieces, for the site prep package
+        if (active === 'house') { var d = houseDerived(); return d.foot + garageSq(); }
+        if (active === 'garage') return G.w * G.l + (G.bump === 'on' ? G.bumpW * G.bumpL : 0);
+        if (active === 'shed') return S.w * S.l + (S.lean === 'on' ? S.leanW * S.leanL : 0);
+        if (active === 'carport') return C.w * C.l;
+        return B.w * B.l;
+      }
       function currentRes() {
-        return active === 'house' ? housePrice() : active === 'garage' ? garagePrice() : active === 'shed' ? shedPrice() : active === 'carport' ? carportPrice() : barndoPrice();
+        var r = active === 'house' ? housePrice() : active === 'garage' ? garagePrice() : active === 'shed' ? shedPrice() : active === 'carport' ? carportPrice() : barndoPrice();
+        if (window.BFPro && (BFPro.engineered || BFPro.sitePrep)) { // Builder Tools lines ride on every structure's sheets
+          if (BFPro.engineered) { var eT = BFProTier(r.sqft); r.lines.push(L('Engineered drawings & permits package \u2014 stamped plans + permit fee allowance', 'flat, ' + eT.name + ' tier', eT.mat, eT.lab)); r.materials += eT.mat; r.built += eT.mat + eT.lab; }
+          if (BFPro.sitePrep) { var fp = proFootprint(); r.lines.push(L('Site prep package \u2014 clearing, grading & gravel pad under the building', fmt(fp) + ' sq ft of footprint', fp * BFProSitePrep.mat, fp * BFProSitePrep.lab)); r.materials += fp * BFProSitePrep.mat; r.built += fp * (BFProSitePrep.mat + BFProSitePrep.lab); }
+        }
+        return r;
       }
       function currentSpec() {
         return active === 'house' ? houseSpec() : active === 'garage' ? garageSpec() : active === 'shed' ? shedSpec() : active === 'carport' ? carportSpec() : barndoSpec();
@@ -5729,8 +6657,12 @@
         $('aFloorWrap').style.display = (isHouse && H.stories === 2 && interior) ? '' : 'none';
         document.querySelectorAll('[data-afloor]').forEach(function (b) { b.classList.toggle('on', parseInt(b.getAttribute('data-afloor'), 10) === aFloor); });
         var hint = document.querySelector('#altCanvasWrap .gl-hint');
-        if (hint) hint.innerHTML = altViewMode === 'inside' ? 'Inside the house &middot; drag to look around &middot; pinch or scroll to zoom'
+        if (hint) hint.innerHTML = altViewMode === 'inside' ? 'Inside the house &middot; drag to look around &middot; hold the arrows to walk'
           : altViewMode === 'cutaway' ? 'Cutaway &middot; roof &amp; front wall lifted &middot; drag to spin' : 'Drag to spin &middot; pinch or scroll to zoom';
+        var wp = $('aWalkPad');
+        if (wp) wp.classList.toggle('show', altViewMode === 'inside');
+        var cb = $('cadBar');
+        if (cb) cb.style.display = (altViewMode === 'bp1' || altViewMode === 'bp2') ? '' : 'none';
       }
       function refreshAlt() {
         if (active === 'barn') return;
@@ -5750,7 +6682,7 @@
         renderPrice(currentRes());
         renderSteps();
         $('bp2Btn').style.display = (active === 'house' && H.stories === 2) ? '' : 'none';
-        if (altViewMode === 'bp1' || altViewMode === 'bp2') $('bpHolder').innerHTML = active === 'house' ? housePlan(altViewMode === 'bp2' ? 2 : 1) : simplePlan(active);
+        if (altViewMode === 'bp1' || altViewMode === 'bp2') { $('bpHolder').innerHTML = active === 'house' ? housePlan(altViewMode === 'bp2' ? 2 : 1) : simplePlan(active); bpDecorate(); }
         else buildAlt3D();
         syncAltBar();
         syncAltPieces();
@@ -5763,7 +6695,7 @@
         var isBp = v === 'bp1' || v === 'bp2';
         $('altCanvasWrap').style.display = isBp ? 'none' : '';
         $('bpHolder').style.display = isBp ? '' : 'none';
-        if (isBp) $('bpHolder').innerHTML = active === 'house' ? housePlan(v === 'bp2' ? 2 : 1) : simplePlan(active);
+        if (isBp) { $('bpHolder').innerHTML = active === 'house' ? housePlan(v === 'bp2' ? 2 : 1) : simplePlan(active); bpDecorate(); }
         else buildAlt3D();
         syncAltBar();
       }
@@ -5808,6 +6740,51 @@
       document.querySelectorAll('[data-aview]').forEach(function (b) { b.addEventListener('click', function () { setAltView(b.getAttribute('data-aview')); }); });
       document.querySelectorAll('[data-afloor]').forEach(function (b) { b.addEventListener('click', function () { aFloor = parseInt(b.getAttribute('data-afloor'), 10); if (altViewMode === 'inside' || altViewMode === 'cutaway') buildAlt3D(); syncAltBar(); }); });
       document.querySelectorAll('[data-abg]').forEach(function (b) { b.addEventListener('click', function () { aBg = b.getAttribute('data-abg'); applyAltBg(); if (altViewMode !== 'bp1' && altViewMode !== 'bp2') buildAlt3D(); }); });
+      /* ---------- Views & Picture wiring for this viewer ---------- */
+      document.querySelectorAll('[data-aseason]').forEach(function (b) { b.addEventListener('click', function () { aSeason = b.getAttribute('data-aseason'); applyAltSeason(); }); });
+      (function () {
+        var sb = $('aSpinBtn');
+        if (sb) {
+          var syncSpin = function () { sb.classList.toggle('on', !!(aCtl && aCtl.autoRotate)); sb.textContent = 'Auto-spin: ' + (aCtl && aCtl.autoRotate ? 'On' : 'Off'); };
+          sb.addEventListener('click', function () { if (!aOK) return; aCtl.autoRotate = !aCtl.autoRotate; syncSpin(); });
+          document.addEventListener('pointerdown', function (e) { if (aCtl && aCtl.autoRotate && aRen && aRen.domElement.contains(e.target)) { aCtl.autoRotate = false; syncSpin(); } });
+        }
+        function tog(id, get, set) {
+          var b = $(id); if (!b) return;
+          b.addEventListener('click', function () {
+            var v = !get(); set(v);
+            b.classList.toggle('on', v);
+            b.textContent = b.textContent.replace(/: (On|Off)/, ': ' + (v ? 'On' : 'Off'));
+          });
+        }
+        tog('aDimsBtn', function () { return aDims; }, function (v) { aDims = v; if (altViewMode === '3d') buildAlt3D(); });
+        tog('aXrayBtn', function () { return aXray; }, function (v) { aXray = v; if (altViewMode === '3d') buildAlt3D(); });
+        tog('aCleanBgBtn', function () { return aCleanBg; }, function (v) { aCleanBg = v; });
+        var pad = $('aWalkPad');
+        if (pad) {
+          function stepOnce(dir) {
+            if (altViewMode !== 'inside' || !aOK) return;
+            var fwd = new THREE.Vector3(); aCam.getWorldDirection(fwd); fwd.y = 0;
+            if (fwd.lengthSq() < 0.001) return;
+            fwd.normalize();
+            var rgt = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0));
+            var mv = new THREE.Vector3();
+            if (dir === 'f') mv.add(fwd); else if (dir === 'b') mv.sub(fwd);
+            else if (dir === 'r') mv.add(rgt); else if (dir === 'l') mv.sub(rgt);
+            mv.normalize().multiplyScalar(1.6);
+            aCam.position.add(mv); aCtl.target.add(mv);
+            var mx = H.l / 2 - 1.6, mz = H.w / 2 - 1.6;
+            aCam.position.x = Math.max(-mx, Math.min(mx, aCam.position.x));
+            aCam.position.z = Math.max(-mz, Math.min(mz, aCam.position.z));
+          }
+          pad.querySelectorAll('[data-awalk]').forEach(function (btn) {
+            var dir = btn.getAttribute('data-awalk');
+            btn.addEventListener('pointerdown', function (e) { e.preventDefault(); aWalkDir = dir; aWalkLast = performance.now(); });
+            ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { btn.addEventListener(ev, function () { if (aWalkDir === dir) aWalkDir = null; }); });
+            btn.addEventListener('click', function () { stepOnce(dir); });
+          });
+        }
+      })();
 
       /* ---------- house controls ---------- */
       HOUSE_COLORS.forEach(function (c) {
@@ -5837,6 +6814,12 @@
       $('hlYard').addEventListener('change', function () { H.yard = $('hlYard').value === 'on'; refreshAlt(); });
       bindSel('hGarage', H, 'garage', true); bindSel('hGarageSide', H, 'garageSide'); bindSel('hFinish', H, 'finish'); bindSel('hKitchen', H, 'kitchen'); bindSel('hHeat', H, 'heat');
       bindSel('gH', G, 'h', true); bindSel('gDoorSize', G, 'doorSize'); bindSel('gRoof', G, 'roof'); bindSel('gColor', G, 'color'); bindSel('gSlab', G, 'slab'); bindSel('gElec', G, 'elec');
+      bindSel('gSolar', G, 'solar');
+      bindSel('hsAC', H, 'hvacAC'); bindSel('hsWaterHeater', H, 'waterHeater'); bindSel('hsWaterSewer', H, 'waterSewer');
+      bindSel('hsElecService', H, 'elecService', true); bindSel('hsFlooring', H, 'flooring'); bindSel('hsGenerator', H, 'generator'); bindSel('hsSolar', H, 'solar');
+      $('hsEV').addEventListener('change', function () { H.evCharger = $('hsEV').value === 'on'; refreshAlt(); });
+      bindSel('bdSolar', B, 'solar'); bindSel('bdAC', B, 'hvacAC'); bindSel('bdWaterHeater', B, 'waterHeater'); bindSel('bdWaterSewer', B, 'waterSewer');
+      $('bdLift').addEventListener('change', function () { B.lift = $('bdLift').value === 'on'; refreshAlt(); });
       bindSel('sDoor', S, 'door'); bindSel('sRamp', S, 'ramp'); bindSel('sLoft', S, 'loft'); bindSel('sRoof', S, 'roof'); bindSel('sColor', S, 'color'); bindSel('sBase', S, 'base');
       bindSel('cH', C, 'h', true); bindSel('cStyle', C, 'style'); bindSel('cRoofMat', C, 'roofMat'); bindSel('cColor', C, 'color'); bindSel('cPad', C, 'pad'); bindSel('cSides', C, 'sides', true);
       bindSel('bBaths', B, 'baths', true); bindSel('bFinish', B, 'finish'); bindSel('bColor', B, 'color'); bindSel('bPorch', B, 'porch');
@@ -5938,6 +6921,8 @@
         out.push('', 'LABOR ADD-ONS');
         res.lines.forEach(function (ln) { if (ln.lab > 0) out.push('- ' + ln.label + ' \u2014 labor: ' + money(ln.lab)); });
         out.push('MATERIAL WITH LABOR PRICING SHEET TOTAL: ' + money(res.built));
+        var mkS = (window.BFPro && BFPro.markup) || 0;
+        if (mkS > 0) out.push('', 'CUSTOMER PRICE (with ' + mkS + '% builder markup)', 'Materials: ' + money(res.materials * (1 + mkS / 100)) + '  \u00B7  With labor: ' + money(res.built * (1 + mkS / 100)));
         out.push('', 'Ballpark estimates only, based on general published 2026 U.S. price ranges. Not a quote.');
         if (active === 'house') out.push('', 'BLUEPRINT: Floor 1 and ' + (H.stories === 2 ? 'Floor 2 plans are' : 'the floor plan is') + ' in the Blueprint view of the builder.');
         return out.join('\n');
@@ -5951,8 +6936,11 @@
           $('sumSpec').innerHTML = currentSpec().map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('');
           var html = res.lines.map(function (ln) { return '<tr><td>' + esc(ln.label) + '<span class="qty">' + esc(ln.qty) + '</span></td><td class="amt">' + money(ln.mat) + '</td></tr>'; }).join('');
           html += '<tr class="subtotal"><td>Material Pricing Sheet \u2014 total</td><td class="amt">' + money(res.materials) + '</td></tr>';
+          var mkO = (window.BFPro && BFPro.markup) || 0;
+          if (mkO > 0) html += '<tr><td><b>Customer price (with ' + mkO + '% markup)</b></td><td class="amt">' + money(res.materials * (1 + mkO / 100)) + '</td></tr>';
           res.lines.forEach(function (ln) { if (ln.lab > 0) html += '<tr><td>' + esc(ln.label) + ' \u2014 labor</td><td class="amt">' + money(ln.lab) + '</td></tr>'; });
           html += '<tr class="grand"><td>Material with Labor Pricing Sheet \u2014 total</td><td class="amt">' + money(res.built) + '</td></tr>';
+          if (mkO > 0) html += '<tr><td><b>Customer price (with ' + mkO + '% markup)</b></td><td class="amt">' + money(res.built * (1 + mkO / 100)) + '</td></tr>';
           $('sumPrice').innerHTML = html;
           $('sumDate').textContent = 'Designed ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
           $('copyMsg').textContent = '';
@@ -5999,7 +6987,9 @@
           ['hStories', H, 'stories'], ['hBaths', H, 'baths'], ['hRoofStyle', H, 'roofStyle'], ['hPitch', H, 'pitch'], ['hRoofMat', H, 'roofMat'],
           ['hSiding', H, 'siding'], ['hFound', H, 'found'], ['hPorch', H, 'porch'], ['hGarage', H, 'garage'], ['hGarageSide', H, 'garageSide'], ['hFinish', H, 'finish'], ['hKitchen', H, 'kitchen'], ['hHeat', H, 'heat'],
           ['hlPorchStyle', H, 'porchStyle'], ['hlDeck', H, 'deck'], ['hlChimney', H, 'chimney'], ['hlDoorType', H, 'doorType'], ['hlDoorColor', H, 'doorColor'], ['hlGarageDoorStyle', H, 'garageDoorStyle'],
-          ['gH', G, 'h'], ['gDoorSize', G, 'doorSize'], ['gRoof', G, 'roof'], ['gColor', G, 'color'], ['gSlab', G, 'slab'], ['gElec', G, 'elec'], ['gBump', G, 'bump'],
+          ['gH', G, 'h'], ['gDoorSize', G, 'doorSize'], ['gRoof', G, 'roof'], ['gColor', G, 'color'], ['gSlab', G, 'slab'], ['gElec', G, 'elec'], ['gBump', G, 'bump'], ['gSolar', G, 'solar'],
+          ['hsAC', H, 'hvacAC'], ['hsWaterHeater', H, 'waterHeater'], ['hsWaterSewer', H, 'waterSewer'], ['hsElecService', H, 'elecService'], ['hsFlooring', H, 'flooring'], ['hsGenerator', H, 'generator'], ['hsSolar', H, 'solar'],
+          ['bdSolar', B, 'solar'], ['bdAC', B, 'hvacAC'], ['bdWaterHeater', B, 'waterHeater'], ['bdWaterSewer', B, 'waterSewer'],
           ['sDoor', S, 'door'], ['sRamp', S, 'ramp'], ['sLoft', S, 'loft'], ['sRoof', S, 'roof'], ['sColor', S, 'color'], ['sBase', S, 'base'], ['sLean', S, 'lean'],
           ['cH', C, 'h'], ['cStyle', C, 'style'], ['cRoofMat', C, 'roofMat'], ['cColor', C, 'color'], ['cPad', C, 'pad'], ['cSides', C, 'sides'], ['cStore', C, 'store'],
           ['bBaths', B, 'baths'], ['bFinish', B, 'finish'], ['bColor', B, 'color'], ['bPorch', B, 'porch']
@@ -6008,6 +6998,8 @@
         var wu = $('hWingUse'); if (wu) wu.value = H.wing ? H.wingUse : 'none';
         var hg = $('hGuest'); if (hg) hg.value = H.guest ? 'on' : 'off';
         var hs2 = $('hlShutters'); if (hs2) hs2.value = H.shutters ? 'on' : 'off';
+        var hev = $('hsEV'); if (hev) hev.value = H.evCharger ? 'on' : 'off';
+        var blf = $('bdLift'); if (blf) blf.value = B.lift ? 'on' : 'off';
         var hy2 = $('hlYard'); if (hy2) hy2.value = H.yard ? 'on' : 'off';
         [['data-hstep', H], ['data-gstep', G], ['data-sstep', S], ['data-bstep', B]].forEach(function (grp) {
           document.querySelectorAll('[' + grp[0] + ']').forEach(function (st) {
@@ -6036,6 +7028,13 @@
           if (name === active) refreshAlt();
         },
         syncUI: syncAltUI,
+        refresh: function () { refreshAlt(); },
+        solarPanels: function (name) {
+          if (name === 'house') return houseSolar();
+          if (name === 'garage') return solarCount(G.w * G.l * 1.3, G.solar);
+          if (name === 'barndo') return solarCount(B.w * B.l * 1.25, B.solar);
+          return 0;
+        },
         viewMode: function () { return altViewMode; },
         snapshot: function (cb) {
           var isBp = altViewMode === 'bp1' || altViewMode === 'bp2';
@@ -6064,14 +7063,54 @@
             var oldPR = aRen.getPixelRatio();
             var pr = aRen.domElement.width >= 1400 ? oldPR : 2; // crisp on phones, no giant renders on desktop
             aRen.setPixelRatio(pr);
-            aRen.render(aScene, aCam);
+            captureAlt(function () { aRen.render(aScene, aCam); });
             var url = aRen.domElement.toDataURL('image/png');
             aRen.setPixelRatio(oldPR);
             aRen.render(aScene, aCam);
             cb(url);
           } catch (e) { cb(null); }
+        },
+        photoPack: function (cb) { // front / side / back / top of the current 3D model
+          if (!aOK || !aRen || altViewMode !== '3d') { cb([]); return; }
+          try {
+            var dims = active === 'house' ? [H.w, H.l, 9 * H.stories] : active === 'garage' ? [G.w, G.l, G.h] : active === 'shed' ? [S.w, S.l, 7] : active === 'carport' ? [C.w, C.l, C.h] : [B.w, B.l, 13];
+            var dist = Math.max(dims[0], dims[1]) * 1.12 + dims[2] * 1.7 + 26;
+            var ty = dims[2] * 0.45 + 1;
+            var angles = [
+              { name: 'front', p: [0, dims[2] * 0.8 + 3, dist] },
+              { name: 'side', p: [dist, dims[2] * 0.8 + 3, 0] },
+              { name: 'back', p: [0, dims[2] * 0.8 + 3, -dist] },
+              { name: 'top', p: [0.01, dist * 1.35, 0.01] }
+            ];
+            var keepP = aCam.position.clone(), keepT = aCtl.target.clone();
+            var out = [];
+            var oldPR = aRen.getPixelRatio();
+            var pr2 = aRen.domElement.width >= 1400 ? oldPR : 2;
+            aRen.setPixelRatio(pr2);
+            angles.forEach(function (an) {
+              aCam.position.set(an.p[0], an.p[1], an.p[2]);
+              aCtl.target.set(0, ty, 0);
+              aCtl.update();
+              captureAlt(function () { aRen.render(aScene, aCam); });
+              out.push({ name: an.name, url: aRen.domElement.toDataURL('image/png') });
+            });
+            aRen.setPixelRatio(oldPR);
+            aCam.position.copy(keepP); aCtl.target.copy(keepT);
+            aRen.render(aScene, aCam);
+            cb(out);
+          } catch (e) { cb([]); }
         }
       };
+      function captureAlt(renderFn) { // one render with the ground hidden, if Clean background is on
+        if (!aCleanBg) { renderFn(); return; }
+        var oldBg = aScene.background;
+        aScene.background = new THREE.Color(0xf2f3f4);
+        if (aGroundMesh) aGroundMesh.visible = false;
+        try { renderFn(); } finally {
+          aScene.background = oldBg;
+          if (aGroundMesh) aGroundMesh.visible = true;
+        }
+      }
     })();
     </script>
 
@@ -6345,6 +7384,14 @@
         if (s.overhang > 0 && s.soffit !== 'none') put(o, 'Finishing', 'Soffit panels, ' + s.soffit, fmt(2 * s.length) + ' lin ft');
         if (s.cupola > 0) put(o, 'Finishing', 'Cupola, ' + s.cupola + ' in', '1 cupola' + (s.weathervane !== 'none' ? ' + weathervane' : ''));
         put(o, 'Finishing', 'Screws & fasteners for roof + wall panels', '\u2248 ' + fmt(Math.round((d.roofArea + d.wallArea) / 100) * 100) + ' screws');
+        /* Pro Shop + Builder Tools */
+        var nPanM = BFBarn.solarPanels ? BFBarn.solarPanels() : 0;
+        if (nPanM > 0) { put(o, 'Roofing', 'Solar panels with racking + shared inverter', nPanM + ' panels'); put(o, 'Interior', 'Solar wiring, disconnect + inverter hookup', '1 lot'); }
+        if (s.carLift) {
+          put(o, 'Foundation', 'Extra concrete for the 6 in lift pad, 12 \u00D7 20 ft', '\u2248 ' + concYds(12 * 20, 2).toFixed(1) + ' cu yd over the standard slab');
+          put(o, 'Interior', 'Shop air line kit \u2014 pipe, fittings, drops + hose reel', '1 lot');
+        }
+        if (window.BFPro && BFPro.sitePrep) put(o, 'Foundation', 'Gravel for the site prep pad under the building', '\u2248 ' + fmt(gravelTons(d.sqft)) + ' tons');
         return o;
       }
 
@@ -6402,6 +7449,19 @@
         put(o, 'Finishing', 'Flooring (' + H.finish + ' level)', '\u2248 ' + fmt(living) + ' sq ft (includes ~10% extra)');
         put(o, 'Finishing', 'Paint, walls + ceilings, 2 coats', '\u2248 ' + Math.ceil(living * 2.6 / 350 * 2) + ' gallons');
         put(o, 'Finishing', 'Baseboard + door/window trim', '\u2248 ' + fmt(perim * 1.2) + ' lin ft');
+        /* House Systems */
+        if (H.hvacAC === 'central') put(o, 'Interior', 'Central AC set \u2014 condenser, coil, lineset, pad', '1 set');
+        if (H.hvacAC === 'splits') put(o, 'Interior', 'Mini-split set \u2014 outdoor unit + indoor heads', '1 set');
+        if (H.waterHeater === 'tankless') put(o, 'Interior', 'Tankless water heater + vent kit', '1 unit');
+        if (H.waterSewer === 'wellseptic') { put(o, 'Foundation', 'Well \u2014 drilled well, pump + pressure tank', '1 well'); put(o, 'Foundation', 'Septic system \u2014 tank + drain field', '1 system'); }
+        if (H.elecService === 400) put(o, 'Interior', '400 amp service \u2014 panel + meter base', '1 set');
+        if (H.evCharger && H.garage > 0) put(o, 'Interior', 'EV wall charger + circuit wire', '1 charger');
+        if (H.generator === 'full') put(o, 'Finishing', 'Standby generator + transfer switch, on a pad', '1 unit');
+        if (H.generator === 'hookup') put(o, 'Interior', 'Generator hookup \u2014 transfer switch + inlet box', '1 set');
+        if (H.flooring !== 'standard') put(o, 'Finishing', 'Flooring upgrade material over the standard', fmt(living) + ' sq ft of living space');
+        var hPanM = BFAlt.solarPanels ? BFAlt.solarPanels('house') : 0;
+        if (hPanM > 0) put(o, 'Roofing', 'Solar panels with racking + shared inverter', hPanM + ' panels');
+        if (window.BFPro && BFPro.sitePrep) put(o, 'Foundation', 'Gravel for the site prep pad under the building', '\u2248 ' + fmt(gravelTons(foot)) + ' tons');
         return o;
       }
 
@@ -6419,6 +7479,8 @@
         if (G.elec !== 'none') put(o, 'Interior', 'Electric package \u2014 subpanel, wire, lights, devices (' + G.elec + ')', '1 lot');
         if (G.bump === 'on') put(o, 'Framing', 'Bump-out posts + roof panels', (2 * (Math.ceil(G.bumpL / 8) + 1)) + ' posts \u00B7 ' + fmt(G.bumpW * G.bumpL) + ' sq ft');
         put(o, 'Finishing', 'Screws & fasteners', '\u2248 ' + fmt(Math.round(sq * 2.2 / 100) * 100) + ' screws');
+        var gPanM = BFAlt.solarPanels ? BFAlt.solarPanels('garage') : 0;
+        if (gPanM > 0) put(o, 'Roofing', 'Solar panels with racking + shared inverter', gPanM + ' panels');
         return o;
       }
 
@@ -6471,6 +7533,17 @@
         if (full) put(o, 'Interior', 'Bathroom sets \u2014 tub/shower, toilet, vanity', full + ' full bath set(s)');
         if (half) put(o, 'Interior', 'Half bath set \u2014 toilet + sink', '1 set');
         put(o, 'Finishing', 'Flooring for living quarters', '\u2248 ' + fmt(live) + ' sq ft (includes ~10% extra)');
+        /* Shop & Living Systems */
+        if (B.lift) {
+          put(o, 'Foundation', 'Extra concrete for the 6 in lift pad, 12 \u00D7 20 ft', '\u2248 ' + concYds(12 * 20, 2).toFixed(1) + ' cu yd over the standard slab');
+          put(o, 'Interior', 'Shop air line kit \u2014 pipe, fittings, drops + hose reel', '1 lot');
+        }
+        var bPanM = BFAlt.solarPanels ? BFAlt.solarPanels('barndo') : 0;
+        if (bPanM > 0) put(o, 'Roofing', 'Solar panels with racking + shared inverter', bPanM + ' panels');
+        if (B.hvacAC === 'central') put(o, 'Interior', 'Central AC set for the living quarters \u2014 condenser, coil, lineset', '1 set');
+        if (B.hvacAC === 'splits') put(o, 'Interior', 'Mini-split set for the living quarters \u2014 outdoor unit + indoor heads', '1 set');
+        if (B.waterHeater === 'tankless') put(o, 'Interior', 'Tankless water heater + vent kit (living quarters)', '1 unit');
+        if (B.waterSewer === 'wellseptic') { put(o, 'Foundation', 'Well \u2014 drilled well, pump + pressure tank', '1 well'); put(o, 'Foundation', 'Septic system \u2014 tank + drain field', '1 system'); }
         return o;
       }
 
@@ -6527,24 +7600,24 @@
          ================================================================ */
       var STEP_DEFS = {
         barn: [
-          { t: 'Foundation \u2014 dig holes, set posts, foundation (steps 4\u20135)', re: /foundation|uplift|rat wall|drain tile/ },
-          { t: 'Floor \u2014 pour the slab / floor (step 6)', re: /under slab|rebar|slab insulation|epoxy|radiant|floor drain|gravel floor|concrete apron/ },
-          { t: 'Framing, siding & roofing \u2014 the shell (steps 7\u201310)', fb: 1, re: /shingle|standing seam|condensation|ridge vent|dormer|skylight|snow guard|gauge|wainscot|board-and-batten|building wrap|eave light/ },
+          { t: 'Foundation \u2014 dig holes, set posts, foundation (steps 4\u20135)', re: /foundation|uplift|rat wall|drain tile|site prep|engineered/ },
+          { t: 'Floor \u2014 pour the slab / floor (step 6)', re: /under slab|rebar|slab insulation|epoxy|radiant|floor drain|gravel floor|concrete apron|lift pad/ },
+          { t: 'Framing, siding & roofing \u2014 the shell (steps 7\u201310)', fb: 1, re: /shingle|standing seam|condensation|ridge vent|dormer|skylight|snow guard|gauge|wainscot|board-and-batten|building wrap|eave light|solar/ },
           { t: 'Doors & windows (step 11)', re: /door|window|opener|glass panel/ },
           { t: 'Insulation & interior (step 12)', re: /insulation|liner|interior walls|loft|stall|wash bay|tack room|vapor barrier/ },
-          { t: 'Electric & plumbing rough-ins', re: /electrical|plumbing|exhaust fan|ceiling fan/ },
+          { t: 'Electric & plumbing rough-ins', re: /electrical|plumbing|exhaust fan|ceiling fan|air lines/ },
           { t: 'Trim, gutters & finish (step 13)', re: /overhang|soffit|gutter|cupola|weathervane/ }
         ],
         house: [
-          { t: 'Permits, plans & site prep', re: /$^/ },
+          { t: 'Permits, plans & site prep', re: /engineered|site prep/ },
           { t: 'Excavation', re: /$^/ },
           { t: 'Foundation', re: /foundation/ },
-          { t: 'Framing & siding', re: /framing|siding|brick|fiber|porch|garage|stone accents|deck|yard details/, fb: 1 },
+          { t: 'Framing & siding', re: /framing|siding|brick|fiber|porch|stone accents|deck|yard details/, fb: 1 },
           { t: 'Roof', re: /roof|chimney/ },
           { t: 'Windows & exterior doors', re: /windows|exterior doors|shutters|front door|garage door/ },
-          { t: 'Rough plumbing', re: /plumbing/ },
-          { t: 'Rough electric', re: /electric/ },
-          { t: 'HVAC \u2014 heating', re: /heating/ },
+          { t: 'Rough plumbing', re: /plumbing|water heater|well|septic|tankless/ },
+          { t: 'Rough electric', re: /electric|ev charger|generator|electrical service/ },
+          { t: 'HVAC \u2014 heating & cooling', re: /heating|air conditioning|mini-split/ },
           { t: 'Insulation', re: /insulation/ },
           { t: 'Drywall', re: /drywall/ },
           { t: 'Cabinets & kitchen', re: /kitchen/ },
@@ -6553,32 +7626,32 @@
           { t: 'Final inspections & move-in', re: /$^/ }
         ],
         garage: [
-          { t: 'Permits & site prep', re: /$^/ },
+          { t: 'Permits & site prep', re: /engineered|site prep/ },
           { t: 'Slab & floor', re: /slab|gravel floor/ },
           { t: 'Framing', re: /shell|bump-out/, fb: 1 },
-          { t: 'Roof & siding', re: /$^/ },
+          { t: 'Roof & siding', re: /solar/ },
           { t: 'Doors & windows', re: /door|windows/ },
           { t: 'Electric', re: /electric/ }
         ],
         shed: [
-          { t: 'Base & floor', re: /base/ },
+          { t: 'Base & floor', re: /base|site prep|engineered/ },
           { t: 'Walls', re: /shed kit/, fb: 1 },
           { t: 'Roof', re: /roof/ },
           { t: 'Doors, ramp & loft', re: /doors|ramp|loft|windows/ }
         ],
         carport: [
-          { t: 'Layout & holes', re: /$^/ },
+          { t: 'Layout & holes', re: /site prep|engineered/ },
           { t: 'Pad', re: /pad/ },
           { t: 'Posts & beams', re: /posts/, fb: 1 },
           { t: 'Roof', re: /roof/ },
           { t: 'Side panels & finish', re: /side panels|storage room/ }
         ],
         barndo: [
-          { t: 'Permits & plan', re: /$^/ },
-          { t: 'Foundation & slab', re: /slab/ },
-          { t: 'Barn shell', re: /shell|overhead doors|porch/, fb: 1 },
+          { t: 'Permits & plan', re: /engineered|site prep/ },
+          { t: 'Foundation & slab', re: /slab|lift pad/ },
+          { t: 'Barn shell', re: /shell|overhead doors|porch|solar/, fb: 1 },
           { t: 'Interior framing & firewall', re: /$^/ },
-          { t: 'Rough plumbing, electric & HVAC (living side)', re: /heating \/ cooling/ },
+          { t: 'Rough plumbing, electric & HVAC (living side)', re: /heating|cooling|water heater|well|septic|air conditioning|mini-split|tankless|air lines/ },
           { t: 'Insulation, drywall & finishes (living side)', re: /living quarters|bathroom|half bath|kitchen/ },
           { t: 'Final inspections', re: /$^/ }
         ]
@@ -6784,7 +7857,32 @@
             minY = Math.min(minY, pt[1]); maxY = Math.max(maxY, pt[1]);
           });
         });
-        return { pieces: pieces, offX: minX, offY: minY, bw: maxX - minX, bd: maxY - minY, driveX: driveX === null ? null : driveX - minX };
+        /* Lot rotate: turn the whole footprint (building + pieces) around
+           its center in 90° steps; the fit check below uses the rotated
+           size, and the driveway is skipped while rotated (it would no
+           longer run to the road the same way). */
+        var lp = lot.pos[curStruct()];
+        var rot = lp && lp.rot ? lp.rot : 0;
+        if (rot) {
+          var ccx = (minX + maxX) / 2, ccy = (minY + maxY) / 2, steps = (rot / 90) % 4;
+          pieces.forEach(function (p) {
+            var pts = pieceCorners(p).map(function (pt) {
+              var x = pt[0], y = pt[1];
+              for (var k = 0; k < steps; k++) { var nx = ccx + (y - ccy), ny = ccy - (x - ccx); x = nx; y = ny; }
+              return [x, y];
+            });
+            p.poly = pts; delete p.x; delete p.y; delete p.w; delete p.d; delete p.cx; delete p.cy;
+          });
+          driveX = null;
+          minX = 1e9; minY = 1e9; maxX = -1e9; maxY = -1e9;
+          pieces.forEach(function (p) {
+            p.poly.forEach(function (pt) {
+              minX = Math.min(minX, pt[0]); maxX = Math.max(maxX, pt[0]);
+              minY = Math.min(minY, pt[1]); maxY = Math.max(maxY, pt[1]);
+            });
+          });
+        }
+        return { pieces: pieces, offX: minX, offY: minY, bw: maxX - minX, bd: maxY - minY, driveX: driveX === null ? null : driveX - minX, rot: rot };
       }
       function lotPos(fp) {
         var key = curStruct();
@@ -6798,6 +7896,9 @@
         return p;
       }
       var lotDrag = null;
+      var lotMeas = { on: false, pts: [] };
+      function lotFtIn(ft) { var t = Math.round(ft * 12), f = Math.floor(t / 12), i = t % 12; return f + ' ft ' + i + ' in'; }
+      function syncRot() { var rv = $('lotRotVal'); if (rv) { var p = lot.pos[curStruct()]; rv.textContent = (p && p.rot ? p.rot : 0) + '\u00B0'; } }
       function renderLot() {
         var fp = footprint(), pos = lotPos(fp);
         var sc = Math.min(860 / lot.w, 560 / lot.l);
@@ -6811,6 +7912,9 @@
         // road along the bottom
         out += '<rect x="' + pad + '" y="' + (pad + Hh + 4) + '" width="' + W + '" height="20" fill="#4a4d52"/>';
         out += '<text x="' + (pad + W / 2) + '" y="' + (pad + Hh + 19) + '" fill="#e8e8e8" font-size="12" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">ROAD</text>';
+        // north arrow — turns with the building when it is rotated
+        var naX = pad + W - 20, naY = pad + 20;
+        out += '<g transform="rotate(' + (fp.rot || 0) + ' ' + naX + ' ' + naY + ')"><circle cx="' + naX + '" cy="' + naY + '" r="15" fill="rgba(255,255,255,0.85)" stroke="#3c5a2c" stroke-width="1.5"/><path d="M ' + naX + ' ' + (naY - 10) + ' L ' + (naX + 5) + ' ' + (naY + 7) + ' L ' + naX + ' ' + (naY + 3) + ' L ' + (naX - 5) + ' ' + (naY + 7) + ' Z" fill="#b3392b"/><text x="' + naX + '" y="' + (naY - 19) + '" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">N</text></g>';
         // driveway from the road to the building front
         if (fp.driveX !== null && pos.y > 1) {
           var dx = pos.x + fp.driveX;
@@ -6829,10 +7933,35 @@
             out += '<text x="' + X(pos.x + c[0] - fp.offX) + '" y="' + (Y(pos.y + c[1] - fp.offY) + 4) + '" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif" style="pointer-events:none;">' + esc(p.label) + '</text>';
           }
         });
-        out += '</g></svg>';
+        out += '</g>';
+        // measure tool marks (lot coordinates, in feet)
+        if (lotMeas.pts.length) {
+          var mp = lotMeas.pts;
+          out += '<g stroke="#ff5d47" fill="#ff5d47"><circle cx="' + X(mp[0].x) + '" cy="' + Y(mp[0].y) + '" r="4"/>';
+          if (mp.length === 2) {
+            out += '<line x1="' + X(mp[0].x) + '" y1="' + Y(mp[0].y) + '" x2="' + X(mp[1].x) + '" y2="' + Y(mp[1].y) + '" stroke-width="2.5"/><circle cx="' + X(mp[1].x) + '" cy="' + Y(mp[1].y) + '" r="4"/>'
+              + '<text x="' + X((mp[0].x + mp[1].x) / 2) + '" y="' + (Y((mp[0].y + mp[1].y) / 2) - 7) + '" font-size="13" font-weight="700" text-anchor="middle" stroke="none" font-family="Barlow, sans-serif">' + lotFtIn(Math.hypot(mp[1].x - mp[0].x, mp[1].y - mp[0].y)) + '</text>';
+          }
+          out += '</g>';
+        }
+        out += '</svg>';
         $('lotWrap').innerHTML = out;
+        syncRot();
         var svg = $('lotSvg');
         svg.addEventListener('pointerdown', function (e) {
+          if (lotMeas.on) { // measure mode: taps mark points instead of dragging the building
+            var mpt = svgPoint(svg, e);
+            lotMeas.pts.push({ x: Math.round(mpt.x * 2) / 2, y: Math.round(mpt.y * 2) / 2 });
+            if (lotMeas.pts.length > 2) lotMeas.pts = [lotMeas.pts[2]];
+            var rd = $('lotMeasRead');
+            if (rd) {
+              if (lotMeas.pts.length === 1) rd.textContent = 'First point set \u2014 tap the second point.';
+              else { var dd = Math.hypot(lotMeas.pts[1].x - lotMeas.pts[0].x, lotMeas.pts[1].y - lotMeas.pts[0].y); rd.textContent = 'Distance: ' + lotFtIn(dd) + ' (' + dd.toFixed(2) + ' ft). Tap again to start a new measure.'; }
+            }
+            renderLot();
+            e.preventDefault();
+            return;
+          }
           var g = e.target.closest('#lotBldg'); if (!g) return;
           var pt = svgPoint(svg, e);
           lotDrag = { dx: pt.x - pos.x, dy: pt.y - pos.y };
@@ -6892,6 +8021,23 @@
         $('nudR').addEventListener('click', function () { nudge(2, 0); });
         $('nudF').addEventListener('click', function () { nudge(0, -2); });
         $('nudB').addEventListener('click', function () { nudge(0, 2); });
+        var rotBtn = $('lotRotBtn');
+        if (rotBtn) rotBtn.addEventListener('click', function () {
+          var key = curStruct();
+          if (!lot.pos[key]) lot.pos[key] = { x: 20, y: 20 };
+          lot.pos[key].rot = ((lot.pos[key].rot || 0) + 90) % 360;
+          saveLot(); renderLot();
+        });
+        var measBtn = $('lotMeasBtn');
+        if (measBtn) measBtn.addEventListener('click', function () {
+          lotMeas.on = !lotMeas.on; lotMeas.pts = [];
+          measBtn.classList.toggle('on', lotMeas.on);
+          measBtn.textContent = lotMeas.on ? 'Measure: tap two points' : 'Measure';
+          var rd = $('lotMeasRead');
+          if (rd) rd.textContent = lotMeas.on ? 'Measure on: tap two points on the lot.' : '';
+          renderLot();
+        });
+        syncRot();
       })();
 
       /* ================================================================
@@ -6949,6 +8095,79 @@
         $('compareOverlay').classList.add('open');
         $('compareOverlay').scrollTop = 0;
       }
+
+      /* ================================================================
+         BUILDER TOOLS wiring — markup %, engineered package, site prep.
+         The state itself lives in window.BFPro (defined with the barn
+         module); this block owns the controls and remembers the picks
+         on the device like the rest of the app.
+         ================================================================ */
+      (function proTools() {
+        var saved = storeGet('bf_pro_v1', null);
+        if (saved && window.BFPro) {
+          BFPro.markup = Math.max(0, Math.min(40, saved.markup || 0));
+          BFPro.engineered = !!saved.engineered;
+          BFPro.sitePrep = !!saved.sitePrep;
+        }
+        var mkN = $('markupN'), mkR = $('markupR'), eng = $('engSel'), site = $('siteSel');
+        function syncPro() {
+          if (!window.BFPro) return;
+          if (mkN) mkN.value = BFPro.markup;
+          if (mkR) mkR.value = BFPro.markup;
+          if (eng) eng.value = BFPro.engineered ? 'on' : 'off';
+          if (site) site.value = BFPro.sitePrep ? 'on' : 'off';
+          var msg = $('proMsg');
+          if (msg) {
+            var parts = [];
+            if (BFPro.markup > 0) parts.push(BFPro.markup + '% markup is on \u2014 a customer price shows under both totals.');
+            if (BFPro.engineered) parts.push('Engineered drawings & permits package is in the sheets.');
+            if (BFPro.sitePrep) parts.push('Site prep package is in the sheets.');
+            msg.textContent = parts.length ? parts.join(' ') : 'All off \u2014 the sheets show your costs, like always.';
+          }
+        }
+        function proChanged() {
+          storeSet('bf_pro_v1', { markup: BFPro.markup, engineered: BFPro.engineered, sitePrep: BFPro.sitePrep });
+          syncPro();
+          if (curStruct() === 'barn') { if (window.BFBarn && BFBarn.refresh) BFBarn.refresh(); }
+          else if (window.BFAlt && BFAlt.refresh) BFAlt.refresh();
+          scheduleRefresh();
+        }
+        if (mkN) mkN.addEventListener('change', function () { BFPro.markup = Math.max(0, Math.min(40, parseFloat(mkN.value) || 0)); proChanged(); });
+        if (mkR) mkR.addEventListener('input', function () { BFPro.markup = parseFloat(mkR.value) || 0; proChanged(); });
+        if (eng) eng.addEventListener('change', function () { BFPro.engineered = eng.value === 'on'; proChanged(); });
+        if (site) site.addEventListener('change', function () { BFPro.sitePrep = site.value === 'on'; proChanged(); });
+        syncPro();
+        if (window.BFPro && (BFPro.markup > 0 || BFPro.engineered || BFPro.sitePrep)) {
+          if (window.BFBarn && BFBarn.refresh) BFBarn.refresh(); // restored picks show in the sheets right away
+        }
+      })();
+
+      /* ================================================================
+         PHOTO PACK — one tap saves four pictures of the 3D model
+         (front, side, back, top) through the same share/download path
+         as the single Snapshot button.
+         ================================================================ */
+      function runPhotoPack() {
+        var struct = curStruct();
+        var deliver = function (shots) {
+          if (!shots || !shots.length) return;
+          shots.forEach(function (sh, i) {
+            if (sh && sh.url) setTimeout(function () { deliverPNG(sh.url, struct + '-' + sh.name + '.png'); }, i * 400);
+          });
+        };
+        if (struct === 'barn') { if (window.BFBarn && BFBarn.photoPack) BFBarn.photoPack(deliver); }
+        else if (window.BFAlt && BFAlt.photoPack) {
+          if (BFAlt.viewMode() !== '3d') {
+            var b3 = document.querySelector('[data-aview="3d"]');
+            if (b3) b3.click();
+            setTimeout(function () { BFAlt.photoPack(deliver); }, 400);
+          } else BFAlt.photoPack(deliver);
+        }
+      }
+      (function () {
+        var pb = $('photoPackBtn'); if (pb) pb.addEventListener('click', runPhotoPack);
+        var apb = $('aPhotoPackBtn'); if (apb) apb.addEventListener('click', runPhotoPack);
+      })();
 
       /* ---------- refresh wiring: keep every panel on the current build ---------- */
       var refreshTimer = null;
