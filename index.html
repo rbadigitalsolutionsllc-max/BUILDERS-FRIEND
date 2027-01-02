@@ -422,6 +422,32 @@
       body.cust-view #priceCard table.price, body.cust-view #priceCard .totals-compare, body.cust-view #priceCard .why-two { display: none !important; }
       .tier-box .t-amt { font-size: 23px; }
       .tier-box button { margin-top: 8px; width: 100%; }
+      /* ---------- Section menu (upper right) + single-section mode ---------- */
+      #secMenuBtn { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: 10px; z-index: 90; display: flex; align-items: center; gap: 7px; min-height: 42px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 700; font-size: 15px; box-shadow: 0 4px 14px rgba(0,0,0,.28); cursor: pointer; }
+      #secMenuBtn .sm-ico { font-size: 17px; line-height: 1; }
+      #secMenuPanel { position: fixed; top: calc(60px + env(safe-area-inset-top, 0px)); right: 10px; z-index: 90; width: 228px; max-width: calc(100vw - 20px); background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.35); padding: 6px; display: none; }
+      #secMenuPanel.open { display: block; }
+      #secMenuPanel button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--ink); font: inherit; font-size: 15.5px; font-weight: 600; text-align: left; cursor: pointer; }
+      #secMenuPanel button:hover { background: var(--chip); }
+      #secMenuPanel button.on { background: var(--accent); color: #ffffff; }
+      #secMenuPanel button .sm-check { font-weight: 800; }
+      #secMenuPanel .sm-note { padding: 8px 12px 10px; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+      .sec-hide { display: none !important; }
+      body[data-secmode="blueprint"] .wrap, body[data-secmode="adjust"] .wrap, body[data-secmode="3d"] .wrap { max-width: 1440px; }
+      body[data-secmode="blueprint"] .bp-wrap, body[data-secmode="adjust"] .bp-wrap { padding: 4px; }
+      body[data-secmode="blueprint"] #bpHolder svg, body[data-secmode="adjust"] #bpHolder svg { max-height: 86vh; }
+      body[data-secmode="3d"] #altCanvasWrap { height: clamp(340px, 74vh, 760px); }
+      body[data-secmode="3d"] #gl { height: clamp(340px, 74vh, 760px); }
+      #altView:fullscreen { background: var(--card); overflow-y: auto; }
+      #altView:fullscreen #bpHolder svg { max-height: 94vh; }
+      .bp-full-btn { display: none; margin: 8px 12px 0; }
+      body[data-secmode="blueprint"] .bp-full-btn, body[data-secmode="adjust"] .bp-full-btn { display: inline-block; }
+      /* ---------- Lot: added buildings ---------- */
+      .added-item { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0; background: var(--field); }
+      .added-item .added-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .added-item .added-name { flex: 1 1 130px; min-width: 110px; }
+      .added-item .added-dims { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: 14.5px; }
+      .added-item .added-price { font-weight: 700; margin-top: 6px; font-size: 14.5px; }
       #barnSheetHolder svg { max-width: 100%; height: auto; display: block; }
       @media print {
         body > *:not(#summaryOverlay):not(#printSheet) { display: none !important; }
@@ -434,6 +460,19 @@
   </head>
   <body>
     <div id="errbox"></div>
+    <button type="button" id="secMenuBtn" aria-haspopup="true" aria-expanded="false"><span class="sm-ico">&#9776;</span><span id="secMenuLbl">Menu &middot; All sections</span></button>
+    <div id="secMenuPanel" role="menu" aria-label="Sections">
+      <button type="button" data-secmode="all">All sections<span class="sm-check"></span></button>
+      <button type="button" data-secmode="design">Design<span class="sm-check"></span></button>
+      <button type="button" data-secmode="3d">3D Model<span class="sm-check"></span></button>
+      <button type="button" data-secmode="blueprint">Blueprint<span class="sm-check"></span></button>
+      <button type="button" data-secmode="adjust">Adjust Plan<span class="sm-check"></span></button>
+      <button type="button" data-secmode="prices">Prices<span class="sm-check"></span></button>
+      <button type="button" data-secmode="lists">Materials &amp; Lists<span class="sm-check"></span></button>
+      <button type="button" data-secmode="planbuild">Plan &amp; Build<span class="sm-check"></span></button>
+      <button type="button" data-secmode="sell">Sell It<span class="sm-check"></span></button>
+      <div class="sm-note">Pick a section and only that section stays open — the rest of the page steps aside until you pick another one or go back to All sections.</div>
+    </div>
     <main class="wrap">
       <div id="custBanner"><span>Customer view is on — your cost sheets and markup are hidden.</span><button type="button" id="custBannerBtn">Turn it off</button></div>
 
@@ -579,6 +618,7 @@
           <div id="miniPlanHolder"></div>
         </div>
         <div id="bpHolder" class="bp-wrap" style="display:none;"></div>
+        <button class="vbtn bp-full-btn" type="button" id="bpFullBtn">Full screen</button>
         <div id="bpTitle" style="display:none;"></div>
         <div class="cadbar" id="cadBar" style="display:none;">
           <span class="lbl">Plan tools</span>
@@ -795,6 +835,14 @@
       <details class="card">
         <summary><span class="sec-title">Doors</span><span class="chev">&#9662;</span></summary>
         <div class="card-body">
+          <div class="sw-group">
+            <div class="sw-head"><span class="lab">Door color<small>Colors the overhead and sliding door faces. Standard follows the trim color (overhead) and siding color (sliding), like today — a pick here overrides both. Color only, no charge</small></span><span class="picked" id="name-door">Standard</span></div>
+            <div class="swatches" id="sw-door"></div>
+          </div>
+          <div class="row" id="doorColorResetRow" style="display:none;">
+            <span class="lab">Door color is set</span>
+            <span class="ctl"><button class="chipbtn" type="button" id="doorColorReset">Back to standard</button></span>
+          </div>
           <div class="row">
             <span class="lab">Overhead (garage) doors</span>
             <span class="ctl"><span class="stepper" data-step="overhead.count" data-min="0" data-max="4">
@@ -1592,6 +1640,8 @@
           <div class="row"><span class="lab">Front door color</span><span class="ctl"><select id="hlDoorColor"><option value="#33373b" selected>Charcoal</option><option value="#1d1d1f">Black</option><option value="#eef0ee">Bright White</option><option value="#8e2f26">Barn Red</option><option value="#2e4a38">Forest Green</option><option value="#8a5a33">Wood tone</option></select></span></div>
           <div class="row"><span class="lab">Garage door style<small>Only applies when the house has a garage</small></span><span class="ctl"><select id="hlGarageDoorStyle"><option value="standard" selected>Standard panels</option><option value="carriage">Carriage style</option><option value="glass">Glass panels</option></select></span></div>
           <p class="fineprint" id="hlGarageNote" style="padding-top:0;"></p>
+          <div class="sw-group"><div class="sw-head"><span class="lab">Garage door color<small>Colors the attached garage's overhead doors — every style follows it (glass doors keep their glass, the frame takes the color). Color only, no charge. Standard is the color each style has today</small></span><span class="picked" id="hGarageDoorName">Standard</span></div><div class="swatches" id="hGarageDoorSwatches"></div></div>
+          <div class="row" id="hGarageDoorResetRow" style="display:none;"><span class="lab">Garage door color is set</span><span class="ctl"><button class="chipbtn" type="button" id="hGarageDoorReset">Back to standard</button></span></div>
           <div class="row"><span class="lab">Yard details<small>Concrete walkway to the front door, driveway apron and shrubs by the foundation, drawn in the 3D view</small></span><span class="ctl"><select id="hlYard"><option value="off" selected>Yard details off</option><option value="on">Yard details on</option></select></span></div>
         </div>
       </details>
@@ -1951,6 +2001,19 @@
           <p class="fineprint" id="lotMeasRead" style="padding-top:0;"></p>
           <div id="lotMsg"></div>
           <div class="lot-read" id="lotRead"></div>
+          <div class="row" style="border-top:1px solid var(--line); margin-top:10px;"><span class="lab">Added buildings on this lot<small>Extra buildings beside the main one — they draw on the lot and in the 3D view, and each is priced with the standard spec for its kind at the size you give it. Drag one in the drawing to move it. Up to 3.</small></span></div>
+          <div id="addedList"></div>
+          <div class="btnrow" style="padding-top:4px;">
+            <select id="addedType" aria-label="Kind of building to add">
+              <option value="garage" selected>Garage</option>
+              <option value="shed">Shed</option>
+              <option value="barn">Pole Barn</option>
+              <option value="house">House</option>
+              <option value="carport">Carport</option>
+            </select>
+            <button class="btn" type="button" id="addedAdd">Add a building</button>
+          </div>
+          <p class="fineprint" id="addedMsg" style="padding-top:2px;"></p>
         </div>
       </details>
 
@@ -2427,6 +2490,7 @@
         postSpacing: 8, doorInsul: false, highLift: false, carLift: false, solar: 'none',
         windows:  { count: 4, size: '3x4', wall: 'all' },
         colors:   { roof: '#33373b', siding: '#8e2f26', trim: '#eef0ee', wainscot: '#33373b' },
+        doorColor: null, // null = standard: overhead faces follow trim, sliding faces follow siding (as always). A pick overrides both.
         wainscotOn: true,
         gauge: '29', roofing: 'metal', frame: 'posts', floor: 'conc4',
         foundation: 'buried_pad', foundationDepth: 42,
@@ -2447,6 +2511,7 @@
         stoneVeneer: false, weathervane: 'none', windowGrids: false, apronDepth: 0, apronWidth: 0
       };
 
+      var BARN_DEF = JSON.parse(JSON.stringify(state)); // pristine default barn — used to price added lot buildings at standard spec
       function getPath(obj, path) { return path.split('.').reduce(function (o, k) { return o[k]; }, obj); }
       function setPath(obj, path, v) {
         var ks = path.split('.');
@@ -3018,6 +3083,43 @@
       }
 
       /* ---------- build the barn from state ---------- */
+      /* ---------- added lot buildings (simple site buildings drawn beside
+         the barn; the lot view owns the list and pushes it here) ---------- */
+      var siteBldgsB = [], siteGroupB = null;
+      function drawSiteBarn() {
+        if (!threeOK || !scene) return;
+        if (siteGroupB) { scene.remove(siteGroupB); siteGroupB = null; }
+        if (!siteBldgsB.length) return;
+        siteGroupB = new THREE.Group(); scene.add(siteGroupB);
+        var wallM = plainMat('#c0bba9', 0.85, 0), roofM2 = plainMat('#43474b', 0.6, 0.1), trimM2 = plainMat('#eef0ee', 0.5, 0.05), concM2 = plainMat('#c6c6c3', 0.95, 0), doorM2 = plainMat('#d8dcde', 0.5, 0.05);
+        var fy = floorY();
+        siteBldgsB.forEach(function (b) {
+          var g = new THREE.Group(); g.position.set(b.dx, 0, b.dz); siteGroupB.add(g);
+          var hgt = b.type === 'barn' ? 12 : b.type === 'carport' ? 10 : b.type === 'shed' ? 7 : 9;
+          box(g, b.w + 2, 0.5, b.l + 2, concM2, 0, 0.25, 0);
+          if (b.type === 'carport') {
+            [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { box(g, 0.6, hgt, 0.6, trimM2, c[0] * (b.w / 2 - 0.6), fy + hgt / 2, c[1] * (b.l / 2 - 0.6)); });
+            var rf = box(g, b.w + 2, 0.3, b.l + 2, roofM2, 0, fy + hgt + 0.4, 0); rf.rotation.z = 0.06;
+            return;
+          }
+          box(g, b.w, hgt, b.l, wallM, 0, fy + hgt / 2, 0);
+          var rg = new THREE.Group(); g.add(rg);
+          var rw = b.w, rl = b.l;
+          if (rw > rl) { rg.rotation.y = Math.PI / 2; var t2 = rw; rw = rl; rl = t2; }
+          var rise = (rw / 2) * 0.36, a2 = rw / 2, ov2 = 1;
+          [-1, 1].forEach(function (sx) {
+            var len = Math.hypot(a2 + ov2, rise + 0.4);
+            var m = box(rg, len, 0.26, rl + 2 * ov2, roofM2, sx * (a2 + ov2) / 2, fy + hgt + rise / 2 + 0.15, 0);
+            m.rotation.z = sx * Math.atan2(rise + 0.4, a2 + ov2) * -1;
+          });
+          [-1, 1].forEach(function (sz) {
+            var sh = new THREE.Shape(); sh.moveTo(-a2, 0); sh.lineTo(a2, 0); sh.lineTo(0, rise); sh.closePath();
+            var gm = new THREE.Mesh(new THREE.ShapeGeometry(sh), wallM); gm.position.set(0, fy + hgt, sz * rl / 2); if (sz < 0) gm.rotation.y = Math.PI; gm.castShadow = true; rg.add(gm);
+          });
+          box(rg, 0.9, 0.26, rl + 2 * ov2, roofM2, 0, fy + hgt + rise + 0.2, 0);
+          if (b.type !== 'shed') box(g, Math.min(b.w - 3, 16), 7, 0.18, doorM2, 0, fy + 3.5, b.l / 2 + 0.08);
+        });
+      }
       function buildBarn() {
         if (!threeOK) return;
         if (barn) { scene.remove(barn); disposeGroup(barn); }
@@ -3035,12 +3137,13 @@
         var ov = s.overhang / 12;
         var C = s.colors;
 
-        MAT.ovDoor.color.set(C.trim);
-        MAT.rollup.color.set(C.trim);
-        MAT.hydraulic.color.set(C.trim);
+        var doorHex = s.doorColor || null; // Door color pick (Doors card): overhead + sliding faces; standard = trim / siding as before
+        MAT.ovDoor.color.set(doorHex || C.trim);
+        MAT.rollup.color.set(doorHex || C.trim);
+        MAT.hydraulic.color.set(doorHex || C.trim);
         MAT.walkDoor.color.set(C.trim);
         MAT.louver.color.set(C.trim);
-        MAT.slideDoor.color.set(C.siding);
+        MAT.slideDoor.color.set(doorHex || C.siding);
 
         var sidingMat = ribMat(C.siding, TEX.ribV, Math.max(W, L) / 2.8, 1, 0.5, 0.08);
         var gableMat = ribMat(C.siding, TEX.ribV, 1 / 11, 1 / 11, 0.5, 0.08);
@@ -3844,6 +3947,7 @@
           }
         })();
 
+        drawSiteBarn();
         applyViewVisibility();
         applyBackground();
       }
@@ -4134,6 +4238,14 @@
           var fpSq = d.sqft + leanSq + porchSq;
           add('Site prep package \u2014 gravel for the pad, materials', fmt(fpSq) + ' sq ft of footprint \u00D7 ' + money(BFProSitePrep.mat), fpSq * BFProSitePrep.mat);
           addBuilt('Site prep package \u2014 clearing, grading & compacting', fmt(fpSq) + ' sq ft of footprint \u00D7 ' + money(BFProSitePrep.lab), fpSq * BFProSitePrep.lab);
+        }
+
+        // --- ADDED LOT BUILDINGS (defined by the lot view; priced at standard spec there) ---
+        if (window.BFAddedLines) {
+          window.BFAddedLines().forEach(function (l) {
+            add(l.label, l.qty, l.mat);
+            if (l.lab > 0) addBuilt(l.label, l.qty, l.lab);
+          });
         }
 
         var materials = lines.reduce(function (t, l) { return t + l.amount; }, 0);
@@ -4607,6 +4719,29 @@
         });
         document.getElementById('name-' + part).textContent = colorName(state.colors[part]);
       });
+      // door color swatches (Doors card) — null = standard (trim / siding)
+      (function () {
+        var holder = document.getElementById('sw-door');
+        if (holder) {
+          COLORS.forEach(function (c) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'sw' + (state.doorColor === c.hex ? ' on' : '');
+            b.style.background = c.hex;
+            b.title = c.name;
+            b.setAttribute('aria-label', 'Door color ' + c.name);
+            b.addEventListener('click', function () {
+              state.doorColor = c.hex;
+              syncBarnUI();
+              requestRefresh();
+            });
+            holder.appendChild(b);
+          });
+        }
+        var nm = document.getElementById('name-door'); if (nm) nm.textContent = state.doorColor ? colorName(state.doorColor) : 'Standard';
+        var rst = document.getElementById('doorColorReset');
+        if (rst) rst.addEventListener('click', function () { state.doorColor = null; syncBarnUI(); requestRefresh(); });
+      })();
 
       /* ---------- camera views ---------- */
       function syncSpinBtn() {
@@ -4801,6 +4936,10 @@
           if (holder) holder.querySelectorAll('.sw').forEach(function (x, i) { x.classList.toggle('on', COLORS[i] && COLORS[i].hex === state.colors[part]); });
           var nm = document.getElementById('name-' + part); if (nm) nm.textContent = colorName(state.colors[part]);
         });
+        var dHolder = document.getElementById('sw-door');
+        if (dHolder) dHolder.querySelectorAll('.sw').forEach(function (x, i) { x.classList.toggle('on', !!state.doorColor && COLORS[i] && COLORS[i].hex === state.doorColor); });
+        var dNm = document.getElementById('name-door'); if (dNm) dNm.textContent = state.doorColor ? colorName(state.doorColor) : 'Standard';
+        var dRr = document.getElementById('doorColorResetRow'); if (dRr) dRr.style.display = state.doorColor ? '' : 'none';
         document.querySelectorAll('[data-bg]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-bg') === (state.background || 'day')); });
         var pr = document.getElementById('presets');
         if (pr) pr.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.remove('on'); });
@@ -4820,10 +4959,25 @@
         state: state,
         derived: derived,
         price: computePrice,
+        priceFor: function (w, l) { // price a Pole Barn at a given size with the default spec (for added lot buildings), then put the real design back
+          var keep = JSON.parse(JSON.stringify(state));
+          var def = JSON.parse(JSON.stringify(BARN_DEF)); def.width = w; def.length = l;
+          deepAssignB(state, def);
+          var r = computePrice();
+          deepAssignB(state, keep);
+          return { materials: r.materials, built: r.built };
+        },
+        setSiteBuildings: function (list) { siteBldgsB = list || []; drawSiteBarn(); },
+        resetExplode: function () {
+          var ex = document.getElementById('bMdlExplode');
+          if (ex) ex.value = '0';
+          var v = document.getElementById('bMdlExplodeVal'); if (v) v.textContent = '0%';
+          if (typeof bMdlApplyExplode === 'function') bMdlApplyExplode(0);
+        },
         spec: specRows,
         solarPanels: solarPanels,
         refresh: function () { requestRefresh(); },
-        setState: function (obj) { if (obj) deepAssignB(state, JSON.parse(JSON.stringify(obj))); syncBarnUI(); requestRefresh(); },
+        setState: function (obj) { if (obj) deepAssignB(state, JSON.parse(JSON.stringify(obj))); window.BFBarn.resetExplode(); syncBarnUI(); requestRefresh(); },
         syncUI: syncBarnUI,
         snapshot: function (cb) {
           if (!threeOK || !renderer || !scene || !camera) { cb(null); return; }
@@ -5164,7 +5318,7 @@
            house total ($100,048 / $174,000) does not move. */
         porchStyle: 'covered', deck: 'none', dormers: 0, chimney: 'none',
         shutters: false, doorType: 'single', doorColor: '#33373b',
-        garageDoorStyle: 'standard', yard: false,
+        garageDoorStyle: 'standard', garageDoorColor: null, yard: false,
         /* House Systems — all default standard / off so the standard
            house total ($100,048 / $174,000) does not move. */
         hvacAC: 'none', waterHeater: 'tank', waterSewer: 'city', elecService: 200,
@@ -5174,6 +5328,9 @@
       var C = { w: 18, l: 20, h: 10, style: 'free', roofMat: 'metal', color: '#c9ced2', pad: 'gravel', sides: 0, store: 'off', storeW: 8, storeL: 10 };
       var B = { w: 40, l: 60, livePct: 40, liveLen: 24, beds: 2, baths: 2, finish: 'standard', doors: 2, color: '#8e2f26', porch: 'front', adj: null,
         lift: false, solar: 'none', hvacAC: 'none', waterHeater: 'tank', waterSewer: 'city' };
+      /* Pristine default states, captured before anything can change them —
+         used to price added lot buildings at standard spec for their kind. */
+      var ALT_DEFAULTS = { house: JSON.parse(JSON.stringify(H)), garage: JSON.parse(JSON.stringify(G)), shed: JSON.parse(JSON.stringify(S)), carport: JSON.parse(JSON.stringify(C)), barndo: JSON.parse(JSON.stringify(B)) };
       function bLivePct() { return Math.round(B.liveLen / B.l * 100); }
 
       var HOUSE_COLORS = [
@@ -6730,7 +6887,7 @@
       var ADJ_ROOM_KINDS = { extra: 'EXTRA ROOM', closet: 'CLOSET', pantry: 'PANTRY', laundry: 'LAUNDRY', office: 'OFFICE', storage: 'STORAGE', dining: 'DINING', living: 'LIVING ROOM' };
       var ADJ_HELP = {
         move: 'Drag the handles: orange = walls, blue = doors, green = windows, orange bars on the edges resize the whole building (reprices like the size steppers). Tap anything to select it \u2014 then nudge a wall 6 inches at a time or step a door / window wider or narrower. Tap a room to select it and re-designate it: bed &amp; bath counts \u2014 and the price \u2014 follow the room designations. Moving inside walls changes room sizes, not the price.',
-        addwall: 'Tap inside a room and drag across it to draw a partition \u2014 the room splits in two and the new part takes the name picked above. Bed &amp; bath counts and the price follow the room designations: re-designate any room (tap it in Move) and the counts update.',
+        addwall: 'Press inside a room and drag to draw a partition \u2014 the readout shows the wall\u2019s length and how deep the new part will be as you go; let go to set it. Walls draw straight (across or up-and-down the plan \u2014 the layout works in straight walls, so no diagonals). The room splits in two and the new part takes the name picked above. Bed &amp; bath counts and the price follow the room designations: re-designate any room (tap it in Move) and the counts update.',
         remwall: 'Tap an inside wall to remove it \u2014 the two rooms merge and the bigger room\u2019s name stays. Outside walls can\u2019t be removed.',
         adddoor: 'Tap a wall to hang a standard 3 ft door there, then slide it along the wall in Move. Added doors show on the plan, open in the Inside view, and land in the Door &amp; Window Schedule.',
         addwin: 'Tap an outside wall to add a window mark. Added windows update the blueprint and the Door &amp; Window Schedule \u2014 the 3D exterior windows still come from the Windows count pick.',
@@ -7068,14 +7225,35 @@
           var horiz = Math.abs(adjDraw.cx - adjDraw.sx) >= Math.abs(adjDraw.cy - adjDraw.sy);
           var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
           g.setAttribute('class', 'bp-adjtmp');
+          // live readout while drawing: the partition's own length and how
+          // deep the piece it splits off will be — updated every move.
+          var label, lx, ly;
           if (horiz) {
-            var y = my + Math.max(r.fy * H.w + 2.5, Math.min((r.fy + r.fh) * H.w - 2.5, adjSnapVal(adjDraw.cy))) / H.w * (bpMetric.W * sc);
-            g.innerHTML = '<line x1="' + (mx + r.fx * bpMetric.L * sc) + '" y1="' + y + '" x2="' + (mx + (r.fx + r.fw) * bpMetric.L * sc) + '" y2="' + y + '" stroke="#c792ff" stroke-width="4"/>';
+            var atFt = Math.max(r.fy * H.w + 2.5, Math.min((r.fy + r.fh) * H.w - 2.5, adjSnapVal(adjDraw.cy)));
+            var y = my + atFt / H.w * (bpMetric.W * sc);
+            var x1 = mx + r.fx * bpMetric.L * sc, x2 = mx + (r.fx + r.fw) * bpMetric.L * sc;
+            label = 'Wall ' + ftIn(r.fw * H.l) + ' \u00B7 splits off ' + ftIn(atFt - r.fy * H.w);
+            lx = (x1 + x2) / 2; ly = y - 12;
+            g.innerHTML = '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" stroke="#c792ff" stroke-width="4"/>'
+              + '<line x1="' + (mx + adjDraw.sx * sc) + '" y1="' + (my + adjDraw.sy * sc) + '" x2="' + (mx + adjDraw.cx * sc) + '" y2="' + y + '" stroke="#c792ff" stroke-width="2" stroke-dasharray="6 5" opacity="0.75"/>'
+              + '<circle cx="' + (mx + adjDraw.sx * sc) + '" cy="' + (my + adjDraw.sy * sc) + '" r="5" fill="#c792ff" stroke="#ffffff" stroke-width="2"/>';
           } else {
-            var x = mx + Math.max(r.fx * H.l + 2.5, Math.min((r.fx + r.fw) * H.l - 2.5, adjSnapVal(adjDraw.cx))) / H.l * (bpMetric.L * sc);
-            g.innerHTML = '<line x1="' + x + '" y1="' + (my + r.fy * bpMetric.W * sc) + '" x2="' + x + '" y2="' + (my + (r.fy + r.fh) * bpMetric.W * sc) + '" stroke="#c792ff" stroke-width="4"/>';
+            var atFtV = Math.max(r.fx * H.l + 2.5, Math.min((r.fx + r.fw) * H.l - 2.5, adjSnapVal(adjDraw.cx)));
+            var x = mx + atFtV / H.l * (bpMetric.L * sc);
+            var y1 = my + r.fy * bpMetric.W * sc, y2 = my + (r.fy + r.fh) * bpMetric.W * sc;
+            label = 'Wall ' + ftIn(r.fh * H.w) + ' \u00B7 splits off ' + ftIn(atFtV - r.fx * H.l);
+            lx = x; ly = (y1 + y2) / 2 - 12;
+            g.innerHTML = '<line x1="' + x + '" y1="' + y1 + '" x2="' + x + '" y2="' + y2 + '" stroke="#c792ff" stroke-width="4"/>'
+              + '<line x1="' + (mx + adjDraw.sx * sc) + '" y1="' + (my + adjDraw.sy * sc) + '" x2="' + x + '" y2="' + (my + adjDraw.cy * sc) + '" stroke="#c792ff" stroke-width="2" stroke-dasharray="6 5" opacity="0.75"/>'
+              + '<circle cx="' + (mx + adjDraw.sx * sc) + '" cy="' + (my + adjDraw.sy * sc) + '" r="5" fill="#c792ff" stroke="#ffffff" stroke-width="2"/>';
           }
+          var lw = label.length * 7.6 + 16;
+          var lab = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          lab.innerHTML = '<rect x="' + (lx - lw / 2) + '" y="' + (ly - 15) + '" width="' + lw + '" height="24" rx="6" fill="rgba(18,14,34,0.9)"/>'
+            + '<text x="' + lx + '" y="' + (ly + 2) + '" fill="#ffffff" font-size="13.5" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">' + label + '</text>';
+          g.appendChild(lab);
           svg.appendChild(g);
+          var rd = $('cadRead'); if (rd) rd.textContent = 'Drawing: ' + label + '. Let go to set the wall.';
         }
         function finishDraw() {
           if (!adjDraw) return;
@@ -8099,6 +8277,59 @@
           rm2.position.set(0, yBase + rise + 0.22, 0); rm2.castShadow = true; parent.add(rm2);
         } else aBox(parent, 0.9, 0.26, L + 2 * ov, mat, 0, yBase + rise + 0.2, 0);
       }
+      /* True hip roof built from the building's real footprint: two sloped
+         trapezoid faces on the long sides, two sloped triangle faces on the
+         ends, eaves landing exactly on the wall tops with the same 1 ft
+         overhang as the gable prism, and a ridge along the long axis.
+         (This replaces a generic 4-sided cone that was sized from the
+         diagonal with fudge factors — on a big house it came out far
+         smaller than the footprint and sat inset on the walls with its
+         flat underside showing, reading as a pyramid floating over the
+         house.) Faces are separate meshes so the 3D Model tab still
+         classifies them as roof pieces for the exploded view. */
+      function hipRoof(parent, W, L, yBase, rise, mat) {
+        var g = new THREE.Group(); parent.add(g);
+        var swap = W > L; // ridge always runs along the long axis
+        if (swap) g.rotation.y = Math.PI / 2;
+        var w = swap ? L : W, l = swap ? W : L; // now l >= w; ridge along z
+        var a = w / 2, ov = 1, ridgeHalf = Math.max(0.01, (l - w) / 2);
+        var faceMat = mat;
+        if (mat && mat.userData && mat.userData.shingle) { faceMat = mat; }
+        else if (mat && mat.clone) { faceMat = mat.clone(); faceMat.side = THREE.DoubleSide; }
+        function quad(pts, uScale, vScale, flip) {
+          var geo = new THREE.BufferGeometry();
+          var v = new Float32Array([pts[0][0], pts[0][1], pts[0][2], pts[1][0], pts[1][1], pts[1][2], pts[2][0], pts[2][1], pts[2][2], pts[3][0], pts[3][1], pts[3][2]]);
+          geo.setAttribute('position', new THREE.BufferAttribute(v, 3));
+          geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 0, uScale, 0, uScale, vScale, 0, vScale]), 2));
+          geo.setIndex(flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]);
+          geo.computeVertexNormals();
+          var m = new THREE.Mesh(geo, faceMat); m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+        }
+        var yT = yBase + rise, yE = yBase - 0.12;
+        var slopeLen = Math.hypot(a + ov, rise + 0.12);
+        // main slopes (trapezoids) facing -x and +x, eaves on the wall tops
+        [-1, 1].forEach(function (sx) {
+          var ex = sx * (a + ov), tx = sx * 0.0;
+          quad([[ex, yE, -(l / 2 + ov)], [ex, yE, l / 2 + ov], [tx, yT, ridgeHalf], [tx, yT, -ridgeHalf]], (l + 2 * ov) / SID_TILE, slopeLen / SID_TILE, true);
+        });
+        // end slopes (triangles) facing -z and +z
+        [-1, 1].forEach(function (sz) {
+          var ez = sz * (l / 2 + ov);
+          quad([[-(a + ov), yE, ez], [a + ov, yE, ez], [0, yT, sz * ridgeHalf], [0, yT, sz * ridgeHalf]], (w + 2 * ov) / SID_TILE, slopeLen / SID_TILE);
+        });
+        // soffit / ceiling plane closing the underside at the wall tops
+        var sof = new THREE.Mesh(new THREE.PlaneGeometry(w + 2 * ov, l + 2 * ov), faceMat);
+        sof.rotation.x = Math.PI / 2; sof.position.y = yBase - 0.13; g.add(sof);
+        // ridge cap
+        if (mat.userData && mat.userData.shingle) {
+          var rgeo = new THREE.BoxGeometry(0.95, 0.3, ridgeHalf * 2 + 1);
+          var ruv = rgeo.attributes.uv;
+          for (var ri = 0; ri < ruv.count; ri++) ruv.setXY(ri, ruv.getX(ri), ruv.getY(ri) * (ridgeHalf * 2 + 1) / SID_TILE);
+          var rm = new THREE.Mesh(rgeo, shingleCapMat(mat.userData.shingleColor));
+          rm.position.set(0, yT + 0.18, 0); rm.castShadow = true; g.add(rm);
+        } else aBox(g, 0.9, 0.26, ridgeHalf * 2 + 1, mat, 0, yT + 0.16, 0);
+        return g;
+      }
       function initAlt() {
         var wrap = $('altCanvasWrap');
         aRen = new THREE.WebGLRenderer({ antialias: true });
@@ -8369,9 +8600,10 @@
         aBox(mh, pw2, 0.3, pd, woodM, 0, y0 + 0.4, H.l / 2 + pd / 2);
         var pr = aBox(mh, pw2 + 1, 0.24, pd + 1, seamM, 0, y0 + 8.2, H.l / 2 + pd / 2); pr.rotation.x = 0.18;
         for (var px = -pw2 / 2 + 1.5; px <= pw2 / 2 - 1; px += Math.max(7, pw2 / 3)) aBox(mh, 0.55, 6.9, 0.55, woodM, px, y0 + 4.0, H.l / 2 + pd - 0.4);
-        var tb1 = aBox(mh, 0.45, 5.6, 0.45, woodM, -2.3, y0 + 8.7, H.l / 2 + pd - 0.4); tb1.rotation.z = 0.72;
-        var tb2 = aBox(mh, 0.45, 5.6, 0.45, woodM, 2.3, y0 + 8.7, H.l / 2 + pd - 0.4); tb2.rotation.z = -0.72;
-        aBox(mh, 0.45, 4.4, 0.45, woodM, 0, y0 + 8.1, H.l / 2 + pd - 0.4);
+        var trussBaseBf = y0 + 8.2 + Math.sin(0.18) * (pd / 2 - 0.4) + 0.14, trussZBf = H.l / 2 + pd - 0.4; // truss seated on the porch roof surface, not through it
+        var tb1 = aBox(mh, 0.45, 4.6, 0.45, woodM, -1.45, trussBaseBf + 1.72, trussZBf); tb1.rotation.z = 0.72;
+        var tb2 = aBox(mh, 0.45, 4.6, 0.45, woodM, 1.45, trussBaseBf + 1.72, trussZBf); tb2.rotation.z = -0.72;
+        aBox(mh, 0.45, 3.2, 0.45, woodM, 0, trussBaseBf + 1.6, trussZBf);
         // covered back porch
         aBox(mh, 22, 0.3, 10, woodM, 2, y0 + 0.4, -H.l / 2 - 5);
         aBox(mh, 23, 0.22, 11, seamM, 2, y0 + 8.3, -H.l / 2 - 5);
@@ -8389,7 +8621,7 @@
           var gm = new THREE.Mesh(new THREE.ShapeGeometry(sh), body); gm.rotation.y = Math.PI / 2; gm.position.x = sx * H.garageW / 2; gm.castShadow = true; gg.add(gm);
           var guv2 = gm.geometry.attributes.uv; if (guv2) for (var gi4 = 0; gi4 < guv2.count; gi4++) guv2.setXY(gi4, guv2.getX(gi4) / SID_TILE, guv2.getY(gi4) / SID_TILE); // siding course scale on the garage gables
         });
-        for (var g3 = 0; g3 < 3; g3++) { var g3x = (g3 - 1) * (H.garageW / 3); aBox(gg, H.garageW / 3 - 1.6, 7.5, 0.1, dark, g3x, y0 + 3.75, H.garageD / 2 + 0.03); aBox(gg, H.garageW / 3 - 2.4, 7, 0.14, glass, g3x, y0 + 3.75, H.garageD / 2 + 0.08); }
+        for (var g3 = 0; g3 < 3; g3++) { var g3x = (g3 - 1) * (H.garageW / 3); aBox(gg, H.garageW / 3 - 1.6, 7.5, 0.1, aMat(H.garageDoorColor || '#2b2f33', 0.6), g3x, y0 + 3.75, H.garageD / 2 + 0.03); aBox(gg, H.garageW / 3 - 2.4, 7, 0.14, glass, g3x, y0 + 3.75, H.garageD / 2 + 0.08); }
         // ----- guest house (left, angled the other way) -----
         var gh = new THREE.Group(); gh.position.set(-64, 0, -2); gh.rotation.y = -0.56; aGroup.add(gh);
         aBox(gh, H.guestW + 2, 0.5, H.guestL + 2, conc, 0, 0.25, 0);
@@ -8407,6 +8639,32 @@
         aCam.position.set(118, 74, 128); aCtl.target.set(-2, 4, 8);
       }
 
+      /* The attached garage doors' color: the Garage door color pick when
+         set, otherwise exactly the color each style has always had
+         (standard light gray, carriage wood brown, glass dark frames). */
+      function garageDoorHex() { return H.garageDoorColor || (H.garageDoorStyle === 'carriage' ? '#6e4f30' : H.garageDoorStyle === 'glass' ? '#2b2f33' : '#d8dcde'); }
+      /* ---------- added lot buildings (simple site buildings drawn beside
+         the main one; the lot view owns the list and pushes it here) ---------- */
+      var siteBldgsA = [];
+      function drawSiteAlt() {
+        if (!aOK || !aGroup || !siteBldgsA.length) return;
+        var wallM = aMat('#c0bba9', 0.85), roofM2 = aMat('#43474b', 0.6), concM = aMat('#c6c6c3', 0.95), doorM = aMat('#d8dcde', 0.5), postM = aMat('#eef0ee', 0.5);
+        siteBldgsA.forEach(function (b) {
+          var g = new THREE.Group(); g.position.set(b.dx, 0, b.dz); aGroup.add(g);
+          var hgt = b.type === 'barn' ? 12 : b.type === 'carport' ? 10 : b.type === 'shed' ? 7 : 9;
+          aBox(g, b.w + 2, 0.5, b.l + 2, concM, 0, 0.25, 0);
+          if (b.type === 'carport') {
+            [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { aBox(g, 0.6, hgt, 0.6, postM, c[0] * (b.w / 2 - 0.6), 0.5 + hgt / 2, c[1] * (b.l / 2 - 0.6)); });
+            var rf = aBox(g, b.w + 2, 0.3, b.l + 2, roofM2, 0, 0.5 + hgt + 0.4, 0); rf.rotation.z = 0.06;
+            return;
+          }
+          aBox(g, b.w, hgt, b.l, wallM, 0, 0.5 + hgt / 2, 0);
+          var rw = b.w, rl = b.l, rg = g;
+          if (rw > rl) { rg = new THREE.Group(); rg.rotation.y = Math.PI / 2; g.add(rg); var t = rw; rw = rl; rl = t; }
+          roofPrism(rg, rw, rl, 0.5 + hgt, (rw / 2) * 0.36, roofM2, wallM);
+          if (b.type !== 'shed') aBox(g, Math.min(b.w - 3, 16), 7, 0.18, doorM, 0, 0.5 + 3.5, b.l / 2 + 0.08);
+        });
+      }
       function buildAlt3D() {
         if (!aOK) { try { if (window.THREE) initAlt(); } catch (e) { aOK = false; } }
         if (!aOK) return;
@@ -8422,7 +8680,7 @@
           aBox(aGroup, H.w + 2, 0.5, H.l + 2, conc, 0, 0.25, 0);
           if (H.found === 'basement') aBox(aGroup, H.w + 0.4, 2.2, H.l + 0.4, conc, 0, 1.1, 0);
           var y0 = H.found === 'basement' ? 2.2 : 0.5;
-          if (H.strategy === 'blackfarm') { buildBlackfarm3D(sidMat, roofM, trim, dark, glass, conc, y0); mdlAfterBuild(); return; }
+          if (H.strategy === 'blackfarm') { buildBlackfarm3D(sidMat, roofM, trim, dark, glass, conc, y0); drawSiteAlt(); mdlAfterBuild(); return; }
           var isL = H.strategy === 'lshape' && H.stories === 1;
           if (isL) {
             // true L footprint: front strip the full length + a back leg at one end, covered patio in the notch
@@ -8443,9 +8701,7 @@
             texBox(aGroup, H.w, wallH, H.l, sidMat, 0, y0 + wallH / 2, 0);
             cornerBoards(aGroup, H.w, wallH, H.l, y0, trim);
             if (H.roofStyle === 'hip') {
-              var hip = new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(H.w, H.l) / 2 * 0.78, rise + 2, 4), roofM);
-              hip.rotation.y = Math.PI / 4; hip.scale.set(H.w / Math.max(H.w, H.l) * 1.15, 1, H.l / Math.max(H.w, H.l) * 1.15);
-              hip.position.y = y0 + wallH + (rise + 2) / 2; hip.castShadow = true; aGroup.add(hip);
+              hipRoof(aGroup, H.w, H.l, y0 + wallH, rise, roofM);
             } else roofPrism(aGroup, H.w, H.l, y0 + wallH, rise, roofM, sidMat);
           }
           if (H.styleBF && !isL) {
@@ -8489,10 +8745,11 @@
             aBox(aGroup, pw2, 0.3, pd, aMat('#8a6b4a', 0.85), 0, y0 + 0.4, H.l / 2 + pd / 2);
             var pr = aBox(aGroup, pw2 + 1, 0.24, pd + 1, roofM, 0, y0 + 8.2, H.l / 2 + pd / 2); pr.rotation.x = 0.18;
             for (var px = -pw2 / 2 + 1.5; px <= pw2 / 2 - 1; px += Math.max(7, pw2 / 3)) aBox(aGroup, 0.5, 6.9, 0.5, postM, px, y0 + 4.0, H.l / 2 + pd - 0.4); // posts stop at the porch roof underside (they used to poke through the sloped roof plane)
-            if (H.styleBF) { // timber gable truss over the entry
-              var tb1 = aBox(aGroup, 0.45, 5.6, 0.45, postM, -2.3, y0 + 8.7, H.l / 2 + pd - 0.4); tb1.rotation.z = 0.72;
-              var tb2 = aBox(aGroup, 0.45, 5.6, 0.45, postM, 2.3, y0 + 8.7, H.l / 2 + pd - 0.4); tb2.rotation.z = -0.72;
-              aBox(aGroup, 0.45, 4.4, 0.45, postM, 0, y0 + 8.1, H.l / 2 + pd - 0.4);
+            if (H.styleBF) { // timber gable truss over the entry — seated ON the porch roof surface (it used to be centered on the slab, so its ends poked through the roof plane)
+              var trussBase = y0 + 8.2 + Math.sin(0.18) * (pd / 2 - 0.4) + 0.14, trussZ = H.l / 2 + pd - 0.4;
+              var tb1 = aBox(aGroup, 0.45, 4.6, 0.45, postM, -1.45, trussBase + 1.72, trussZ); tb1.rotation.z = 0.72;
+              var tb2 = aBox(aGroup, 0.45, 4.6, 0.45, postM, 1.45, trussBase + 1.72, trussZ); tb2.rotation.z = -0.72;
+              aBox(aGroup, 0.45, 3.2, 0.45, postM, 0, trussBase + 1.6, trussZ);
             }
             if (H.porchStyle === 'screened') { // screen panels between the porch posts, with a gap at the door
               var scrM = new THREE.MeshStandardMaterial({ color: 0xaebfba, roughness: 0.4, metalness: 0.1, transparent: true, opacity: 0.5 });
@@ -8541,24 +8798,24 @@
             if (H.garage === 3) {
               for (var g3 = 0; g3 < 3; g3++) { var g3x = gx + (g3 - 1) * (gw / 3);
                 if (H.garageDoorStyle === 'carriage') {
-                  aBox(aGroup, gw / 3 - 1.6, 7.5, 0.12, aMat('#6e4f30', 0.7), g3x, y0 + 3.75, gz + gd / 2 + 0.05);
+                  aBox(aGroup, gw / 3 - 1.6, 7.5, 0.12, aMat(garageDoorHex(), 0.7), g3x, y0 + 3.75, gz + gd / 2 + 0.05);
                   var cb1 = aBox(aGroup, 0.35, 8.6, 0.16, dark, g3x, y0 + 3.75, gz + gd / 2 + 0.1); cb1.rotation.z = 0.62;
                   var cb2 = aBox(aGroup, 0.35, 8.6, 0.16, dark, g3x, y0 + 3.75, gz + gd / 2 + 0.1); cb2.rotation.z = -0.62;
-                } else { // glass panels — already the 3-car look
-                  aBox(aGroup, gw / 3 - 1.6, 7.5, 0.1, dark, g3x, y0 + 3.75, gz + gd / 2 + 0.03); aBox(aGroup, gw / 3 - 2.4, 7, 0.14, glass, g3x, y0 + 3.75, gz + gd / 2 + 0.08);
+                } else { // glass panels — already the 3-car look; the frame follows the garage door color, the glass stays glass
+                  aBox(aGroup, gw / 3 - 1.6, 7.5, 0.1, aMat(garageDoorHex(), 0.6), g3x, y0 + 3.75, gz + gd / 2 + 0.03); aBox(aGroup, gw / 3 - 2.4, 7, 0.14, glass, g3x, y0 + 3.75, gz + gd / 2 + 0.08);
                 }
               }
             } else if (H.garageDoorStyle === 'glass') {
-              aBox(aGroup, gw - 3, 6.8, 0.14, dark, gx, y0 + 3.4, gz + gd / 2 + 0.06);
+              aBox(aGroup, gw - 3, 6.8, 0.14, aMat(garageDoorHex(), 0.6), gx, y0 + 3.4, gz + gd / 2 + 0.06);
               aBox(aGroup, gw - 4.2, 6.2, 0.18, glass, gx, y0 + 3.4, gz + gd / 2 + 0.1);
             } else if (H.garageDoorStyle === 'carriage') {
-              aBox(aGroup, gw - 3, 6.8, 0.16, aMat('#6e4f30', 0.7), gx, y0 + 3.4, gz + gd / 2 + 0.08);
+              aBox(aGroup, gw - 3, 6.8, 0.16, aMat(garageDoorHex(), 0.7), gx, y0 + 3.4, gz + gd / 2 + 0.08);
               var cc1 = aBox(aGroup, 0.35, 7.6, 0.2, dark, gx - (gw - 3) / 4, y0 + 3.4, gz + gd / 2 + 0.12); cc1.rotation.z = 0.6;
               var cc2 = aBox(aGroup, 0.35, 7.6, 0.2, dark, gx - (gw - 3) / 4, y0 + 3.4, gz + gd / 2 + 0.12); cc2.rotation.z = -0.6;
               var cc3 = aBox(aGroup, 0.35, 7.6, 0.2, dark, gx + (gw - 3) / 4, y0 + 3.4, gz + gd / 2 + 0.12); cc3.rotation.z = 0.6;
               var cc4 = aBox(aGroup, 0.35, 7.6, 0.2, dark, gx + (gw - 3) / 4, y0 + 3.4, gz + gd / 2 + 0.12); cc4.rotation.z = -0.6;
             } else {
-              aBox(aGroup, gw - 3, 6.8, 0.18, aMat('#d8dcde', 0.5), gx, y0 + 3.4, gz + gd / 2 + 0.1);
+              aBox(aGroup, gw - 3, 6.8, 0.18, aMat(garageDoorHex(), 0.5), gx, y0 + 3.4, gz + gd / 2 + 0.1);
             }
             if (garSide3D) { // entry door from the garage into the house, on the shared wall
               aBox(aGroup, 0.16, 6.8, 3, dark, gx - garSide3D.side * (gw / 2 + 0.05), y0 + 3.4, gz);
@@ -8704,7 +8961,7 @@
           aBox(aGroup, B.w, 13, B.l, bb, 0, 0.5 + 6.5, 0);
           roofPrism(aGroup, B.w, B.l, 13.5, (B.w / 2) * 0.33, br, bb);
           aBox(aGroup, B.w + 0.35, 13.1, 0.55, br, 0, 0.5 + 6.55, B.l / 2 - B.liveLen); // trim band marking the living / shop split line
-          for (var bi = 0; bi < B.doors; bi++) aBox(aGroup, 11, 10.5, 0.18, aMat('#d8dcde', 0.5), (bi - (B.doors - 1) / 2) * 14, 0.5 + 5.25, -B.l / 2 - 0.07);
+          for (var bi = 0; bi < B.doors; bi++) aBox(aGroup, 11, 10.5, 0.18, aMat((window.BFBarn && BFBarn.state.doorColor) || '#d8dcde', 0.5), (bi - (B.doors - 1) / 2) * 14, 0.5 + 5.25, -B.l / 2 - 0.07); // shop doors follow the barn Door color pick
           aBox(aGroup, 3, 6.8, 0.18, dark, -B.w / 4, 0.5 + 3.4, B.l / 2 + 0.07);
           for (var bj = 0; bj < 4; bj++) aBox(aGroup, 2.8, 3, 0.15, glass, -B.w / 2 + 5 + bj * 6.5, 0.5 + 6.4, B.l / 2 + 0.06);
           if (B.porch !== 'none') { aBox(aGroup, B.w * 0.7, 0.3, 7, aMat('#8a6b4a', 0.85), 0, 0.9, B.l / 2 + 3.5); var bpr = aBox(aGroup, B.w * 0.7 + 1, 0.24, 8, br, 0, 8.6, B.l / 2 + 3.5); bpr.rotation.x = 0.18; }
@@ -8715,6 +8972,7 @@
           if (aXray) aXrayMats([bb, br]);
           aCam.position.set(B.l * 0.8 + 16, 24, B.l * 0.8 + 16); aCtl.target.set(0, 7, 0);
         }
+        drawSiteAlt();
         mdlAfterBuild();
       }
 
@@ -8741,7 +8999,7 @@
         if (active === 'house' && H.strategy === 'blackfarm' && H.stories === 1) {
           var sidE = [mdlSw('siding', 'Siding color', HOUSE_COLORS, function () { return H.color; }, function (hex) { H.color = hex; H.colorName = mdlNameOf(HOUSE_COLORS, hex); })];
           P('bfmain', 'Main house', [56, 9, -4], [H.w + 6, 19, H.l + 14], { x: 112, y: 16, w: H.l, h: H.w }, [0, 0, 0], sidE);
-          P('bfgarage', 'Garage (angled, 3-car)', [-6, 6, 30], [56, 14, 30], { x: 51, y: 30, w: 50, h: 24 }, [0, 0, 1], [mdlSelC('gds', 'Garage door style', [['standard', 'Standard panels'], ['carriage', 'Carriage style'], ['glass', 'Glass panels']], function () { return H.garageDoorStyle; }, function (v) { H.garageDoorStyle = v; })]);
+          P('bfgarage', 'Garage (angled, 3-car)', [-6, 6, 30], [56, 14, 30], { x: 51, y: 30, w: 50, h: 24 }, [0, 0, 1], [mdlSelC('gds', 'Garage door style', [['standard', 'Standard panels'], ['carriage', 'Carriage style'], ['glass', 'Glass panels']], function () { return H.garageDoorStyle; }, function (v) { H.garageDoorStyle = v; }), mdlSw('gdoorcolor', 'Garage door color', HOUSE_COLORS, function () { return H.garageDoorColor || '#2b2f33'; }, function (hex) { H.garageDoorColor = hex; })]);
           P('bfguest', 'Guest house', [-64, 8, -2], [H.guestW + 6, 17, H.guestL + 6], { x: 28 - H.guestL / 2, y: 38 - H.guestW / 2, w: H.guestL, h: H.guestW }, [-1, 0, 0], sidE);
           return parts;
         }
@@ -8778,7 +9036,8 @@
             P('garage', 'Attached garage', [gx, 4.4, gz], [gw, 8.8, gd], gplan, gdir, [
               mdlStep('garw', 'Garage width', 10, 50, 2, 'ft', function () { return H.garageW; }, function (v) { H.garageW = v; }),
               mdlStep('gard', 'Garage depth', 10, 50, 2, 'ft', function () { return H.garageD; }, function (v) { H.garageD = v; }),
-              mdlSelC('gds', 'Garage door style', [['standard', 'Standard panels'], ['carriage', 'Carriage style'], ['glass', 'Glass panels']], function () { return H.garageDoorStyle; }, function (v) { H.garageDoorStyle = v; })
+              mdlSelC('gds', 'Garage door style', [['standard', 'Standard panels'], ['carriage', 'Carriage style'], ['glass', 'Glass panels']], function () { return H.garageDoorStyle; }, function (v) { H.garageDoorStyle = v; }),
+              mdlSw('gdoorcolor', 'Garage door color', HOUSE_COLORS, function () { return garageDoorHex(); }, function (hex) { H.garageDoorColor = hex; })
             ]);
           }
           if (H.porch !== 'none') {
@@ -9101,6 +9360,15 @@
           b.obj.position.set(b.pos.x + b.dir[0] * mdlExplode * 9, b.pos.y + b.dir[1] * mdlExplode * 9, b.pos.z + b.dir[2] * mdlExplode * 9);
         });
       }
+      /* The exploded view must never stick: it is not saved with a build,
+         and every load / structure switch seats the model back together
+         (positions return to the exact captured bases at 0). */
+      function mdlResetExplode() {
+        mdlExplode = 0;
+        var ex = $('mdlExplode'); if (ex) ex.value = '0';
+        var v = $('mdlExplodeVal'); if (v) v.textContent = '0%';
+        if (mdlBase) mdlApplyExplode();
+      }
       /* ---------- linked mini-blueprint ---------- */
       function mdlRenderMini() {
         var panel = $('miniPlanPanel'), holder = $('miniPlanHolder');
@@ -9166,7 +9434,7 @@
         select: function (id) { mdlSelectPart(id, false); },
         selected: function () { return mdlSel; },
         parts: function () { return mdlParts.map(function (p) { return p.id; }); },
-        explode: function (t) { mdlExplode = t; mdlApplyExplode(); mdlShowHighlight(); },
+        explode: function (t) { mdlExplode = t; var ex = $('mdlExplode'); if (ex) ex.value = String(Math.round(t * 100)); var v = $('mdlExplodeVal'); if (v) v.textContent = Math.round(t * 100) + '%'; mdlApplyExplode(); mdlShowHighlight(); },
         fly: function (v) { mdlFly(v); },
         room: function () { return mdlRoomSel ? mdlRoomSel.name : null; }
       };
@@ -9254,6 +9522,9 @@
           if (BFPro.engineered) { var eT = BFProTier(r.sqft); r.lines.push(L('Engineered drawings & permits package \u2014 stamped plans + permit fee allowance', 'flat, ' + eT.name + ' tier', eT.mat, eT.lab)); r.materials += eT.mat; r.built += eT.mat + eT.lab; }
           if (BFPro.sitePrep) { var fp = proFootprint(); r.lines.push(L('Site prep package \u2014 clearing, grading & gravel pad under the building', fmt(fp) + ' sq ft of footprint', fp * BFProSitePrep.mat, fp * BFProSitePrep.lab)); r.materials += fp * BFProSitePrep.mat; r.built += fp * (BFProSitePrep.mat + BFProSitePrep.lab); }
         }
+        if (window.BFAddedLines) { // Added lot buildings ride on the sheets too, one line each
+          window.BFAddedLines().forEach(function (l) { r.lines.push(L(l.label, l.qty, l.mat, l.lab)); r.materials += l.mat; r.built += l.mat + l.lab; });
+        }
         return r;
       }
       function currentSpec() {
@@ -9332,6 +9603,8 @@
         if (bb) bb.style.display = active === 'barn' ? 'none' : '';
       }
       function switchStruct(name) {
+        mdlResetExplode();
+        if (window.BFBarn && BFBarn.resetExplode) BFBarn.resetExplode();
         if (name === active) { updateBuildingBar(); return; }
         if (active === 'barn') {
           barnSnap = { price: $('priceBody').innerHTML, matT: $('matTotal').textContent, matS: $('matSub').textContent, builtT: $('builtTotal').textContent, builtS: $('builtSub').textContent, dims: $('dimsLine').innerHTML, glT: $('glTotal').textContent };
@@ -9426,6 +9699,13 @@
         b.addEventListener('click', function () { H.trimColor = c.hex; H.trimColorName = c.name; $('hTrimName').textContent = c.name; $('hTrimSwatches').querySelectorAll('.sw').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); refreshAlt(); });
         $('hTrimSwatches').appendChild(b);
       });
+      HOUSE_COLORS.forEach(function (c) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'sw' + (H.garageDoorColor === c.hex ? ' on' : '');
+        b.style.background = c.hex; b.title = c.name; b.setAttribute('aria-label', 'Garage door color ' + c.name);
+        b.addEventListener('click', function () { H.garageDoorColor = c.hex; $('hGarageDoorName').textContent = c.name; $('hGarageDoorSwatches').querySelectorAll('.sw').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); var rr = $('hGarageDoorResetRow'); if (rr) rr.style.display = ''; refreshAlt(); });
+        $('hGarageDoorSwatches').appendChild(b);
+      });
+      (function () { var rst = $('hGarageDoorReset'); if (rst) rst.addEventListener('click', function () { H.garageDoorColor = null; $('hGarageDoorName').textContent = 'Standard'; $('hGarageDoorSwatches').querySelectorAll('.sw').forEach(function (x) { x.classList.remove('on'); }); var rr = $('hGarageDoorResetRow'); if (rr) rr.style.display = 'none'; refreshAlt(); }); })();
       function bindPair(numId, rangeId, obj, key, cb) {
         var n = $(numId), r = $(rangeId);
         n.addEventListener('change', function () { obj[key] = parseFloat(n.value) || obj[key]; r.value = obj[key]; n.value = obj[key]; refreshAlt(); if (cb) cb(); });
@@ -9645,6 +9925,10 @@
         var hts = $('hTrimSwatches');
         if (hts) hts.querySelectorAll('.sw').forEach(function (x, i) { x.classList.toggle('on', HOUSE_COLORS[i] && HOUSE_COLORS[i].hex === H.trimColor); });
         var htn2 = $('hTrimName'); if (htn2) htn2.textContent = H.trimColorName || 'Bright White';
+        var hgd = $('hGarageDoorSwatches');
+        if (hgd) hgd.querySelectorAll('.sw').forEach(function (x, i) { x.classList.toggle('on', !!H.garageDoorColor && HOUSE_COLORS[i] && HOUSE_COLORS[i].hex === H.garageDoorColor); });
+        var hgdn = $('hGarageDoorName'); if (hgdn) hgdn.textContent = H.garageDoorColor ? mdlNameOf(HOUSE_COLORS, H.garageDoorColor) : 'Standard';
+        var hgdr = $('hGarageDoorResetRow'); if (hgdr) hgdr.style.display = H.garageDoorColor ? '' : 'none';
         syncAltPieces();
       }
       window.BFAlt = {
@@ -9654,12 +9938,26 @@
         switchTo: function (name) { switchStruct(name); },
         res: function () { return currentRes(); },
         spec: function () { return currentSpec(); },
+        priceFor: function (name, w, l) { // price a structure kind at a given size with its default spec (for added lot buildings), then put the real design back
+          var tgt = { house: H, garage: G, shed: S, carport: C, barndo: B }[name];
+          if (!tgt || !ALT_DEFAULTS[name]) return null;
+          var keep = JSON.parse(JSON.stringify(tgt));
+          var def = JSON.parse(JSON.stringify(ALT_DEFAULTS[name]));
+          def.w = w; def.l = l;
+          if (name === 'barndo') def.liveLen = Math.max(8, Math.min(24, Math.round(l * 0.4)));
+          deepAssignA(tgt, def);
+          var r = name === 'house' ? housePrice() : name === 'garage' ? garagePrice() : name === 'shed' ? shedPrice() : name === 'carport' ? carportPrice() : barndoPrice();
+          deepAssignA(tgt, keep);
+          return { materials: r.materials, built: r.built };
+        },
+        setSiteBuildings: function (list) { siteBldgsA = list || []; if (aOK && aGroup && altViewMode === '3d') buildAlt3D(); },
         houseDerived: houseDerived, garageSq: garageSq, wingSq: wingSq, guestSq: guestSq,
         porchSqEff: porchSqEff, porchWEff: porchWEff, porchDEff: porchDEff,
         setState: function (name, obj) {
           var tgt = { house: H, garage: G, shed: S, carport: C, barndo: B }[name];
           if (!tgt || !obj) return;
           deepAssignA(tgt, JSON.parse(JSON.stringify(obj)));
+          mdlResetExplode();
           syncAltUI();
           if (name === active) refreshAlt();
         },
@@ -9882,6 +10180,7 @@
           }
           $('mbMsg').textContent = 'Opened \u201C' + rec.name + '\u201D — every pick restored.';
           window.BFBuildName = rec.name;
+          if (rec.added) { lot.added = clone(rec.added); saveLot(); renderLot(); renderAddedPanel(); pushSite3D(); }
           if (rec.prepFor != null || rec.prepBy != null) {
             sell.prepFor = rec.prepFor || ''; sell.prepBy = rec.prepBy || '';
             $('sellFor').value = sell.prepFor; $('sellBy').value = sell.prepBy; saveSell();
@@ -9903,6 +10202,7 @@
             id: 'b' + Date.now(), name: name, struct: struct,
             date: new Date().toISOString(), dateText: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
             state: curStateClone(), spec: curSpec(), sqft: res.sqft,
+            added: clone(lot.added || []),
             prepFor: sell.prepFor, prepBy: sell.prepBy,
             totals: { materials: res.materials, built: res.built }, thumb: thumb
           });
@@ -10849,25 +11149,32 @@
         var struct = curStruct(), defs = STEP_DEFS[struct];
         var mats = defs.map(function () { return 0; }), builts = defs.map(function () { return 0; });
         var res = curRes(), totalMat, totalBuilt;
+        // added lot buildings ride in their own step row, so the step sums
+        // still land exactly on the two sheet totals (which include them)
+        var aLines = addedLines(), aMat = 0, aBuilt = 0;
+        aLines.forEach(function (l) { aMat += l.mat; aBuilt += l.mat + l.lab; });
+        function isAdded(label) { return label.indexOf('Added building') === 0; }
         if (struct === 'barn') {
           var r = res.barnRes;
-          r.lines.forEach(function (l) { mats[classify(defs, l.label)] += l.amount; });
+          r.lines.forEach(function (l) { if (!isAdded(l.label)) mats[classify(defs, l.label)] += l.amount; });
           var lab = defs.map(function () { return 0; });
-          r.builtLines.forEach(function (l) { lab[classify(defs, l.label)] += l.amount; });
+          r.builtLines.forEach(function (l) { if (!isAdded(l.label)) lab[classify(defs, l.label)] += l.amount; });
           var matSum = mats.reduce(function (t, v) { return t + v; }, 0);
           mats.forEach(function (m, i) { builts[i] = m + lab[i] + (matSum > 0 ? r.labor * m / matSum : 0); });
           var floorIdx = 1;
           builts[floorIdx] += Math.max(0, r.floorInstalled);
-          totalMat = r.materials; totalBuilt = r.built;
+          totalMat = r.materials - aMat; totalBuilt = r.built - aBuilt;
         } else {
-          res.lines.forEach(function (l) { var i = classify(defs, l.label); mats[i] += l.mat; builts[i] += l.mat + l.lab; });
-          totalMat = res.materials; totalBuilt = res.built;
+          res.lines.forEach(function (l) { if (isAdded(l.label)) return; var i = classify(defs, l.label); mats[i] += l.mat; builts[i] += l.mat + l.lab; });
+          totalMat = res.materials - aMat; totalBuilt = res.built - aBuilt;
         }
         var matR = mats.map(function (v) { return Math.round(v); });
         fixResidual(matR, Math.round(totalMat));
         var builtR = builts.map(function (v) { return Math.round(v); });
         fixResidual(builtR, Math.round(totalBuilt));
-        return defs.map(function (d, i) { return { t: d.t, mat: matR[i], built: builtR[i] }; });
+        var rows = defs.map(function (d, i) { return { t: d.t, mat: matR[i], built: builtR[i] }; });
+        if (aLines.length) rows.push({ t: 'Added buildings', mat: Math.round(aMat), built: Math.round(aBuilt) });
+        return rows;
       }
       function renderStepCosts() {
         var rows = stepCosts(), res = curRes();
@@ -10945,7 +11252,52 @@
       var LOT_KEY = 'bf_lot_v1';
       var lot = storeGet(LOT_KEY, null) || { w: 120, l: 160, pos: {} };
       if (!lot.pos) lot.pos = {};
+      if (!Array.isArray(lot.added)) lot.added = [];
       function saveLot() { storeSet(LOT_KEY, lot); }
+
+      /* ---------- added buildings on the lot ----------
+         Extra buildings beside the main one. Each is priced with the
+         app's own per-structure pricing at its drawn size with that
+         kind's standard/default spec (the priceFor bridges swap a
+         default state in, price it, and put the real design back) —
+         no separate rate table. pricingAdded guards the recursion:
+         while an added building is being priced, the sheet-line hook
+         below returns nothing, so totals never count buildings twice. */
+      var ADDED_TYPES = {
+        garage: { label: 'Garage', defW: 24, defD: 32 },
+        shed: { label: 'Shed', defW: 12, defD: 16 },
+        barn: { label: 'Pole Barn', defW: 30, defD: 40 },
+        house: { label: 'House', defW: 28, defD: 36 },
+        carport: { label: 'Carport', defW: 18, defD: 20 }
+      };
+      var pricingAdded = false;
+      function addedPrice(a) {
+        if (!ADDED_TYPES[a.type]) return null;
+        pricingAdded = true;
+        try { return a.type === 'barn' ? BFBarn.priceFor(a.w, a.d) : BFAlt.priceFor(a.type, a.w, a.d); }
+        catch (e) { return null; }
+        finally { pricingAdded = false; }
+      }
+      function addedLines() {
+        if (pricingAdded) return [];
+        return (lot.added || []).map(function (a) {
+          var p = addedPrice(a); if (!p) return null;
+          var nm = (a.name || ADDED_TYPES[a.type].label).trim() || ADDED_TYPES[a.type].label;
+          return { label: 'Added building \u2014 ' + nm + ' (' + ADDED_TYPES[a.type].label + ') ' + a.w + '\u00D7' + a.d, qty: fmt(a.w * a.d) + ' sq ft \u00B7 standard spec for a ' + ADDED_TYPES[a.type].label.toLowerCase(), mat: p.materials, lab: p.built - p.materials };
+        }).filter(Boolean);
+      }
+      window.BFAddedLines = addedLines;
+      function pushSite3D() {
+        try {
+          var fp = footprint(), pos = lotPos(fp);
+          var mcx = pos.x + fp.bw / 2, mcy = pos.y + fp.bd / 2;
+          var list = (lot.added || []).map(function (a) {
+            return { type: a.type, name: a.name, w: a.w, l: a.d, dx: (a.x + a.w / 2) - mcx, dz: -((a.y + a.d / 2) - mcy) };
+          });
+          if (window.BFAlt) BFAlt.setSiteBuildings(list);
+          if (window.BFBarn) BFBarn.setSiteBuildings(list);
+        } catch (e) {}
+      }
       function P(x, y, w, d, label, cls) { return { x: x, y: y, w: w, d: d, label: label, cls: cls || '' }; }
       function PC(cx, cy, w, d, rot, label, cls) { return { cx: cx, cy: cy, w: w, d: d, rot: rot, label: label, cls: cls || '' }; }
 
@@ -11096,6 +11448,16 @@
           out += '<rect x="' + X(dx - 6) + '" y="' + Y(pos.y) + '" width="' + (12 * sc) + '" height="' + (pos.y * sc) + '" fill="#9a9a94" stroke="rgba(0,0,0,0.25)"/>';
           out += '<text x="' + X(dx) + '" y="' + (Y(pos.y) + (pos.y * sc) / 2 + 4) + '" fill="#333" font-size="10.5" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">DRIVE</text>';
         }
+        // added buildings (draggable, own group under the main building)
+        if ((lot.added || []).length) {
+          out += '<g id="lotAdded">';
+          lot.added.forEach(function (a) {
+            var pts = [[a.x, a.y + a.d], [a.x + a.w, a.y + a.d], [a.x + a.w, a.y], [a.x, a.y]].map(function (pt) { return X(pt[0]) + ',' + Y(pt[1]); }).join(' ');
+            out += '<polygon data-added="' + a.id + '" points="' + pts + '" fill="#5b7a9e" stroke="#ffffff" stroke-width="2.5" style="cursor:grab;"/>';
+            out += '<text x="' + X(a.x + a.w / 2) + '" y="' + (Y(a.y + a.d / 2) + 4) + '" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif" style="pointer-events:none;">' + esc(a.name || ADDED_TYPES[a.type].label) + ' ' + a.w + '\u00D7' + a.d + '</text>';
+          });
+          out += '</g>';
+        }
         // building pieces
         out += '<g id="lotBldg" style="cursor:grab;">';
         fp.pieces.forEach(function (p) {
@@ -11137,6 +11499,18 @@
             e.preventDefault();
             return;
           }
+          var ap = e.target.closest('[data-added]');
+          if (ap) {
+            var aid = ap.getAttribute('data-added'), ab = null;
+            (lot.added || []).forEach(function (x) { if (x.id === aid) ab = x; });
+            if (ab) {
+              var ptA = svgPoint(svg, e);
+              lotDrag = { added: ab, dx: ptA.x - ab.x, dy: ptA.y - ab.y };
+              try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+              e.preventDefault();
+              return;
+            }
+          }
           var g = e.target.closest('#lotBldg'); if (!g) return;
           var pt = svgPoint(svg, e);
           lotDrag = { dx: pt.x - pos.x, dy: pt.y - pos.y };
@@ -11146,11 +11520,17 @@
         svg.addEventListener('pointermove', function (e) {
           if (!lotDrag) return;
           var pt = svgPoint(svg, e);
-          pos.x = Math.round((pt.x - lotDrag.dx) * 2) / 2;
-          pos.y = Math.round((pt.y - lotDrag.dy) * 2) / 2;
-          lotPos(fp); renderLot();
+          if (lotDrag.added) {
+            lotDrag.added.x = Math.round((pt.x - lotDrag.dx) * 2) / 2;
+            lotDrag.added.y = Math.round((pt.y - lotDrag.dy) * 2) / 2;
+          } else {
+            pos.x = Math.round((pt.x - lotDrag.dx) * 2) / 2;
+            pos.y = Math.round((pt.y - lotDrag.dy) * 2) / 2;
+            lotPos(fp);
+          }
+          renderLot();
         });
-        ['pointerup', 'pointercancel'].forEach(function (ev) { svg.addEventListener(ev, function () { if (lotDrag) { lotDrag = null; saveLot(); } }); });
+        ['pointerup', 'pointercancel'].forEach(function (ev) { svg.addEventListener(ev, function () { if (lotDrag) { lotDrag = null; saveLot(); pushSite3D(); renderAddedPanel(); } }); });
         // clearance readouts + fit check
         var left = pos.x, right = lot.w - (pos.x + fp.bw), front = pos.y, back = lot.l - (pos.y + fp.bd);
         $('lotRead').innerHTML =
@@ -11162,6 +11542,10 @@
         if (fp.bw > lot.w) warn = 'Too wide for this lot by ' + fmt(fp.bw - lot.w) + ' ft \u2014 the building is ' + fmt(fp.bw) + ' ft across (with its pieces) and the lot is ' + fmt(lot.w) + ' ft.';
         else if (fp.bd > lot.l) warn = 'Too deep for this lot by ' + fmt(fp.bd - lot.l) + ' ft \u2014 the building needs ' + fmt(fp.bd) + ' ft of depth and the lot has ' + fmt(lot.l) + ' ft.';
         else if (left < 0 || right < 0 || front < 0 || back < 0) warn = 'Part of the building is hanging off the lot \u2014 drag it back inside, or make the lot bigger.';
+        (lot.added || []).forEach(function (a) {
+          if (!warn && (a.x < 0 || a.y < 0 || a.x + a.w > lot.w || a.y + a.d > lot.l)) warn = 'The added building \u201C' + (a.name || ADDED_TYPES[a.type].label) + '\u201D is hanging off the lot \u2014 drag it back inside, shrink it, or make the lot bigger.';
+          if (!warn && a.x < pos.x + fp.bw && a.x + a.w > pos.x && a.y < pos.y + fp.bd && a.y + a.d > pos.y) warn = 'The added building \u201C' + (a.name || ADDED_TYPES[a.type].label) + '\u201D overlaps the main building \u2014 drag it clear.';
+        });
         if (warn) $('lotMsg').innerHTML = '<div class="lot-warn">' + esc(warn) + '</div>';
         else {
           var minClr = Math.min(left, right, front, back);
@@ -11190,7 +11574,7 @@
         if (lot.l !== 160) { $('lotLN').value = lot.l; $('lotLR').value = lot.l; }
         function nudge(dx, dy) {
           var fp = footprint(), pos = lotPos(fp);
-          pos.x += dx; pos.y += dy; lotPos(fp); saveLot(); renderLot();
+          pos.x += dx; pos.y += dy; lotPos(fp); saveLot(); renderLot(); pushSite3D();
         }
         $('nudL').addEventListener('click', function () { nudge(-2, 0); });
         $('nudR').addEventListener('click', function () { nudge(2, 0); });
@@ -11201,7 +11585,7 @@
           var key = curStruct();
           if (!lot.pos[key]) lot.pos[key] = { x: 20, y: 20 };
           lot.pos[key].rot = ((lot.pos[key].rot || 0) + 90) % 360;
-          saveLot(); renderLot();
+          saveLot(); renderLot(); pushSite3D();
         });
         var measBtn = $('lotMeasBtn');
         if (measBtn) measBtn.addEventListener('click', function () {
@@ -11213,6 +11597,75 @@
           renderLot();
         });
         syncRot();
+      })();
+
+      /* ---------- added buildings: panel, add / resize / rename / delete ---------- */
+      function renderAddedPanel() {
+        var holder = $('addedList'); if (!holder) return;
+        if (!(lot.added || []).length) {
+          holder.innerHTML = '<p class="mb-empty">No added buildings yet \u2014 pick a kind below and tap \u201CAdd a building\u201D. It shows on the lot and in the 3D view, and lands as its own line on both price sheets.</p>';
+          return;
+        }
+        var lines = addedLines();
+        holder.innerHTML = lot.added.map(function (a, i) {
+          var ln = lines[i];
+          return '<div class="added-item"><div class="added-top"><b>' + esc(ADDED_TYPES[a.type].label) + '</b>'
+            + '<input class="mb-namein added-name" type="text" maxlength="30" data-added-name="' + a.id + '" value="' + esc(a.name || ADDED_TYPES[a.type].label) + '" aria-label="Name for this added building" />'
+            + '<button class="btn" type="button" data-added-del="' + a.id + '">Delete</button></div>'
+            + '<div class="added-dims"><span>Width</span><span class="astepper"><button type="button" data-added-dim="' + a.id + ':w:-2" aria-label="Narrower">&minus;</button><span class="val">' + a.w + ' ft</span><button type="button" data-added-dim="' + a.id + ':w:2" aria-label="Wider">+</button></span>'
+            + '<span>Depth</span><span class="astepper"><button type="button" data-added-dim="' + a.id + ':d:-2" aria-label="Shallower">&minus;</button><span class="val">' + a.d + ' ft</span><button type="button" data-added-dim="' + a.id + ':d:2" aria-label="Deeper">+</button></span></div>'
+            + (ln ? '<div class="added-price">' + esc(ln.label) + ' \u2014 materials ' + money(ln.mat) + ' \u00B7 with labor ' + money(ln.mat + ln.lab) + ', on both price sheets</div>' : '')
+            + '</div>';
+        }).join('');
+      }
+      function addedChanged(msg) {
+        saveLot(); renderLot(); renderAddedPanel(); pushSite3D(); scheduleRefresh();
+        try { // re-render the active structure's price sheets right away, so their totals include the added buildings without waiting for another control to change
+          if (curStruct() === 'barn') { if (window.BFBarn && BFBarn.refresh) BFBarn.refresh(); }
+          else if (window.BFAlt && BFAlt.refresh) BFAlt.refresh();
+        } catch (e) {}
+        if (msg) $('addedMsg').textContent = msg;
+      }
+      (function wireAdded() {
+        var addBtn = $('addedAdd');
+        if (addBtn) addBtn.addEventListener('click', function () {
+          if ((lot.added || []).length >= 3) { $('addedMsg').textContent = 'Three added buildings is the limit \u2014 delete one to add another.'; return; }
+          var type = $('addedType').value, meta = ADDED_TYPES[type];
+          var fp = footprint(), pos = lotPos(fp);
+          var a = { id: 'ab' + Date.now().toString(36) + Math.floor(Math.random() * 99), type: type, name: meta.label, w: meta.defW, d: meta.defD, x: 0, y: 0 };
+          a.x = Math.max(0, Math.min(lot.w - a.w, pos.x + fp.bw + 10));
+          a.y = Math.max(0, Math.min(lot.l - a.d, pos.y));
+          if (a.x < pos.x + fp.bw && a.x + a.w > pos.x && a.y < pos.y + fp.bd && a.y + a.d > pos.y) a.y = Math.max(0, Math.min(lot.l - a.d, pos.y + fp.bd + 10)); // still overlapping — drop it below the main building
+          lot.added.push(a);
+          addedChanged('Added a ' + meta.label.toLowerCase() + ' (' + a.w + ' \u00D7 ' + a.d + ' ft) \u2014 drag it in the drawing to place it. It is priced on both sheets.');
+        });
+        var holder = $('addedList');
+        if (holder) {
+          holder.addEventListener('click', function (e) {
+            var del = e.target.closest('[data-added-del]'), dim = e.target.closest('[data-added-dim]');
+            if (del) {
+              var id = del.getAttribute('data-added-del'), gone = null;
+              lot.added = lot.added.filter(function (x) { if (x.id === id) gone = x; return x.id !== id; });
+              addedChanged(gone ? 'Deleted \u201C' + (gone.name || ADDED_TYPES[gone.type].label) + '\u201D \u2014 the sheets are back to the main building only.' : '');
+              return;
+            }
+            if (dim) {
+              var parts = dim.getAttribute('data-added-dim').split(':'), tgt = null;
+              lot.added.forEach(function (x) { if (x.id === parts[0]) tgt = x; });
+              if (tgt) {
+                var f = parts[1], dv = parseInt(parts[2], 10);
+                tgt[f] = Math.max(8, Math.min(80, tgt[f] + dv));
+                addedChanged('');
+              }
+            }
+          });
+          holder.addEventListener('change', function (e) {
+            var nm = e.target.closest('[data-added-name]'); if (!nm) return;
+            var id = nm.getAttribute('data-added-name');
+            lot.added.forEach(function (x) { if (x.id === id) x.name = nm.value.trim() || ADDED_TYPES[x.type].label; });
+            addedChanged('');
+          });
+        }
       })();
 
       /* ================================================================
@@ -11366,11 +11819,102 @@
       }
       $('structGrid').addEventListener('click', function () { setTimeout(scheduleRefresh, 60); });
 
+      /* ================================================================
+         SECTION MENU — the ☰ button fixed at the upper right. Picking a
+         section puts the app in single-section mode: only that section
+         shows, everything else steps aside (hidden, not scrolled to).
+         The mode lives in memory only — a fresh load always starts on
+         All sections. Switching structure keeps the mode when the new
+         structure has that section, and falls back to All sections
+         when it doesn't (Adjust Plan isn't on every structure).
+         ================================================================ */
+      var secMode = 'all';
+      var SEC_NAMES = { all: 'All sections', design: 'Design', '3d': '3D Model', blueprint: 'Blueprint', adjust: 'Adjust Plan', prices: 'Prices', lists: 'Materials & Lists', planbuild: 'Plan & Build', sell: 'Sell It' };
+      (function tagSections() {
+        var byId = { builderToolsCard: 'prices', priceCard: 'prices', stepCostCard: 'prices', sellCard: 'sell', matListCard: 'lists', cutListCard: 'lists', hwListCard: 'lists', schedCard: 'planbuild', lotCard: 'planbuild', barnSheetCard: 'blueprint planbuild', myBuildsCard: 'design', dimsLine: 'design', structPicker: 'design', buildingBar: 'design', barnStepsCard: 'planbuild', houseStepsCard: 'planbuild', garageStepsCard: 'planbuild', shedStepsCard: 'planbuild', carportStepsCard: 'planbuild', barndoStepsCard: 'planbuild' };
+        document.querySelectorAll('main.wrap > *').forEach(function (el) {
+          if (el.id === 'custBanner') return; // the customer-view banner always stays
+          if (el.classList.contains('viewer-card')) { el.setAttribute('data-sec', '3d blueprint adjust'); return; }
+          if (byId[el.id]) { el.setAttribute('data-sec', byId[el.id]); return; }
+          if (el.classList.contains('group-label')) {
+            var t = el.textContent || '';
+            el.setAttribute('data-sec', t.indexOf('Design') === 0 ? 'design' : t.indexOf('Price') === 0 ? 'prices' : 'planbuild');
+            return;
+          }
+          if (el.querySelector && el.querySelector('table.compare')) { el.setAttribute('data-sec', 'prices'); return; } // About These Prices
+          el.setAttribute('data-sec', 'design'); // structure option cards and pickers
+        });
+      })();
+      function secAvailable(mode) {
+        if (mode === 'adjust') {
+          if (curStruct() === 'barn') return false;
+          var b = $('adjTabBtn');
+          return !b || b.style.display !== 'none';
+        }
+        return true;
+      }
+      function applySecMode() {
+        document.body.setAttribute('data-secmode', secMode);
+        document.querySelectorAll('main.wrap > [data-sec]').forEach(function (el) {
+          var show = secMode === 'all' || (' ' + el.getAttribute('data-sec') + ' ').indexOf(' ' + secMode + ' ') >= 0;
+          el.classList.toggle('sec-hide', !show);
+        });
+        var lbl = $('secMenuLbl'); if (lbl) lbl.textContent = 'Menu \u00B7 ' + SEC_NAMES[secMode];
+        document.querySelectorAll('#secMenuPanel [data-secmode]').forEach(function (b) {
+          var on = b.getAttribute('data-secmode') === secMode;
+          b.classList.toggle('on', on);
+          var ck = b.querySelector('.sm-check'); if (ck) ck.textContent = on ? '\u2713' : '';
+        });
+      }
+      function setSecMode(mode) {
+        if (!secAvailable(mode)) mode = 'all';
+        secMode = mode;
+        applySecMode();
+        var panel = $('secMenuPanel'); if (panel) panel.classList.remove('open');
+        var btn = $('secMenuBtn'); if (btn) btn.setAttribute('aria-expanded', 'false');
+        if ((mode === '3d' || mode === 'blueprint' || mode === 'adjust') && curStruct() !== 'barn') {
+          var want = mode === '3d' ? '3d' : mode === 'blueprint' ? 'bp1' : 'adj';
+          var vb = document.querySelector('[data-aview="' + want + '"]');
+          if (vb) vb.click();
+        }
+        if (mode === 'prices') { var pc = $('priceCard'); if (pc) pc.open = true; }
+        if (mode === 'lists') { var mc = $('matListCard'); if (mc) mc.open = true; }
+        if (mode === 'sell') { var sc2 = $('sellCard'); if (sc2) sc2.open = true; }
+        if (mode === 'planbuild') { var lc = $('lotCard'); if (lc) lc.open = true; }
+        window.scrollTo(0, 0);
+      }
+      (function wireSecMenu() {
+        var btn = $('secMenuBtn'), panel = $('secMenuPanel');
+        if (!btn || !panel) return;
+        btn.addEventListener('click', function (e) { e.stopPropagation(); var open = panel.classList.toggle('open'); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+        panel.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-secmode]'); if (!b) return;
+          setSecMode(b.getAttribute('data-secmode'));
+        });
+        document.addEventListener('click', function (e) { if (!panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) { panel.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') panel.classList.remove('open'); });
+        document.addEventListener('click', function (e) { // a structure switch can take a section away — fall back to All sections
+          if (e.target.closest('[data-struct], #bldToHouse, #bldToBarn')) setTimeout(function () { if (!secAvailable(secMode)) secMode = 'all'; applySecMode(); }, 80);
+        });
+        var fb = $('bpFullBtn'), av = $('altView');
+        if (fb && av) {
+          if (!document.fullscreenEnabled || !av.requestFullscreen) fb.style.display = 'none';
+          fb.addEventListener('click', function () {
+            try {
+              if (document.fullscreenElement) document.exitFullscreen();
+              else { var p = av.requestFullscreen(); if (p && p.catch) p.catch(function () { }); }
+            } catch (e) { }
+          });
+        }
+        applySecMode();
+      })();
+
       /* ---------- init ---------- */
       var sharedLoaded = false;
       try { sharedLoaded = loadSharedDesign(); } catch (e) { }
       if (!sharedLoaded) restoreLast();
       renderBuilds();
+      try { renderAddedPanel(); pushSite3D(); } catch (e) { }
       scheduleRefresh();
     })();
     </script>
