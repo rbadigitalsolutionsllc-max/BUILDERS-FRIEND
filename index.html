@@ -288,6 +288,25 @@
       .struct-btn { min-height: 58px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--chip); color: var(--ink); font-weight: 700; font-size: 15.5px; padding: 8px 10px; text-align: left; line-height: 1.25; }
       .struct-btn small { display: block; font-weight: 400; font-size: 12.5px; opacity: .75; margin-top: 2px; }
       .struct-btn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+      @media (max-width: 560px) { .mode-grid { grid-template-columns: 1fr 1fr; } }
+      .mode-btn { min-height: 76px; border-radius: 14px; border: 2px solid var(--line); background: var(--chip); color: var(--ink); font-weight: 700; font-size: 19px; padding: 10px 12px; text-align: left; line-height: 1.25; font-family: "Barlow Condensed", "Barlow", sans-serif; letter-spacing: .01em; }
+      .mode-btn small { display: block; font-weight: 400; font-size: 13px; opacity: .8; margin-top: 3px; font-family: "Barlow", sans-serif; letter-spacing: 0; }
+      .mode-btn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .struct-sub-label { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 2px 0 6px; }
+      .building-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: var(--bar-bg); color: var(--bar-ink); border-radius: 12px; padding: 10px 14px; margin-top: 14px; }
+      .building-bar .bld-txt { font-family: "Barlow Condensed", sans-serif; font-size: 22px; font-weight: 700; letter-spacing: .01em; }
+      .building-bar .bld-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+      .building-bar button { min-height: 40px; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.4); background: transparent; color: var(--bar-ink); font-weight: 700; font-size: 14.5px; }
+      .featured-card { border: 2px solid var(--accent); border-radius: 14px; background: var(--card); padding: 16px; margin-top: 14px; overflow: hidden; }
+      .featured-card h3 { font-size: 26px; font-weight: 700; line-height: 1.15; }
+      .featured-card p { color: var(--muted); font-size: 14.5px; margin: 6px 0 12px; line-height: 1.45; }
+      .featured-card .fc-state { font-weight: 700; font-size: 14.5px; margin-top: 10px; display: none; }
+      .featured-card.picked { background: var(--chip); box-shadow: inset 0 0 0 2px var(--accent); }
+      .featured-card.picked .fc-state { display: block; color: var(--accent); }
+      .mb-filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px 0; }
+      .mb-filters button { min-height: 38px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-weight: 600; font-size: 14.5px; }
+      .mb-filters button.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
       .ranch-list { display: flex; flex-direction: column; gap: 8px; max-height: 430px; overflow-y: auto; padding: 2px; }
       .ranch-row { display: block; width: 100%; text-align: left; border: 1.5px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 12px; padding: 9px 12px; font: inherit; cursor: pointer; line-height: 1.3; }
       .ranch-row b { display: block; font-size: 15.5px; font-weight: 700; }
@@ -373,15 +392,29 @@
       <!-- STRUCTURE PICKER -->
       <div class="struct-picker" id="structPicker">
         <h2>What are you building?</h2>
-        <p>Pick a structure — the preview, options, price sheets and build steps all switch to match. Your pole barn design stays saved when you switch back.</p>
-        <div class="struct-grid" id="structGrid">
-          <button type="button" class="struct-btn on" data-struct="barn">Pole Barn<small>Shop, storage &amp; farm buildings</small></button>
-          <button type="button" class="struct-btn" data-struct="house">House<small>Full home with floor-plan blueprint</small></button>
-          <button type="button" class="struct-btn" data-struct="garage">Garage<small>1, 2 or 3-car detached garage</small></button>
-          <button type="button" class="struct-btn" data-struct="shed">Shed<small>Storage &amp; garden sheds</small></button>
-          <button type="button" class="struct-btn" data-struct="carport">Carport / Lean-to<small>Open cover — posts &amp; roof only</small></button>
-          <button type="button" class="struct-btn" data-struct="barndo">Barndominium / Workshop<small>Barn shell + living quarters</small></button>
+        <p>Two main builders, kept separate: pick <b>Pole Barn</b> or <b>House</b> and you only see that one's options, prices and steps. The other four buildings sit in their own row underneath. Each one keeps its own last design when you switch away and back.</p>
+        <div id="structGrid">
+          <div class="mode-grid">
+            <button type="button" class="mode-btn on" data-struct="barn">Pole Barn<small>Shop, storage &amp; farm buildings — post-frame options</small></button>
+            <button type="button" class="mode-btn" data-struct="house">House<small>Full home — floor plans, blueprint &amp; house options</small></button>
+          </div>
+          <div class="struct-sub-label">More buildings</div>
+          <div class="struct-grid">
+            <button type="button" class="struct-btn" data-struct="garage">Garage<small>1, 2 or 3-car detached garage</small></button>
+            <button type="button" class="struct-btn" data-struct="shed">Shed<small>Storage &amp; garden sheds</small></button>
+            <button type="button" class="struct-btn" data-struct="carport">Carport / Lean-to<small>Open cover — posts &amp; roof only</small></button>
+            <button type="button" class="struct-btn" data-struct="barndo">Barndominium / Workshop<small>Barn shell + living quarters</small></button>
+          </div>
         </div>
+      </div>
+
+      <!-- BUILDING BAR — always says what you're in -->
+      <div class="building-bar" id="buildingBar">
+        <span class="bld-txt" id="buildingText">Building: Pole Barn</span>
+        <span class="bld-btns">
+          <button type="button" id="bldToBarn" style="display:none;">Switch to Pole Barn</button>
+          <button type="button" id="bldToHouse">Switch to House</button>
+        </span>
       </div>
 
       <!-- MY BUILDS (saved designs, stored on this device) -->
@@ -394,6 +427,12 @@
             <button class="btn primary" type="button" id="mbSave">Save this build</button>
           </div>
           <p class="fineprint" id="mbMsg" style="padding-top:2px;"></p>
+          <div class="mb-filters" id="mbFilters" role="group" aria-label="Filter saved builds">
+            <button type="button" class="on" data-mbfilter="all">All</button>
+            <button type="button" data-mbfilter="barn">Pole Barn</button>
+            <button type="button" data-mbfilter="house">House</button>
+            <button type="button" data-mbfilter="other">Other</button>
+          </div>
           <div id="mbList"></div>
           <div class="row" style="margin-top:8px;"><span class="lab">Compare two builds<small>Side by side: specs, sizes and both totals</small></span></div>
           <div class="btnrow" style="padding-top:2px;">
@@ -1177,6 +1216,12 @@
 
       <!-- ============ HOUSE UI ============ -->
       <div id="houseUI" class="alt-ui" style="display:none;">
+      <div class="featured-card" id="blackRanchCard">
+        <h3>Black Ranch House — the full package</h3>
+        <p>Plan and style together, one tap: the Black Farmhouse Ranch + Guest House plan (main house, angled 3-car garage with glass-panel doors, angled guest house around a concrete court) with the Black Farmhouse style on it — black siding, black standing-seam roof, stone wainscot + stone chimney, timber porch posts and truss, wood front door. They always go on together from this card.</p>
+        <button class="btn primary" type="button" id="blackRanchBtn" style="min-height:52px;font-size:17px;">Build the Black Ranch House</button>
+        <div class="fc-state" id="blackRanchState">Picked — Black Ranch House plan + Black Farmhouse style are on together. See it in the 3D view above.</div>
+      </div>
       <details class="card" open>
         <summary><span class="sec-title">House — Size, Rooms &amp; Style</span><span class="chev">&#9662;</span></summary>
         <div class="card-body">
@@ -1249,6 +1294,24 @@
           <div class="row"><span class="lab">Windows</span><span class="ctl"><span class="astepper" data-hstep="windows" data-min="4" data-max="24"><button type="button" data-dir="-1">&minus;</button><span class="val">10</span><button type="button" data-dir="1">+</button></span></span></div>
           <div class="row"><span class="lab">Exterior doors<small>Front, back and side entry doors</small></span><span class="ctl"><span class="astepper" data-hstep="doors" data-min="1" data-max="4"><button type="button" data-dir="-1">&minus;</button><span class="val">2</span><button type="button" data-dir="1">+</button></span></span></div>
           <p class="fineprint">Tip: tap <b>Blueprint — Floor 1</b> above the preview to see the floor plan, or <b>Inside</b> / <b>Cutaway</b> to walk through the same rooms in 3D. Rooms re-layout when you change the footprint, bedrooms, bathrooms or stories. With 2 stories, living spaces sit on Floor 1 and bedrooms move to Floor 2 — use the Floor toggle in Inside / Cutaway to switch floors.</p>
+        </div>
+      </details>
+      <details class="card" id="houseLookCard">
+        <summary><span class="sec-title">House Look — 3D Options</span><span class="chev">&#9662;</span></summary>
+        <div class="card-body">
+          <p class="steps-intro">The outside look of the house. Every pick here is drawn in the 3D view above and priced as its own line on both price sheets. Everything starts off / as-is, so the standard house price doesn't move until you pick something.</p>
+          <div class="row"><span class="lab">Porch style<small>Builds on the porch picked above — pick a porch there first</small></span><span class="ctl"><select id="hlPorchStyle"><option value="covered" selected>Covered front porch (as-is)</option><option value="full">Full-width porch</option><option value="wrap">Wraparound porch</option><option value="screened">Screened porch</option></select></span></div>
+          <p class="fineprint" id="hlPorchNote" style="padding-top:0;"></p>
+          <div class="row"><span class="lab">Back deck<small>Across the back of the house, with steps — also shows on the Blueprint</small></span><span class="ctl"><select id="hlDeck"><option value="none" selected>No deck</option><option value="wood">Wood deck</option><option value="composite">Composite deck</option></select></span></div>
+          <div class="row"><span class="lab">Dormers<small>Gable dormers on the front roof slope</small></span><span class="ctl"><span class="astepper" data-hstep="dormers" data-min="0" data-max="4"><button type="button" data-dir="-1">&minus;</button><span class="val">0</span><button type="button" data-dir="1">+</button></span></span></div>
+          <p class="fineprint" id="hlDormerNote" style="padding-top:0;"></p>
+          <div class="row"><span class="lab">Chimney<small>Drawn on the roof — stone is the one the Black Farmhouse style uses</small></span><span class="ctl"><select id="hlChimney"><option value="none" selected>No chimney</option><option value="brick">Brick chimney</option><option value="stone">Stone chimney</option></select></span></div>
+          <div class="row"><span class="lab">Shutters<small>On the front windows, in the trim color (bright white)</small></span><span class="ctl"><select id="hlShutters"><option value="off" selected>No shutters</option><option value="on">Shutters on</option></select></span></div>
+          <div class="row"><span class="lab">Front door</span><span class="ctl"><select id="hlDoorType"><option value="single" selected>Single door</option><option value="double">Double door</option></select></span></div>
+          <div class="row"><span class="lab">Front door color</span><span class="ctl"><select id="hlDoorColor"><option value="#33373b" selected>Charcoal</option><option value="#1d1d1f">Black</option><option value="#eef0ee">Bright White</option><option value="#8e2f26">Barn Red</option><option value="#2e4a38">Forest Green</option><option value="#8a5a33">Wood tone</option></select></span></div>
+          <div class="row"><span class="lab">Garage door style<small>Only applies when the house has a garage</small></span><span class="ctl"><select id="hlGarageDoorStyle"><option value="standard" selected>Standard panels</option><option value="carriage">Carriage style</option><option value="glass">Glass panels</option></select></span></div>
+          <p class="fineprint" id="hlGarageNote" style="padding-top:0;"></p>
+          <div class="row"><span class="lab">Yard details<small>Concrete walkway to the front door, driveway apron and shrubs by the foundation, drawn in the 3D view</small></span><span class="ctl"><select id="hlYard"><option value="off" selected>Yard details off</option><option value="on">Yard details on</option></select></span></div>
         </div>
       </details>
       </div>
@@ -4055,7 +4118,12 @@
       var H = { w: 30, l: 40, stories: 1, beds: 3, baths: 2, roofStyle: 'gable', pitch: 6, roofMat: 'shingle', siding: 'vinyl', color: '#8e2f26', colorName: 'Barn Red', found: 'slab', porch: 'front', garage: 0, finish: 'standard', kitchen: 'standard', heat: 'pump', windows: 10, doors: 2, strategy: 'standard', plan: null,
         garageW: 20, garageD: 24, porchW: 0, porchD: 0,
         wing: false, wingW: 14, wingL: 24, wingUse: 'family',
-        guest: false, guestW: 24, guestL: 30, styleBF: false };
+        guest: false, guestW: 24, guestL: 30, styleBF: false,
+        /* House Look — 3D options. All default off / as-is so the standard
+           house total ($100,048 / $174,000) does not move. */
+        porchStyle: 'covered', deck: 'none', dormers: 0, chimney: 'none',
+        shutters: false, doorType: 'single', doorColor: '#33373b',
+        garageDoorStyle: 'standard', yard: false };
       var G = { w: 24, l: 24, h: 9, doors: 2, doorSize: '16x7', walk: 1, windows: 2, roof: 'gable', color: '#8e2f26', slab: 'conc4', elec: 'basic', bump: 'off', bumpW: 12, bumpL: 16 };
       var S = { w: 10, l: 12, door: 'double', windows: 1, ramp: 'yes', rampLen: 5, loft: 'yes', roof: 'shingle', color: '#c2a878', base: 'gravel', lean: 'off', leanW: 6, leanL: 8 };
       var C = { w: 18, l: 20, h: 10, style: 'free', roofMat: 'metal', color: '#c9ced2', pad: 'gravel', sides: 0, store: 'off', storeW: 8, storeL: 10 };
@@ -4131,6 +4199,35 @@
       function porchSqEff() { return H.porch === 'none' ? 0 : porchWEff() * porchDEff(); }
       function wingSq() { return H.wing ? H.wingW * H.wingL : 0; }
       function guestSq() { return H.guest ? H.guestW * H.guestL : 0; }
+      /* ---------- House Look — 3D options pricing ----------
+         General published 2026 ranges, estimates like everything else on
+         the page: porch styles priced per sq ft of porch (same per-sq-ft
+         porch rates the porch line itself uses for size changes), deck
+         per sq ft, dormers each, chimney flat, shutters per window,
+         double-door upcharge flat, garage door styles per door, yard
+         package flat. mat = Material Pricing Sheet, lab = the extra
+         installed portion on the Material with Labor sheet. */
+      var LOOK_RATES = {
+        porchPerSqFt: { m: 30, l: 17 },        // added porch area (full-width / wraparound)
+        screenedPerSqFt: { m: 16, l: 9 },      // screen panels + screen door, per sq ft of porch
+        deckWoodPerSqFt: { m: 24, l: 15 },     // wood deck with steps, per sq ft
+        deckCompPerSqFt: { m: 36, l: 17 },     // composite deck with steps, per sq ft
+        dormerEach: { m: 2400, l: 1100 },      // gable dormer, each ($1,800–$3,200 materials range)
+        chimney: { brick: { m: 3200, l: 2100 }, stone: { m: 4200, l: 2600 } },
+        shutterPerWindow: { m: 95, l: 40 },    // one pair of shutters, per front window
+        doubleDoor: { m: 650, l: 220 },        // double front door upcharge over a single
+        garageCarriagePerDoor: { m: 475, l: 120 },
+        garageGlassPerDoor: { m: 875, l: 150 },
+        yardFlat: { m: 1850, l: 1450 }         // walkway + driveway apron + foundation shrubs
+      };
+      var DOOR_COLOR_NAMES = { '#33373b': 'Charcoal', '#1d1d1f': 'Black', '#eef0ee': 'Bright White', '#8e2f26': 'Barn Red', '#2e4a38': 'Forest Green', '#8a5a33': 'Wood tone' };
+      function doorColorName() { return DOOR_COLOR_NAMES[H.doorColor] || H.doorColor; }
+      function deckW() { return Math.round(H.w * 0.6 / 2) * 2; }
+      function deckSq() { return H.deck === 'none' ? 0 : deckW() * 10; }
+      function dormersEff() { return H.roofStyle === 'gable' ? (H.dormers || 0) : 0; } // dormers need a gable roof slope
+      function lookReset() { // back to off / as-is — used by the Black Ranch package so its totals stay the plan's totals
+        H.porchStyle = 'covered'; H.deck = 'none'; H.dormers = 0; H.shutters = false; H.yard = false;
+      }
       function houseDerived() {
         var mainFoot = H.w * H.l, wSq = wingSq(), gSq = guestSq();
         var foot = mainFoot + wSq + gSq, living = mainFoot * H.stories + wSq + gSq;
@@ -4181,6 +4278,34 @@
           lines.push(L('Guest house kitchen (cabinets, counters, sink)', 'flat', 8000, 3000));
           lines.push(L('Guest house bathroom \u2014 full (tub/shower, toilet, vanity)', '1 \u00D7 full bath', 4500, 3500));
         }
+        /* ---- House Look — 3D options (each its own line; all off by default) ---- */
+        var LK = LOOK_RATES;
+        if (H.porch !== 'none' && H.porchStyle === 'full') {
+          var fwSq = Math.max(0, (H.w - porchWEff()) * porchDEff());
+          if (fwSq > 0) lines.push(L('Full-width porch \u2014 front porch extended across the whole front', fmt(fwSq) + ' sq ft of added porch', fwSq * LK.porchPerSqFt.m, fwSq * LK.porchPerSqFt.l));
+        }
+        if (H.porch !== 'none' && H.porchStyle === 'wrap') {
+          var wrSq = Math.round(H.l * 0.6) * porchDEff();
+          lines.push(L('Wraparound porch \u2014 side porch wrapping one side of the house', fmt(wrSq) + ' sq ft of side porch', wrSq * LK.porchPerSqFt.m, wrSq * LK.porchPerSqFt.l));
+        }
+        if (H.porch !== 'none' && H.porchStyle === 'screened') {
+          var scSq = porchSqEff();
+          lines.push(L('Screened porch \u2014 screen panels + screen door on the front porch', fmt(scSq) + ' sq ft of porch screened', scSq * LK.screenedPerSqFt.m, scSq * LK.screenedPerSqFt.l));
+        }
+        if (H.deck !== 'none') {
+          var dkSq = deckSq(), dkR = H.deck === 'composite' ? LK.deckCompPerSqFt : LK.deckWoodPerSqFt;
+          lines.push(L('Back deck \u2014 ' + (H.deck === 'composite' ? 'composite' : 'wood') + ', with steps (' + deckW() + ' \u00D7 10 ft)', fmt(dkSq) + ' sq ft of deck', dkSq * dkR.m, dkSq * dkR.l));
+        }
+        if (dormersEff() > 0) lines.push(L('Gable dormers on the front roof slope', dormersEff() + ' dormer(s)', dormersEff() * LK.dormerEach.m, dormersEff() * LK.dormerEach.l));
+        if (H.chimney !== 'none' && !H.styleBF) { // with the Black Farmhouse style on, a stone chimney is already inside the stone accents line below
+          var chR = LK.chimney[H.chimney];
+          lines.push(L('Chimney \u2014 ' + H.chimney, 'flat, through the roof with flashing', chR.m, chR.l));
+        }
+        if (H.shutters) lines.push(L('Shutters on the front windows (trim color)', H.windows + ' windows', H.windows * LK.shutterPerWindow.m, H.windows * LK.shutterPerWindow.l));
+        if (H.doorType === 'double') lines.push(L('Double front door (upcharge over a single door)', 'flat', LK.doubleDoor.m, LK.doubleDoor.l));
+        if (H.garage > 0 && H.garageDoorStyle === 'carriage') lines.push(L('Garage door style \u2014 carriage (per door)', H.garage + ' door(s)', H.garage * LK.garageCarriagePerDoor.m, H.garage * LK.garageCarriagePerDoor.l));
+        if (H.garage > 0 && H.garage < 3 && H.garageDoorStyle === 'glass') lines.push(L('Garage door style \u2014 glass panels (per door)', H.garage + ' door(s)', H.garage * LK.garageGlassPerDoor.m, H.garage * LK.garageGlassPerDoor.l));
+        if (H.yard) lines.push(L('Yard details \u2014 concrete walkway, driveway apron + foundation shrubs', 'flat package', LK.yardFlat.m, LK.yardFlat.l));
         if (H.styleBF) lines.push(L('Stone accents \u2014 stone wainscot band + stone chimney (Black Farmhouse style)', 'flat', 3800, 2200));
         var dimsT = fmt(d.living) + ' sq ft of living space \u00B7 ' + fmt(d.foot) + ' sq ft footprint \u00B7 ' + H.finish + ' finish';
         if (d.wingSq) dimsT += ' \u00B7 incl. rear wing ' + fmt(d.wingSq) + ' sq ft';
@@ -4199,6 +4324,15 @@
           ['Attached garage', H.garage ? H.garage + '-car \u2014 ' + H.garageW + ' \u00D7 ' + H.garageD + ' ft (' + fmt(garageSq()) + ' sq ft)' : 'None'], ['Finish / kitchen', H.finish + ' finish \u00B7 ' + H.kitchen + ' kitchen'],
           ['Heating', HEAT_RATES[H.heat].n], ['Windows / exterior doors', H.windows + ' windows \u00B7 ' + H.doors + ' doors']
         ];
+        rows.push(['Front door', (H.doorType === 'double' ? 'Double' : 'Single') + ' \u2014 ' + doorColorName().toLowerCase()]);
+        if (H.porch !== 'none' && H.porchStyle !== 'covered') rows.push(['Porch style', ({ full: 'Full-width porch', wrap: 'Wraparound porch', screened: 'Screened porch' })[H.porchStyle]]);
+        if (H.deck !== 'none') rows.push(['Back deck', (H.deck === 'composite' ? 'Composite' : 'Wood') + ' deck ' + deckW() + ' \u00D7 10 ft with steps (' + fmt(deckSq()) + ' sq ft)']);
+        if (dormersEff() > 0) rows.push(['Dormers', dormersEff() + ' gable dormer(s) on the front roof slope']);
+        else if ((H.dormers || 0) > 0) rows.push(['Dormers', H.dormers + ' picked, but dormers need a gable roof \u2014 not priced or drawn on a ' + H.roofStyle + ' roof']);
+        if (H.chimney !== 'none') rows.push(['Chimney', H.chimney === 'stone' ? 'Stone' : 'Brick']);
+        if (H.shutters) rows.push(['Shutters', 'On the front windows, trim color']);
+        if (H.garage > 0) rows.push(['Garage door style', H.garageDoorStyle === 'glass' ? (H.garage === 3 ? 'Glass panels (already in the 3-car garage price)' : 'Glass panels') : H.garageDoorStyle === 'carriage' ? 'Carriage style' : 'Standard panels']);
+        if (H.yard) rows.push(['Yard details', 'Concrete walkway, driveway apron + foundation shrubs']);
         if (H.wing) rows.push(['Rear wing', H.wingL + ' \u00D7 ' + H.wingW + ' ft off the back \u2014 ' + ({ family: 'family room', suite: 'suite + its own bath', beds: 'two bedrooms' })[H.wingUse] + ' (' + fmt(wingSq()) + ' sq ft of living space)']);
         if (H.guest) rows.push(['Guest house', 'Detached ' + H.guestL + ' \u00D7 ' + H.guestW + ' ft \u2014 own bedroom, bath, kitchen and living room (' + fmt(guestSq()) + ' sq ft) \u00B7 totals: ' + (H.beds + 1) + ' bed / ' + (Math.floor(H.baths) + 1) + ' bath counting the guest house']);
         if (H.styleBF) rows.push(['Style', 'Black Farmhouse \u2014 black siding, black standing-seam metal roof, stone wainscot + chimney, timber porch posts, wood front door']);
@@ -4409,6 +4543,9 @@
             return '<path d="M ' + (mx + 0.27 * pw) + ' ' + myM + ' L ' + (mx + pw) + ' ' + myM + ' L ' + (mx + pw) + ' ' + (myM + ph) + ' L ' + mx + ' ' + (myM + ph) + ' L ' + mx + ' ' + (myM + 0.48 * ph) + ' L ' + (mx + 0.27 * pw) + ' ' + (myM + 0.48 * ph) + ' Z" fill="none" stroke="#ffffff" stroke-width="4"/>';
           } };
         }
+        var deckInTop = false;
+        if (!isF2 && H.deck !== 'none' && !ext) { ext = { top: 10 }; deckInTop = true; } // back deck footprint above the back edge
+        else if (!isF2 && H.deck !== 'none' && ext && ext.top) deckInTop = true;
         return planFrame(H.w, H.l, title, function (mx, my, pw, ph, sc) {
           var out = '';
           lay.rooms.forEach(function (r) { out += roomRect(mx + r.fx * pw, my + r.fy * ph, r.fw * pw, r.fh * ph, r.name, r.sub, r.fill); });
@@ -4419,7 +4556,9 @@
             out += winMark(mx + pw * 0.15, my, sc * 4, true) + winMark(mx + pw * 0.62, my, sc * 4, true) + winMark(mx + pw * 0.15, my + ph, sc * 4, true) + winMark(mx + pw * 0.62, my + ph, sc * 4, true);
             out += winMark(mx, my + ph * 0.3, sc * 4, false) + winMark(mx + pw, my + ph * 0.3, sc * 4, false);
           }
-          if (!isF2 && H.garage) out += '<text x="' + (mx + pw / 2) + '" y="' + (my - (H.wing ? H.wingW * sc + 12 : 12)) + '" fill="#ffd98a" font-size="13" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">+ ATTACHED ' + H.garage + '-CAR GARAGE \u2014 ' + H.garageW + ' \u00D7 ' + H.garageD + ' FT (at back end, see 3D view)</text>';
+          if (!isF2 && H.deck !== 'none' && deckInTop) out += '<g><rect x="' + (mx + pw / 2 - deckW() / H.l * pw / 2) + '" y="' + (my - 10 * sc) + '" width="' + (deckW() / H.l * pw) + '" height="' + (10 * sc) + '" fill="rgba(255,217,138,0.16)" stroke="#ffd98a" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (mx + pw / 2) + '" y="' + (my - 5 * sc + 4) + '" fill="#ffd98a" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">BACK DECK \u2014 ' + deckW() + ' \u00D7 10 FT (' + (H.deck === 'composite' ? 'COMPOSITE' : 'WOOD') + ', WITH STEPS)</text></g>';
+          else if (!isF2 && H.deck !== 'none') out += '<text x="' + (mx + pw / 2) + '" y="' + (my + ph + 38) + '" fill="#ffd98a" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">BACK DECK \u2014 ' + deckW() + ' \u00D7 10 FT ALONG THE BACK (see 3D view)</text>';
+          if (!isF2 && H.garage) out += '<text x="' + (mx + pw / 2) + '" y="' + (my - (H.wing ? H.wingW * sc + 12 : (deckInTop ? 10 * sc + 12 : 12))) + '" fill="#ffd98a" font-size="13" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">+ ATTACHED ' + H.garage + '-CAR GARAGE \u2014 ' + H.garageW + ' \u00D7 ' + H.garageD + ' FT (at back end, see 3D view)</text>';
           if (!isF2 && H.porch !== 'none') out += '<text x="' + (mx + pw / 2) + '" y="' + (my + ph + 20) + '" fill="#ffd98a" font-size="13" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">' + (H.porch === 'wrap' ? 'WRAP-AROUND PORCH' : 'FRONT PORCH') + ' \u2014 ' + porchWEff() + ' \u00D7 ' + porchDEff() + ' FT, along the front edge</text>';
           if (!isF2 && H.wing) out += winMark(mx + pw * (1 - H.wingL / H.l / 2) - sc * 2, my - H.wingW * sc, sc * 4, true);
           return out;
@@ -4756,10 +4895,29 @@
       /* ---------- ranch plan picker ---------- */
       function applyBlackFarmhouseStyle() {
         H.color = '#1d1d1f'; H.colorName = 'Black'; H.roofMat = 'standing'; H.siding = 'steel'; H.styleBF = true;
+        // the style's own House Look picks: stone chimney, glass garage doors, single wood front door
+        H.chimney = 'stone'; H.garageDoorStyle = 'glass'; H.doorType = 'single'; H.doorColor = '#8a5a33';
         $('hRoofMat').value = 'standing'; $('hSiding').value = 'steel';
         $('hColorName').textContent = 'Black';
         document.querySelectorAll('#hSwatches .sw').forEach(function (x, i) { x.classList.toggle('on', HOUSE_COLORS[i] && HOUSE_COLORS[i].hex === '#1d1d1f'); });
         var st = $('hStyleBFState'); if (st) st.textContent = 'Black Farmhouse style is on';
+      }
+      /* ---------- BLACK RANCH HOUSE — plan + style together, one tap ----------
+         Applies the Black Farmhouse Ranch + Guest House plan AND the Black
+         Farmhouse style as a single action (applyRanchPlan applies the style
+         itself for this plan), with the House Look picks set to the plan's
+         own look so the totals stay the plan's totals, then jumps the
+         viewer to the 3D exterior of the angled compound. */
+      function applyBlackRanchTogether() {
+        var p = ranchPlanById('blackfarm');
+        if (!p) return;
+        lookReset();
+        applyRanchPlan(p); // sets the plan and, because p.style is 'blackfarm', the style with it
+        if (window.BFAlt && BFAlt.syncUI) BFAlt.syncUI();
+        setAltView('3d');
+        refreshAlt();
+        var av = $('altView');
+        if (av && av.scrollIntoView) av.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
       function applyRanchPlan(p) {
         H.w = p.w; H.l = p.l; H.stories = 1; H.beds = p.hb || p.beds; H.baths = p.ha != null ? p.ha : p.baths;
@@ -5147,18 +5305,39 @@
           if (H.styleBF && !isL) {
             var stoneM = aMat('#7d7468', 0.95);
             aBox(aGroup, H.w + 0.35, 2.3, H.l + 0.35, stoneM, 0, y0 + 1.15, 0); // stone wainscot band
-            var chH = wallH + rise * 0.6 + 2.5;
-            aBox(aGroup, 2.6, chH, 2.6, stoneM, H.w * 0.22, y0 + chH / 2, -H.l * 0.14); // stone chimney for the fireplace
-            aBox(aGroup, 3.3, 0.5, 3.3, stoneM, H.w * 0.22, y0 + chH + 0.25, -H.l * 0.14);
+            if (H.chimney !== 'brick') {
+              var chH = wallH + rise * 0.6 + 2.5;
+              aBox(aGroup, 2.6, chH, 2.6, stoneM, H.w * 0.22, y0 + chH / 2, -H.l * 0.14); // stone chimney for the fireplace
+              aBox(aGroup, 3.3, 0.5, 3.3, stoneM, H.w * 0.22, y0 + chH + 0.25, -H.l * 0.14);
+            }
+          }
+          // House Look chimney (when the Black Farmhouse stone chimney above isn't already drawing it)
+          if (!isL && H.chimney === 'brick') {
+            var chHb = wallH + rise * 0.6 + 2.5;
+            aBox(aGroup, 2.6, chHb, 2.6, aMat('#7a3b2c', 0.95), H.w * 0.22, y0 + chHb / 2, -H.l * 0.14);
+            aBox(aGroup, 3.3, 0.5, 3.3, aMat('#5d2d21', 0.95), H.w * 0.22, y0 + chHb + 0.25, -H.l * 0.14);
+          } else if (!isL && H.chimney === 'stone' && !H.styleBF) {
+            var chHs = wallH + rise * 0.6 + 2.5;
+            aBox(aGroup, 2.6, chHs, 2.6, aMat('#7d7468', 0.95), H.w * 0.22, y0 + chHs / 2, -H.l * 0.14);
+            aBox(aGroup, 3.3, 0.5, 3.3, aMat('#7d7468', 0.95), H.w * 0.22, y0 + chHs + 0.25, -H.l * 0.14);
           }
           // windows + front door on the front face
           var nw = Math.min(H.windows, 8);
           var wSpan0 = isL ? -H.w * 0.02 + 3 : -H.w / 2 + 4, wSpan1 = H.w / 2 - 4;
-          for (var i = 0; i < nw; i++) { var wx = nw === 1 ? (wSpan0 + wSpan1) / 2 : wSpan0 + i * ((wSpan1 - wSpan0) / (nw - 1)); aBox(aGroup, 2.6, 3, 0.15, glass, wx, y0 + 4.6, H.l / 2 + 0.06); aBox(aGroup, 3, 3.4, 0.1, trim, wx, y0 + 4.6, H.l / 2 + 0.02); }
-          aBox(aGroup, 3, 6.8, 0.18, H.styleBF ? aMat('#8a5a33', 0.6) : dark, 0, y0 + 3.4, H.l / 2 + 0.08);
+          for (var i = 0; i < nw; i++) { var wx = nw === 1 ? (wSpan0 + wSpan1) / 2 : wSpan0 + i * ((wSpan1 - wSpan0) / (nw - 1)); aBox(aGroup, 2.6, 3, 0.15, glass, wx, y0 + 4.6, H.l / 2 + 0.06); aBox(aGroup, 3, 3.4, 0.1, trim, wx, y0 + 4.6, H.l / 2 + 0.02); if (H.shutters) { aBox(aGroup, 0.95, 3.3, 0.12, trim, wx - 2.05, y0 + 4.6, H.l / 2 + 0.05); aBox(aGroup, 0.95, 3.3, 0.12, trim, wx + 2.05, y0 + 4.6, H.l / 2 + 0.05); } }
+          // front door — single or double, in the picked door color (wood tone for the Black Farmhouse style)
+          var doorMatF = aMat(H.styleBF ? '#8a5a33' : H.doorColor, 0.6);
+          if (H.doorType === 'double' && !H.styleBF) {
+            aBox(aGroup, 2.65, 6.8, 0.18, doorMatF, -1.38, y0 + 3.4, H.l / 2 + 0.08);
+            aBox(aGroup, 2.65, 6.8, 0.18, doorMatF, 1.38, y0 + 3.4, H.l / 2 + 0.08);
+            aBox(aGroup, 0.22, 6.8, 0.2, dark, 0, y0 + 3.4, H.l / 2 + 0.09);
+            aBox(aGroup, 1.1, 2.2, 0.2, glass, -1.38, y0 + 5.2, H.l / 2 + 0.1); aBox(aGroup, 1.1, 2.2, 0.2, glass, 1.38, y0 + 5.2, H.l / 2 + 0.1);
+          } else {
+            aBox(aGroup, 3, 6.8, 0.18, doorMatF, 0, y0 + 3.4, H.l / 2 + 0.08);
+          }
           if (H.stories === 2) for (var j = 0; j < Math.min(5, H.beds + 1); j++) aBox(aGroup, 2.4, 2.6, 0.15, glass, -H.w / 2 + 5 + j * ((H.w - 10) / 4), y0 + 12.4, H.l / 2 + 0.06);
           if (H.porch !== 'none') {
-            var pw2 = porchWEff(), pd = porchDEff();
+            var pw2 = H.porchStyle === 'full' ? H.w : porchWEff(), pd = porchDEff();
             var postM = H.styleBF ? aMat('#8a6b4a', 0.8) : trim;
             aBox(aGroup, pw2, 0.3, pd, aMat('#8a6b4a', 0.85), 0, y0 + 0.4, H.l / 2 + pd / 2);
             var pr = aBox(aGroup, pw2 + 1, 0.24, pd + 1, roofM, 0, y0 + 8.2, H.l / 2 + pd / 2); pr.rotation.x = 0.18;
@@ -5168,6 +5347,23 @@
               var tb2 = aBox(aGroup, 0.45, 5.6, 0.45, postM, 2.3, y0 + 8.7, H.l / 2 + pd - 0.4); tb2.rotation.z = -0.72;
               aBox(aGroup, 0.45, 4.4, 0.45, postM, 0, y0 + 8.1, H.l / 2 + pd - 0.4);
             }
+            if (H.porchStyle === 'screened') { // screen panels between the porch posts, with a gap at the door
+              var scrM = new THREE.MeshStandardMaterial({ color: 0xaebfba, roughness: 0.4, metalness: 0.1, transparent: true, opacity: 0.5 });
+              var scrFrame = aMat('#4a4f52', 0.6);
+              for (var sx2 = -pw2 / 2 + 1.5; sx2 < pw2 / 2 - 3; sx2 += Math.max(7, pw2 / 3)) {
+                var segW = Math.max(7, pw2 / 3) - 1.2, cx2 = sx2 + segW / 2 + 0.4;
+                if (Math.abs(cx2) < 3.4) continue; // leave the front-door opening open
+                aBox(aGroup, segW, 6.4, 0.08, scrM, cx2, y0 + 3.9, H.l / 2 + pd - 0.4);
+                aBox(aGroup, segW, 0.22, 0.14, scrFrame, cx2, y0 + 7.05, H.l / 2 + pd - 0.4);
+                aBox(aGroup, segW, 0.22, 0.14, scrFrame, cx2, y0 + 0.85, H.l / 2 + pd - 0.4);
+              }
+            }
+            if (H.porchStyle === 'wrap' && !isL) { // side porch wrapping the +X side, back along the length
+              var wrapL = Math.round(H.l * 0.6), wrapZ = H.l / 2 - wrapL / 2, wrapX = H.w / 2 + pd / 2;
+              aBox(aGroup, pd, 0.3, wrapL, aMat('#8a6b4a', 0.85), wrapX, y0 + 0.4, wrapZ);
+              var wr2 = aBox(aGroup, pd + 1, 0.24, wrapL + 1, roofM, wrapX, y0 + 8.2, wrapZ); wr2.rotation.z = -0.18;
+              for (var wz = -wrapL / 2 + 2; wz <= wrapL / 2 - 1; wz += Math.max(7, wrapL / 3)) aBox(aGroup, 0.5, 7.6, 0.5, postM, wrapX + pd / 2 - 0.4, y0 + 4.2, wrapZ + wz);
+            }
           }
           if (H.garage) {
             var gw = H.garageW, gd = H.garageD, gx = 0, gz = -H.l / 2 - gd / 2 - 1;
@@ -5175,7 +5371,24 @@
             var gr1 = aBox(aGroup, gw / 2 + 2.4, 0.26, gd + 1.6, roofM, gx - gw / 4 - 0.4, y0 + 10.1, gz); gr1.rotation.z = 0.32;
             var gr2 = aBox(aGroup, gw / 2 + 2.4, 0.26, gd + 1.6, roofM, gx + gw / 4 + 0.4, y0 + 10.1, gz); gr2.rotation.z = -0.32;
             if (H.garage === 3) {
-              for (var g3 = 0; g3 < 3; g3++) { var g3x = gx + (g3 - 1) * (gw / 3); aBox(aGroup, gw / 3 - 1.6, 7.5, 0.1, dark, g3x, y0 + 3.75, gz + gd / 2 + 0.03); aBox(aGroup, gw / 3 - 2.4, 7, 0.14, glass, g3x, y0 + 3.75, gz + gd / 2 + 0.08); }
+              for (var g3 = 0; g3 < 3; g3++) { var g3x = gx + (g3 - 1) * (gw / 3);
+                if (H.garageDoorStyle === 'carriage') {
+                  aBox(aGroup, gw / 3 - 1.6, 7.5, 0.12, aMat('#6e4f30', 0.7), g3x, y0 + 3.75, gz + gd / 2 + 0.05);
+                  var cb1 = aBox(aGroup, 0.35, 8.6, 0.16, dark, g3x, y0 + 3.75, gz + gd / 2 + 0.1); cb1.rotation.z = 0.62;
+                  var cb2 = aBox(aGroup, 0.35, 8.6, 0.16, dark, g3x, y0 + 3.75, gz + gd / 2 + 0.1); cb2.rotation.z = -0.62;
+                } else { // glass panels — already the 3-car look
+                  aBox(aGroup, gw / 3 - 1.6, 7.5, 0.1, dark, g3x, y0 + 3.75, gz + gd / 2 + 0.03); aBox(aGroup, gw / 3 - 2.4, 7, 0.14, glass, g3x, y0 + 3.75, gz + gd / 2 + 0.08);
+                }
+              }
+            } else if (H.garageDoorStyle === 'glass') {
+              aBox(aGroup, gw - 3, 6.8, 0.14, dark, gx, y0 + 3.4, gz + gd / 2 + 0.06);
+              aBox(aGroup, gw - 4.2, 6.2, 0.18, glass, gx, y0 + 3.4, gz + gd / 2 + 0.1);
+            } else if (H.garageDoorStyle === 'carriage') {
+              aBox(aGroup, gw - 3, 6.8, 0.16, aMat('#6e4f30', 0.7), gx, y0 + 3.4, gz + gd / 2 + 0.08);
+              var cc1 = aBox(aGroup, 0.35, 7.6, 0.2, dark, gx - (gw - 3) / 4, y0 + 3.4, gz + gd / 2 + 0.12); cc1.rotation.z = 0.6;
+              var cc2 = aBox(aGroup, 0.35, 7.6, 0.2, dark, gx - (gw - 3) / 4, y0 + 3.4, gz + gd / 2 + 0.12); cc2.rotation.z = -0.6;
+              var cc3 = aBox(aGroup, 0.35, 7.6, 0.2, dark, gx + (gw - 3) / 4, y0 + 3.4, gz + gd / 2 + 0.12); cc3.rotation.z = 0.6;
+              var cc4 = aBox(aGroup, 0.35, 7.6, 0.2, dark, gx + (gw - 3) / 4, y0 + 3.4, gz + gd / 2 + 0.12); cc4.rotation.z = -0.6;
             } else {
               aBox(aGroup, gw - 3, 6.8, 0.18, aMat('#d8dcde', 0.5), gx, y0 + 3.4, gz + gd / 2 + 0.1);
             }
@@ -5187,6 +5400,44 @@
             roofPrism(wg2, H.wingW, H.wingL, y0 + 9, (H.wingW / 2) * (H.pitch / 12), roofM, body);
             aBox(wg2, 0.1, 3.4, 3.8, trim, -H.wingW / 2 - 0.03, y0 + 4.8, 0);
             aBox(wg2, 0.15, 3, 3.4, glass, -H.wingW / 2 - 0.06, y0 + 4.8, 0);
+          }
+          // House Look — dormers on the front (+X) roof slope
+          if (!isL && dormersEff() > 0) {
+            var nd = dormersEff();
+            for (var di = 0; di < nd; di++) {
+              var dz = nd === 1 ? 0 : -H.l / 2 + H.l * (di + 1) / (nd + 1);
+              var dg = new THREE.Group(); dg.position.set(H.w * 0.30, y0 + wallH + rise * 0.42, dz); aGroup.add(dg);
+              aBox(dg, 3.0, 3.6, 3.6, body, 0, 0, 0);
+              aBox(dg, 0.14, 2.2, 2.2, glass, 1.55, 0.1, 0);
+              aBox(dg, 0.16, 2.6, 2.6, trim, 1.5, 0.1, 0);
+              var drf = aBox(dg, 4.4, 0.22, 2.6, roofM, 0.3, 2.15, 0); drf.rotation.z = -0.62;
+              var drf2 = aBox(dg, 2.8, 0.22, 2.6, roofM, -0.9, 2.5, 0); drf2.rotation.z = 0.62;
+            }
+          }
+          // House Look — back deck with steps (back = -Z side)
+          if (H.deck !== 'none') {
+            var deckMat = aMat(H.deck === 'composite' ? '#6b6f72' : '#8a6b4a', 0.85);
+            var dwk = deckW();
+            aBox(aGroup, dwk, 0.35, 10, deckMat, 0, y0 + 1.05, -H.l / 2 - 5);
+            for (var dpx = -dwk / 2 + 1; dpx <= dwk / 2 - 1; dpx += Math.max(6, dwk / 4)) { aBox(aGroup, 0.4, 1.1, 0.4, deckMat, dpx, y0 + 0.55, -H.l / 2 - 9.6); aBox(aGroup, 0.4, 1.1, 0.4, deckMat, dpx, y0 + 0.55, -H.l / 2 - 0.6); }
+            aBox(aGroup, dwk, 0.18, 0.18, deckMat, 0, y0 + 2.2, -H.l / 2 - 9.7);
+            aBox(aGroup, 5, 0.3, 2.2, deckMat, 0, y0 + 0.75, -H.l / 2 - 11);
+            aBox(aGroup, 5, 0.3, 2.2, deckMat, 0, y0 + 0.4, -H.l / 2 - 12.6);
+          }
+          // House Look — yard details: walkway, garage apron, foundation shrubs
+          if (H.yard) {
+            var pdY = H.porch !== 'none' ? porchDEff() : 0;
+            aBox(aGroup, 4.2, 0.14, 15, conc, 0, 0.1, H.l / 2 + pdY + 7.5);
+            if (H.garage) aBox(aGroup, H.garageW, 0.12, 9, conc, 0, 0.08, -H.l / 2 - H.garageD - 5.5);
+            var shrubM = aMat('#3f6b2f', 1);
+            [-0.38, -0.2, 0.2, 0.38].forEach(function (fx) {
+              var sh = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 8), shrubM);
+              sh.position.set(H.w * fx, y0 + 1.1, H.l / 2 + pdY + 1.6); sh.castShadow = true; aGroup.add(sh);
+            });
+            [-0.3, 0.3].forEach(function (fx) {
+              var sh2 = new THREE.Mesh(new THREE.SphereGeometry(1.2, 10, 8), shrubM);
+              sh2.position.set(H.w * fx, y0 + 0.9, -H.l / 2 - 1.4); sh2.castShadow = true; aGroup.add(sh2);
+            });
           }
           // driveway
           var drv = new THREE.Mesh(new THREE.PlaneGeometry(12, 26), aMat('#9aa0a3', 1)); drv.rotation.x = -Math.PI / 2; drv.position.set(0, 0.04, H.l / 2 + 16); drv.receiveShadow = true; aGroup.add(drv);
@@ -5339,6 +5590,14 @@
         var rc = $('ranchCurrent');
         if (rc) rc.textContent = H.plan ? 'Current plan: ' + ranchPlanById(H.plan).name + ' \u2014 tweak anything and it becomes your own custom layout.' : 'No plan picked \u2014 pick one below, or keep designing your own.';
         document.querySelectorAll('.ranch-row').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-plan') === H.plan); });
+        var brc = $('blackRanchCard');
+        if (brc) brc.classList.toggle('picked', H.plan === 'blackfarm' && H.styleBF);
+        var pn = $('hlPorchNote');
+        if (pn) pn.textContent = H.porch === 'none' ? 'No porch is picked above right now \u2014 pick Front porch or Wrap-around in Siding, Foundation & Finish and the porch styles here will apply to it.' : '';
+        var dn = $('hlDormerNote');
+        if (dn) dn.textContent = H.roofStyle !== 'gable' ? 'Dormers need a gable roof \u2014 your roof style is ' + H.roofStyle + ', so dormers are off (not priced, not drawn). Switch Roof style to Gable to add them.' : (H.stories === 2 ? 'Dormers sit on the front roof slope of the upper story.' : 'Dormers sit on the front roof slope.');
+        var gn = $('hlGarageNote');
+        if (gn) gn.textContent = H.garage === 0 ? 'No garage on this house right now \u2014 add one in Siding, Foundation & Finish and this pick will style its doors.' : (H.garage === 3 && H.garageDoorStyle === 'glass' ? 'Glass-panel doors are already in the 3-car garage price, so there is no extra charge for them here.' : '');
         renderPrice(currentRes());
         renderSteps();
         $('bp2Btn').style.display = (active === 'house' && H.stories === 2) ? '' : 'none';
@@ -5359,13 +5618,20 @@
         else buildAlt3D();
         syncAltBar();
       }
+      function updateBuildingBar() {
+        var t = $('buildingText'); if (t) t.textContent = 'Building: ' + NAMES[active];
+        var bh = $('bldToHouse'), bb = $('bldToBarn');
+        if (bh) bh.style.display = active === 'house' ? 'none' : '';
+        if (bb) bb.style.display = active === 'barn' ? 'none' : '';
+      }
       function switchStruct(name) {
-        if (name === active) return;
+        if (name === active) { updateBuildingBar(); return; }
         if (active === 'barn') {
           barnSnap = { price: $('priceBody').innerHTML, matT: $('matTotal').textContent, matS: $('matSub').textContent, builtT: $('builtTotal').textContent, builtS: $('builtSub').textContent, dims: $('dimsLine').innerHTML, glT: $('glTotal').textContent };
         }
         active = name;
-        document.querySelectorAll('#structGrid .struct-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-struct') === name); });
+        document.querySelectorAll('#structGrid .struct-btn, #structGrid .mode-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-struct') === name); });
+        updateBuildingBar();
         var isBarn = name === 'barn';
         barnCards.forEach(function (cd) { cd.style.display = isBarn ? '' : 'none'; });
         $('barnStepsCard').style.display = isBarn ? '' : 'none';
@@ -5386,6 +5652,10 @@
         }
       }
       $('structGrid').addEventListener('click', function (e) { var b = e.target.closest('[data-struct]'); if (b) switchStruct(b.getAttribute('data-struct')); });
+      var bth = $('bldToHouse'); if (bth) bth.addEventListener('click', function () { switchStruct('house'); window.scrollTo(0, 0); });
+      var btb = $('bldToBarn'); if (btb) btb.addEventListener('click', function () { switchStruct('barn'); window.scrollTo(0, 0); });
+      var brb = $('blackRanchBtn'); if (brb) brb.addEventListener('click', applyBlackRanchTogether);
+      updateBuildingBar();
       document.querySelectorAll('[data-aview]').forEach(function (b) { b.addEventListener('click', function () { setAltView(b.getAttribute('data-aview')); }); });
       document.querySelectorAll('[data-afloor]').forEach(function (b) { b.addEventListener('click', function () { aFloor = parseInt(b.getAttribute('data-afloor'), 10); if (altViewMode === 'inside' || altViewMode === 'cutaway') buildAlt3D(); syncAltBar(); }); });
       document.querySelectorAll('[data-abg]').forEach(function (b) { b.addEventListener('click', function () { aBg = b.getAttribute('data-abg'); applyAltBg(); if (altViewMode !== 'bp1' && altViewMode !== 'bp2') buildAlt3D(); }); });
@@ -5412,6 +5682,10 @@
       }
       bindSel('hStories', H, 'stories', true); bindSel('hBaths', H, 'baths', true); bindSel('hRoofStyle', H, 'roofStyle'); bindSel('hPitch', H, 'pitch', true);
       bindSel('hRoofMat', H, 'roofMat'); bindSel('hSiding', H, 'siding'); bindSel('hFound', H, 'found'); bindSel('hPorch', H, 'porch');
+      bindSel('hlPorchStyle', H, 'porchStyle'); bindSel('hlDeck', H, 'deck'); bindSel('hlChimney', H, 'chimney');
+      bindSel('hlDoorType', H, 'doorType'); bindSel('hlDoorColor', H, 'doorColor'); bindSel('hlGarageDoorStyle', H, 'garageDoorStyle');
+      $('hlShutters').addEventListener('change', function () { H.shutters = $('hlShutters').value === 'on'; refreshAlt(); });
+      $('hlYard').addEventListener('change', function () { H.yard = $('hlYard').value === 'on'; refreshAlt(); });
       bindSel('hGarage', H, 'garage', true); bindSel('hFinish', H, 'finish'); bindSel('hKitchen', H, 'kitchen'); bindSel('hHeat', H, 'heat');
       bindSel('gH', G, 'h', true); bindSel('gDoorSize', G, 'doorSize'); bindSel('gRoof', G, 'roof'); bindSel('gColor', G, 'color'); bindSel('gSlab', G, 'slab'); bindSel('gElec', G, 'elec');
       bindSel('sDoor', S, 'door'); bindSel('sRamp', S, 'ramp'); bindSel('sLoft', S, 'loft'); bindSel('sRoof', S, 'roof'); bindSel('sColor', S, 'color'); bindSel('sBase', S, 'base');
@@ -5575,6 +5849,7 @@
         var sels = [
           ['hStories', H, 'stories'], ['hBaths', H, 'baths'], ['hRoofStyle', H, 'roofStyle'], ['hPitch', H, 'pitch'], ['hRoofMat', H, 'roofMat'],
           ['hSiding', H, 'siding'], ['hFound', H, 'found'], ['hPorch', H, 'porch'], ['hGarage', H, 'garage'], ['hFinish', H, 'finish'], ['hKitchen', H, 'kitchen'], ['hHeat', H, 'heat'],
+          ['hlPorchStyle', H, 'porchStyle'], ['hlDeck', H, 'deck'], ['hlChimney', H, 'chimney'], ['hlDoorType', H, 'doorType'], ['hlDoorColor', H, 'doorColor'], ['hlGarageDoorStyle', H, 'garageDoorStyle'],
           ['gH', G, 'h'], ['gDoorSize', G, 'doorSize'], ['gRoof', G, 'roof'], ['gColor', G, 'color'], ['gSlab', G, 'slab'], ['gElec', G, 'elec'], ['gBump', G, 'bump'],
           ['sDoor', S, 'door'], ['sRamp', S, 'ramp'], ['sLoft', S, 'loft'], ['sRoof', S, 'roof'], ['sColor', S, 'color'], ['sBase', S, 'base'], ['sLean', S, 'lean'],
           ['cH', C, 'h'], ['cStyle', C, 'style'], ['cRoofMat', C, 'roofMat'], ['cColor', C, 'color'], ['cPad', C, 'pad'], ['cSides', C, 'sides'], ['cStore', C, 'store'],
@@ -5583,6 +5858,8 @@
         sels.forEach(function (t) { var el = $(t[0]); if (el) el.value = String(t[1][t[2]]); });
         var wu = $('hWingUse'); if (wu) wu.value = H.wing ? H.wingUse : 'none';
         var hg = $('hGuest'); if (hg) hg.value = H.guest ? 'on' : 'off';
+        var hs2 = $('hlShutters'); if (hs2) hs2.value = H.shutters ? 'on' : 'off';
+        var hy2 = $('hlYard'); if (hy2) hy2.value = H.yard ? 'on' : 'off';
         [['data-hstep', H], ['data-gstep', G], ['data-sstep', S], ['data-bstep', B]].forEach(function (grp) {
           document.querySelectorAll('[' + grp[0] + ']').forEach(function (st) {
             var val = st.querySelector('.val'); if (val) val.textContent = grp[1][st.getAttribute(grp[0])];
@@ -5722,12 +5999,26 @@
         } catch (e) { once(null); }
       }
 
+      var mbFilter = 'all';
+      $('mbFilters').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-mbfilter]'); if (!b) return;
+        mbFilter = b.getAttribute('data-mbfilter');
+        document.querySelectorAll('#mbFilters button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        renderBuilds();
+      });
       function renderBuilds() {
         var builds = getBuilds(), list = $('mbList');
         if (!builds.length) {
           list.innerHTML = '<p class="mb-empty">No saved builds yet — design something above and tap <b>Save this build</b>.</p>';
         } else {
-          list.innerHTML = builds.map(function (b, i) {
+          var shown = builds.map(function (b, i) { return { b: b, i: i }; }).filter(function (t) {
+            if (mbFilter === 'barn') return t.b.struct === 'barn';
+            if (mbFilter === 'house') return t.b.struct === 'house';
+            if (mbFilter === 'other') return t.b.struct !== 'barn' && t.b.struct !== 'house';
+            return true;
+          });
+          list.innerHTML = shown.length ? shown.map(function (t) {
+            var b = t.b, i = t.i;
             return '<div class="mb-item"><div class="mb-top">'
               + (b.thumb ? '<img src="' + b.thumb + '" alt="" />' : '')
               + '<div><div class="mb-name">' + esc(b.name) + '</div>'
@@ -5736,7 +6027,7 @@
               + 'Saved ' + esc(b.dateText) + '</div></div></div>'
               + '<div class="mb-btns"><button class="btn primary" type="button" data-load="' + i + '">Open this build</button>'
               + '<button class="btn" type="button" data-del="' + i + '">Delete</button></div></div>';
-          }).join('');
+          }).join('') : '<p class="mb-empty">No saved builds in this group yet — switch the filter above to see the rest.</p>';
         }
         var opts = builds.map(function (b, i) { return '<option value="' + i + '">' + esc(b.name) + ' (' + esc(NAMES[b.struct] || b.struct) + ')</option>'; }).join('');
         $('cmpA').innerHTML = opts; $('cmpB').innerHTML = opts;
@@ -5941,6 +6232,24 @@
         put(o, 'Interior', 'Rough plumbing \u2014 PEX, drain pipe, fittings', '1 lot');
         put(o, 'Interior', 'Rough electric \u2014 panel, wire, boxes, devices', '1 lot');
         put(o, 'Interior', 'Heating system \u2014 ' + H.heat, '1 system');
+        /* House Look — 3D options */
+        if (H.porch !== 'none' && H.porchStyle === 'full') { var fwA = Math.max(0, (H.w - BFAlt.porchWEff()) * BFAlt.porchDEff()); if (fwA > 0) put(o, 'Framing', 'Added porch framing + deck boards for the full-width porch', fmt(fwA) + ' sq ft'); }
+        if (H.porch !== 'none' && H.porchStyle === 'wrap') put(o, 'Framing', 'Side porch posts + deck boards for the wraparound porch', fmt(Math.round(H.l * 0.6) * BFAlt.porchDEff()) + ' sq ft');
+        if (H.porch !== 'none' && H.porchStyle === 'screened') put(o, 'Doors & Windows', 'Screen panels + screen door for the porch', fmt(BFAlt.porchSqEff()) + ' sq ft of screening');
+        if (H.deck !== 'none') {
+          var dkW2 = Math.round(H.w * 0.6 / 2) * 2, dkSq2 = dkW2 * 10;
+          put(o, 'Framing', (H.deck === 'composite' ? 'Composite deck boards' : 'Wood deck boards, 5/4\u00D76') + ' + steps for the back deck', fmt(dkSq2) + ' sq ft');
+          put(o, 'Framing', 'Deck posts, beams + joists', (Math.ceil(dkW2 / 8) + 1) * 2 + ' posts');
+        }
+        var dEff = (H.dormers || 0) > 0 && H.roofStyle === 'gable' ? H.dormers : 0;
+        if (dEff) { put(o, 'Roofing', 'Dormer framing, siding + roofing kits', dEff + ' dormers'); put(o, 'Doors & Windows', 'Dormer windows', dEff + ' windows'); }
+        if (H.chimney === 'brick') put(o, 'Roofing', 'Brick chimney \u2014 brick, flue liner, flashing + cap', '1 chimney (\u2248 900 bricks)');
+        if (H.chimney === 'stone' && !H.styleBF) put(o, 'Roofing', 'Stone chimney \u2014 stone veneer, flue liner, flashing + cap', '1 chimney');
+        if (H.shutters) put(o, 'Finishing', 'Shutter pairs, trim color', H.windows + ' pairs');
+        if (H.doorType === 'double') put(o, 'Doors & Windows', 'Double front door unit with sidelight hardware', '1 unit');
+        if (H.garage > 0 && H.garageDoorStyle === 'carriage') put(o, 'Doors & Windows', 'Carriage-style garage door upgrade', H.garage + ' door(s)');
+        if (H.garage > 0 && H.garage < 3 && H.garageDoorStyle === 'glass') put(o, 'Doors & Windows', 'Glass-panel garage door upgrade', H.garage + ' door(s)');
+        if (H.yard) { put(o, 'Finishing', 'Concrete for the walkway + driveway apron', '\u2248 ' + concYds(4 * 15 + (H.garage ? H.garageW * 9 : 0), 4).toFixed(1) + ' cu yd'); put(o, 'Finishing', 'Foundation shrubs, 3-gallon', '6 shrubs'); }
         put(o, 'Finishing', 'Flooring (' + H.finish + ' level)', '\u2248 ' + fmt(living) + ' sq ft (includes ~10% extra)');
         put(o, 'Finishing', 'Paint, walls + ceilings, 2 coats', '\u2248 ' + Math.ceil(living * 2.6 / 350 * 2) + ' gallons');
         put(o, 'Finishing', 'Baseboard + door/window trim', '\u2248 ' + fmt(perim * 1.2) + ' lin ft');
@@ -6081,9 +6390,9 @@
           { t: 'Permits, plans & site prep', re: /$^/ },
           { t: 'Excavation', re: /$^/ },
           { t: 'Foundation', re: /foundation/ },
-          { t: 'Framing & siding', re: /framing|siding|brick|fiber|porch|garage|stone accents/, fb: 1 },
-          { t: 'Roof', re: /roof/ },
-          { t: 'Windows & exterior doors', re: /windows|exterior doors/ },
+          { t: 'Framing & siding', re: /framing|siding|brick|fiber|porch|garage|stone accents|deck|yard details/, fb: 1 },
+          { t: 'Roof', re: /roof|chimney/ },
+          { t: 'Windows & exterior doors', re: /windows|exterior doors|shutters|front door|garage door/ },
           { t: 'Rough plumbing', re: /plumbing/ },
           { t: 'Rough electric', re: /electric/ },
           { t: 'HVAC \u2014 heating', re: /heating/ },
@@ -6274,6 +6583,7 @@
           pieces.push(P(0, 0, H.l, H.w, 'House ' + H.l + '\u00D7' + H.w));
           if (H.garage > 0) { pieces.push(P(H.l, 0, H.garageD, H.garageW, 'Garage', 'piece')); driveX = H.l + H.garageD / 2; }
           if (H.wing) pieces.push(P((H.l - H.wingL) / 2, H.w, H.wingL, H.wingW, 'Wing', 'piece'));
+          if (H.deck && H.deck !== 'none') { var dkW3 = Math.round(H.w * 0.6 / 2) * 2; pieces.push(P((H.l - dkW3) / 2, H.w + (H.wing ? H.wingW : 0), dkW3, 10, 'Deck', 'piece')); }
           if (H.porch !== 'none') pieces.push(P((H.l - BFAlt.porchWEff()) / 2, -BFAlt.porchDEff(), BFAlt.porchWEff(), BFAlt.porchDEff(), 'Porch', 'porch'));
           if (H.guest) pieces.push(P(-H.guestL - 14, 2, H.guestL, H.guestW, 'Guest house', 'piece'));
           if (driveX === null) driveX = H.l / 2;
