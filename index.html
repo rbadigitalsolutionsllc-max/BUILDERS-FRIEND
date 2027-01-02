@@ -1287,6 +1287,7 @@
           <div class="row"><span class="lab">Foundation</span><span class="ctl"><select id="hFound"><option value="slab" selected>Concrete slab</option><option value="crawl">Crawl space</option><option value="basement">Full basement</option></select></span></div>
           <div class="row"><span class="lab">Porch</span><span class="ctl"><select id="hPorch"><option value="none">None</option><option value="front" selected>Front porch</option><option value="wrap">Wrap-around porch</option></select></span></div>
           <div class="row"><span class="lab">Attached garage<small>Exact width and depth are sized in Size the Pieces below</small></span><span class="ctl"><select id="hGarage"><option value="0" selected>None</option><option value="1">1-car attached</option><option value="2">2-car attached</option><option value="3">3-car attached</option></select></span></div>
+          <div class="row"><span class="lab">Garage on<small>On 1-story / ranch houses the attached garage sits on the side of the house, doors facing the front</small></span><span class="ctl"><select id="hGarageSide"><option value="right" selected>Right side</option><option value="left">Left side</option></select></span></div>
           <div class="row"><span class="lab">Style preset<small>From the farmhouse photos: black siding, black standing-seam roof, stone accents, timber porch posts, wood front door</small></span><span class="ctl"><button class="chipbtn" type="button" id="hStyleBF">Black Farmhouse</button><span class="picked" id="hStyleBFState"></span></span></div>
           <div class="row"><span class="lab">Finish level<small>Drives kitchen, bath, flooring and trim pricing</small></span><span class="ctl"><select id="hFinish"><option value="basic">Basic</option><option value="standard" selected>Standard</option><option value="premium">Premium</option></select></span></div>
           <div class="row"><span class="lab">Kitchen level</span><span class="ctl"><select id="hKitchen"><option value="basic">Basic</option><option value="standard" selected>Standard</option><option value="premium">Premium</option></select></span></div>
@@ -4116,7 +4117,7 @@
       var barnSnap = null; // snapshot of barn price sheet + dims so switching back restores it exactly
 
       var H = { w: 30, l: 40, stories: 1, beds: 3, baths: 2, roofStyle: 'gable', pitch: 6, roofMat: 'shingle', siding: 'vinyl', color: '#8e2f26', colorName: 'Barn Red', found: 'slab', porch: 'front', garage: 0, finish: 'standard', kitchen: 'standard', heat: 'pump', windows: 10, doors: 2, strategy: 'standard', plan: null,
-        garageW: 20, garageD: 24, porchW: 0, porchD: 0,
+        garageW: 20, garageD: 24, garageSide: 'right', porchW: 0, porchD: 0,
         wing: false, wingW: 14, wingL: 24, wingUse: 'family',
         guest: false, guestW: 24, guestL: 30, styleBF: false,
         /* House Look — 3D options. All default off / as-is so the standard
@@ -4193,6 +4194,13 @@
          flows into living space, footprint, walls and roof. */
       var GARAGE_BASE = { 1: { w: 12, d: 20, m: 12000, l: 8000 }, 2: { w: 20, d: 24, m: 20000, l: 13000 }, 3: { w: 50, d: 24, m: 50400, l: 33600 } };
       function garageSq() { return H.garage ? H.garageW * H.garageD : 0; }
+      /* Side-attached garage (Brent: on ranch / 1-story houses the attached
+         garage belongs on the SIDE of the house, doors facing the front —
+         not at the back end). Placement only: size and price never change.
+         2-story houses keep the back-end placement; the Black Farmhouse
+         compound keeps its angled garage (handled by its own builders). */
+      function garageSideSign() { return H.garageSide === 'left' ? -1 : 1; }
+      function garageOnSide() { return H.garage > 0 && H.stories === 1; }
       function porchDefSq() { return H.porch === 'wrap' ? (H.w + 10) * 7 : H.w * 0.7 * 7; }
       function porchWEff() { return H.porchW > 0 ? H.porchW : (H.porch === 'wrap' ? H.w + 10 : Math.round(H.w * 0.7)); }
       function porchDEff() { return H.porchD > 0 ? H.porchD : 7; }
@@ -4411,30 +4419,34 @@
         if (horiz) return '<g stroke="#9fd8ff" stroke-width="2"><line x1="' + x + '" y1="' + y + '" x2="' + (x + w) + '" y2="' + y + '"/><line x1="' + x + '" y1="' + (y - 4) + '" x2="' + (x + w) + '" y2="' + (y - 4) + '"/><line x1="' + x + '" y1="' + (y + 4) + '" x2="' + (x + w) + '" y2="' + (y + 4) + '"/></g>';
         return '<g stroke="#9fd8ff" stroke-width="2"><line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="' + (y + w) + '"/><line x1="' + (x - 4) + '" y1="' + y + '" x2="' + (x - 4) + '" y2="' + (y + w) + '"/><line x1="' + (x + 4) + '" y1="' + y + '" x2="' + (x + 4) + '" y2="' + (y + w) + '"/></g>';
       }
-      /* planFrame draws the blueprint shell. Optional ext = { top, bot, outline }:
-         top/bot are extra feet of plan depth above the back edge / below the
-         front edge (the rear wing lives up there, at negative fy), and outline
+      /* planFrame draws the blueprint shell. Optional ext = { top, bot, left,
+         right, outline }: top/bot are extra feet of plan depth above the back
+         edge / below the front edge (the rear wing lives up there, at negative
+         fy), left/right are extra feet of plan width beyond the ends of the
+         house (the side-attached garage lives out there), and outline
          (mx, myMain, pw, ph, sc) returns a custom outline path instead of the
          plain rectangle — the wing union outline and the L-shaped notch. */
       function planFrame(W, L, title, inner, ext) {
         var topFt = ext ? (ext.top || 0) : 0, botFt = ext ? (ext.bot || 0) : 0;
-        var sc = Math.min(860 / L, 560 / (W + topFt + botFt)); // px per ft, length runs horizontally
+        var leftFt = ext ? (ext.left || 0) : 0, rightFt = ext ? (ext.right || 0) : 0;
+        var sc = Math.min(860 / (L + leftFt + rightFt), 560 / (W + topFt + botFt)); // px per ft, length runs horizontally
         var pw = L * sc, ph = W * sc, mx = 70, my = 56;
         var topPx = topFt * sc, botPx = botFt * sc, myM = my + topPx, phT = ph + topPx + botPx;
-        var vw = pw + mx * 2, vh = phT + my * 2 + 26;
+        var leftPx = leftFt * sc, totW = leftPx + pw + rightFt * sc, mxH = mx + leftPx; // mxH = the house's own left edge
+        var vw = totW + mx * 2, vh = phT + my * 2 + 26;
         var grid = '';
-        for (var gx = mx; gx < mx + pw; gx += sc) grid += '<line x1="' + gx + '" y1="' + my + '" x2="' + gx + '" y2="' + (my + phT) + '" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>';
-        for (var gy = my; gy < my + phT; gy += sc) grid += '<line x1="' + mx + '" y1="' + gy + '" x2="' + (mx + pw) + '" y2="' + gy + '" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>';
+        for (var gx = mx; gx < mx + totW; gx += sc) grid += '<line x1="' + gx + '" y1="' + my + '" x2="' + gx + '" y2="' + (my + phT) + '" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>';
+        for (var gy = my; gy < my + phT; gy += sc) grid += '<line x1="' + mx + '" y1="' + gy + '" x2="' + (mx + totW) + '" y2="' + gy + '" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>';
         var dims = '<g stroke="#ffd98a" stroke-width="1.4" fill="#ffd98a" font-family="Barlow, sans-serif">'
-          + '<line x1="' + mx + '" y1="' + (myM + ph + botPx + 26) + '" x2="' + (mx + pw) + '" y2="' + (myM + ph + botPx + 26) + '"/><text x="' + (mx + pw / 2) + '" y="' + (myM + ph + botPx + 48) + '" font-size="15" font-weight="700" text-anchor="middle" fill="#ffd98a" stroke="none">' + L + ' ft (length)</text>'
-          + '<line x1="' + (mx - 28) + '" y1="' + myM + '" x2="' + (mx - 28) + '" y2="' + (myM + ph) + '"/><text x="' + (mx - 40) + '" y="' + (myM + ph / 2) + '" font-size="15" font-weight="700" text-anchor="middle" fill="#ffd98a" stroke="none" transform="rotate(-90 ' + (mx - 40) + ' ' + (myM + ph / 2) + ')">' + W + ' ft (width)</text></g>';
-        var outline = (ext && ext.outline) ? ext.outline(mx, myM, pw, ph, sc)
-          : '<rect x="' + mx + '" y="' + myM + '" width="' + pw + '" height="' + ph + '" fill="none" stroke="#ffffff" stroke-width="4"/>';
+          + '<line x1="' + mxH + '" y1="' + (myM + ph + botPx + 26) + '" x2="' + (mxH + pw) + '" y2="' + (myM + ph + botPx + 26) + '"/><text x="' + (mxH + pw / 2) + '" y="' + (myM + ph + botPx + 48) + '" font-size="15" font-weight="700" text-anchor="middle" fill="#ffd98a" stroke="none">' + L + ' ft (length)</text>'
+          + '<line x1="' + (mxH - 28) + '" y1="' + myM + '" x2="' + (mxH - 28) + '" y2="' + (myM + ph) + '"/><text x="' + (mxH - 40) + '" y="' + (myM + ph / 2) + '" font-size="15" font-weight="700" text-anchor="middle" fill="#ffd98a" stroke="none" transform="rotate(-90 ' + (mxH - 40) + ' ' + (myM + ph / 2) + ')">' + W + ' ft (width)</text></g>';
+        var outline = (ext && ext.outline) ? ext.outline(mxH, myM, pw, ph, sc)
+          : '<rect x="' + mxH + '" y="' + myM + '" width="' + pw + '" height="' + ph + '" fill="none" stroke="#ffffff" stroke-width="4"/>';
         return '<svg viewBox="0 0 ' + vw + ' ' + vh + '" role="img" aria-label="' + esc(title) + '" xmlns="http://www.w3.org/2000/svg">'
           + '<rect width="' + vw + '" height="' + vh + '" fill="#17457c"/>'
           + '<text x="' + mx + '" y="30" fill="#ffffff" font-size="19" font-weight="700" font-family="Barlow Condensed, sans-serif">' + esc(title) + '</text>'
           + grid + outline
-          + inner(mx, myM, pw, ph, sc) + dims + '</svg>';
+          + inner(mxH, myM, pw, ph, sc) + dims + '</svg>';
       }
       function ftLabel(wFt, hFt) { return Math.round(wFt) + ' \u00D7 ' + Math.round(hFt) + ' ft'; }
       /* ---------- HOUSE LAYOUT (single source of truth) ----------
@@ -4546,6 +4558,10 @@
         var deckInTop = false;
         if (!isF2 && H.deck !== 'none' && !ext) { ext = { top: 10 }; deckInTop = true; } // back deck footprint above the back edge
         else if (!isF2 && H.deck !== 'none' && ext && ext.top) deckInTop = true;
+        // side-attached garage on 1-story houses: reserve plan width past the
+        // chosen end of the house and draw the garage there (see below)
+        var garSideBp = (!isF2 && garageOnSide()) ? (H.garageSide === 'left' ? 'left' : 'right') : null;
+        if (garSideBp) { ext = ext || {}; ext[garSideBp] = H.garageW; }
         return planFrame(H.w, H.l, title, function (mx, my, pw, ph, sc) {
           var out = '';
           lay.rooms.forEach(function (r) { out += roomRect(mx + r.fx * pw, my + r.fy * ph, r.fw * pw, r.fh * ph, r.name, r.sub, r.fill); });
@@ -4558,7 +4574,25 @@
           }
           if (!isF2 && H.deck !== 'none' && deckInTop) out += '<g><rect x="' + (mx + pw / 2 - deckW() / H.l * pw / 2) + '" y="' + (my - 10 * sc) + '" width="' + (deckW() / H.l * pw) + '" height="' + (10 * sc) + '" fill="rgba(255,217,138,0.16)" stroke="#ffd98a" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (mx + pw / 2) + '" y="' + (my - 5 * sc + 4) + '" fill="#ffd98a" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">BACK DECK \u2014 ' + deckW() + ' \u00D7 10 FT (' + (H.deck === 'composite' ? 'COMPOSITE' : 'WOOD') + ', WITH STEPS)</text></g>';
           else if (!isF2 && H.deck !== 'none') out += '<text x="' + (mx + pw / 2) + '" y="' + (my + ph + 38) + '" fill="#ffd98a" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">BACK DECK \u2014 ' + deckW() + ' \u00D7 10 FT ALONG THE BACK (see 3D view)</text>';
-          if (!isF2 && H.garage) out += '<text x="' + (mx + pw / 2) + '" y="' + (my - (H.wing ? H.wingW * sc + 12 : (deckInTop ? 10 * sc + 12 : 12))) + '" fill="#ffd98a" font-size="13" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">+ ATTACHED ' + H.garage + '-CAR GARAGE \u2014 ' + H.garageW + ' \u00D7 ' + H.garageD + ' FT (at back end, see 3D view)</text>';
+          if (!isF2 && garSideBp) {
+            // garage attached on the chosen side (end of the house in plan
+            // view), front edge flush with the house front, overhead-door
+            // marks on its front face and the house entry door on the
+            // shared wall — room layout inside the house is unchanged
+            var gSx = garSideBp === 'left' ? -1 : 1;
+            var gRx = gSx > 0 ? mx + pw : mx - H.garageW * sc, gRy = my + ph - H.garageD * sc, gRw = H.garageW * sc, gRh = H.garageD * sc;
+            out += '<g><rect x="' + gRx + '" y="' + gRy + '" width="' + gRw + '" height="' + gRh + '" fill="rgba(255,255,255,0.05)" stroke="#ffffff" stroke-width="3"/>'
+              + '<text x="' + (gRx + gRw / 2) + '" y="' + (gRy + gRh / 2 - 4) + '" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">GARAGE</text>'
+              + '<text x="' + (gRx + gRw / 2) + '" y="' + (gRy + gRh / 2 + 15) + '" fill="#cfe2f5" font-size="12" text-anchor="middle" font-family="Barlow, sans-serif">' + H.garageW + ' \u00D7 ' + H.garageD + ' ft \u00B7 ' + H.garage + '-car \u00B7 ' + garSideBp + ' side</text></g>';
+            for (var gd2 = 0; gd2 < H.garage; gd2++) { // overhead door marks on the front face
+              var bayW = gRw / H.garage, doorW = bayW * 0.62, doorX = gRx + gd2 * bayW + (bayW - doorW) / 2;
+              out += '<g stroke="#ffd98a" stroke-width="2.5"><line x1="' + doorX + '" y1="' + (my + ph) + '" x2="' + (doorX + doorW) + '" y2="' + (my + ph) + '"/><line x1="' + doorX + '" y1="' + (my + ph - 5) + '" x2="' + (doorX + doorW) + '" y2="' + (my + ph - 5) + '"/></g>';
+            }
+            var wallX = gSx > 0 ? mx + pw : mx, doorCY = gRy + gRh / 2; // entry door from the house into the garage, on the shared wall
+            out += '<g transform="rotate(' + (gSx > 0 ? -90 : 90) + ' ' + wallX + ' ' + doorCY + ')">' + doorSwing(wallX, doorCY, sc * 3, false) + '</g>'
+              + '<text x="' + (wallX + (gSx > 0 ? 7 : -7)) + '" y="' + (doorCY - sc * 3 - 6) + '" fill="#ffd98a" font-size="10.5" font-weight="700" text-anchor="' + (gSx > 0 ? 'start' : 'end') + '" font-family="Barlow, sans-serif">DOOR TO HOUSE</text>';
+          }
+          else if (!isF2 && H.garage) out += '<text x="' + (mx + pw / 2) + '" y="' + (my - (H.wing ? H.wingW * sc + 12 : (deckInTop ? 10 * sc + 12 : 12))) + '" fill="#ffd98a" font-size="13" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">+ ATTACHED ' + H.garage + '-CAR GARAGE \u2014 ' + H.garageW + ' \u00D7 ' + H.garageD + ' FT (at back end, see 3D view)</text>';
           if (!isF2 && H.porch !== 'none') out += '<text x="' + (mx + pw / 2) + '" y="' + (my + ph + 20) + '" fill="#ffd98a" font-size="13" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">' + (H.porch === 'wrap' ? 'WRAP-AROUND PORCH' : 'FRONT PORCH') + ' \u2014 ' + porchWEff() + ' \u00D7 ' + porchDEff() + ' FT, along the front edge</text>';
           if (!isF2 && H.wing) out += winMark(mx + pw * (1 - H.wingL / H.l / 2) - sc * 2, my - H.wingW * sc, sc * 4, true);
           return out;
@@ -4976,6 +5010,88 @@
       var aOK = false, aRen, aScene, aCam, aCtl, aGroup = null, aBg = 'day';
       function aMat(hex, rough) { return new THREE.MeshStandardMaterial({ color: hex, roughness: rough == null ? 0.7 : rough, metalness: 0.05 }); }
       function aBox(parent, w, h, d, mat, x, y, z) { var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; }
+      /* ---------- defined house siding ----------
+         Brent's photo: horizontal lap siding with distinct courses — a
+         highlight at the top edge of each board and a clear shadow line
+         under it — wide corner boards, and window/door trim standing
+         proud of the wall. The siding is a canvas texture drawn in the
+         picked color with relative light/shadow overlays, so the courses
+         read on EVERY color, light or dark — on the Black Farmhouse
+         near-black the shadow lines deepen and the highlights carry the
+         rows. One texture tile = 8 ft of wall; texBox scales each face's
+         UVs so a course stays ~7 in tall on any size of wall. Materials
+         read differently: vinyl / fiber cement / wood = horizontal lap
+         courses (wood gets faint grain), steel = vertical board-and-
+         batten (the Black Farmhouse look), brick = a real brick pattern
+         with mortar joints. Houses only — the barn's ribbed metal is a
+         different renderer and stays as it was. */
+      var SID_TILE = 8, sidTexCache = {};
+      function sidShade(g, x, y, w, h, a) { g.fillStyle = a >= 0 ? 'rgba(255,255,255,' + a + ')' : 'rgba(0,0,0,' + (-a) + ')'; g.fillRect(x, y, w, h); }
+      function sidingTexture(type, color) {
+        var key = type + '|' + color;
+        if (sidTexCache[key]) return sidTexCache[key];
+        var cv = document.createElement('canvas'); cv.width = cv.height = 512;
+        var g = cv.getContext('2d'), i, j;
+        g.fillStyle = color; g.fillRect(0, 0, 512, 512);
+        if (type === 'brick') {
+          g.fillStyle = '#a39481'; g.fillRect(0, 0, 512, 512); // mortar joints
+          var bh = 512 / 32, bw2 = 512 / 12; // ~3 in courses, ~8 in bricks across an 8 ft tile
+          for (i = 0; i < 32; i++) {
+            var off = (i % 2) ? -bw2 / 2 : 0;
+            for (j = -1; j < 13; j++) {
+              var rnd = Math.abs(Math.sin(i * 127.1 + j * 311.7) * 43758.5453) % 1;
+              g.fillStyle = color; g.fillRect(off + j * bw2 + 1.5, i * bh + 1.5, bw2 - 3, bh - 3);
+              sidShade(g, off + j * bw2 + 1.5, i * bh + 1.5, bw2 - 3, bh - 3, (rnd - 0.5) * 0.22); // per-brick tone variation
+              sidShade(g, off + j * bw2 + 1.5, (i + 1) * bh - 4.5, bw2 - 3, 3, -0.16);
+            }
+          }
+        } else if (type === 'steel') {
+          // vertical board-and-batten: a raised batten every foot, seam
+          // shadow on each side of it, highlight down its face
+          for (i = 0; i < 8; i++) {
+            var grd = g.createLinearGradient(i * 64, 0, i * 64 + 64, 0);
+            grd.addColorStop(0, 'rgba(0,0,0,0.15)'); grd.addColorStop(0.5, 'rgba(255,255,255,0.05)'); grd.addColorStop(1, 'rgba(0,0,0,0.15)');
+            g.fillStyle = grd; g.fillRect(i * 64, 0, 64, 512);
+          }
+          for (i = 0; i <= 8; i++) {
+            sidShade(g, i * 64 - 5, 0, 3, 512, -0.5); sidShade(g, i * 64 + 2, 0, 3, 512, -0.5);
+            sidShade(g, i * 64 - 2, 0, 4, 512, 0.17);
+          }
+        } else {
+          // horizontal lap courses, ~7 in exposure: light catches the top
+          // edge of each board, shadow pools under its bottom edge
+          var rows = 14, rh = 512 / rows;
+          for (i = 0; i < rows; i++) {
+            var y = i * rh;
+            var grd2 = g.createLinearGradient(0, y, 0, y + rh);
+            grd2.addColorStop(0, 'rgba(255,255,255,0.13)'); grd2.addColorStop(0.35, 'rgba(255,255,255,0.02)'); grd2.addColorStop(0.82, 'rgba(0,0,0,0.10)'); grd2.addColorStop(1, 'rgba(0,0,0,0.30)');
+            g.fillStyle = grd2; g.fillRect(0, y, 512, rh);
+            sidShade(g, 0, y + rh - 3, 512, 3, -0.45); // the shadow line under the course
+            sidShade(g, 0, y, 512, 2, 0.14); // top-edge highlight
+            if (type === 'wood') for (j = 0; j < 7; j++) { var gy = y + 4 + (Math.abs(Math.sin(i * 57.3 + j * 91.7) * 1000) % Math.max(4, rh - 9)); sidShade(g, 0, gy, 512, 1.2, -0.07); } // faint grain so wood reads as wood
+          }
+        }
+        var tex = new THREE.CanvasTexture(cv);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.anisotropy = 4;
+        if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+        sidTexCache[key] = tex;
+        return tex;
+      }
+      function houseSidingMat() {
+        var m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: H.siding === 'brick' ? 0.95 : 0.62, metalness: 0.04 });
+        m.map = sidingTexture(H.siding, H.color);
+        return m;
+      }
+      function texBox(parent, w, h, d, mat, x, y, z) {
+        var geo = new THREE.BoxGeometry(w, h, d), uv = geo.attributes.uv;
+        var fd = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; // face width/height per BoxGeometry face order (+x, -x, +y, -y, +z, -z)
+        for (var f = 0; f < 6; f++) for (var i = f * 4; i < f * 4 + 4; i++) uv.setXY(i, uv.getX(i) * fd[f][0] / SID_TILE, uv.getY(i) * fd[f][1] / SID_TILE);
+        var m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+      }
+      function cornerBoards(parent, w, hgt, d, yBase, trimMat) {
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { aBox(parent, 0.95, hgt, 0.95, trimMat, c[0] * w / 2, yBase + hgt / 2, c[1] * d / 2); });
+      }
       function roofPrism(parent, W, L, yBase, rise, mat, gableMat) {
         var a = W / 2, ov = 1;
         function slope(sx) {
@@ -4989,6 +5105,10 @@
         [L / 2, -L / 2].forEach(function (z) {
           var sh = new THREE.Shape(); sh.moveTo(-a, yBase); sh.lineTo(a, yBase); sh.lineTo(0, yBase + rise); sh.closePath();
           var gm = new THREE.Mesh(new THREE.ShapeGeometry(sh), gableMat); gm.position.z = z; if (z < 0) gm.rotation.y = Math.PI; gm.castShadow = true; parent.add(gm);
+          // ShapeGeometry UVs are raw shape coords (feet) — scale them to
+          // the siding tile so a textured gable (house siding) keeps the
+          // same course size as the walls; harmless for flat materials
+          var guv = gm.geometry.attributes.uv; if (guv) for (var gi3 = 0; gi3 < guv.count; gi3++) guv.setXY(gi3, guv.getX(gi3) / SID_TILE, guv.getY(gi3) / SID_TILE);
         });
         aBox(parent, 0.9, 0.26, L + 2 * ov, mat, 0, yBase + rise + 0.2, 0);
       }
@@ -5217,13 +5337,15 @@
         // ----- main house (right) -----
         var mh = new THREE.Group(); mh.position.set(56, 0, -4); aGroup.add(mh);
         aBox(mh, H.w + 2, 0.5, H.l + 2, conc, 0, 0.25, 0);
-        aBox(mh, H.w, wallH, H.l, body, 0, y0 + wallH / 2, 0);
+        texBox(mh, H.w, wallH, H.l, body, 0, y0 + wallH / 2, 0);
+        cornerBoards(mh, H.w, wallH, H.l, y0, trim);
         aBox(mh, H.w + 0.35, 2.3, H.l + 0.35, stoneM, 0, y0 + 1.15, 0); // stone wainscot band
         roofPrism(mh, H.w, H.l, y0 + wallH, rise, seamM, body);
         var chH = wallH + rise * 0.6 + 2.5;
         aBox(mh, 2.6, chH, 2.6, stoneM, H.w * 0.22, y0 + chH / 2, -H.l * 0.14); // stone chimney
         aBox(mh, 3.3, 0.5, 3.3, stoneM, H.w * 0.22, y0 + chH + 0.25, -H.l * 0.14);
-        for (var i = 0; i < 5; i++) { var wx = -H.w / 2 + 5 + i * ((H.w - 10) / 4); aBox(mh, 3, 3.4, 0.1, trim, wx, y0 + 4.6, H.l / 2 + 0.02); aBox(mh, 2.6, 3, 0.15, glass, wx, y0 + 4.6, H.l / 2 + 0.06); }
+        for (var i = 0; i < 5; i++) { var wx = -H.w / 2 + 5 + i * ((H.w - 10) / 4); aBox(mh, 3, 3.4, 0.24, trim, wx, y0 + 4.6, H.l / 2 + 0.07); aBox(mh, 2.6, 3, 0.15, glass, wx, y0 + 4.6, H.l / 2 + 0.06); }
+        aBox(mh, 4.3, 7.4, 0.14, trim, 0, y0 + 3.7, H.l / 2 + 0.05); // door trim surround, standing proud of the siding
         aBox(mh, 3.2, 6.8, 0.18, doorM, 0, y0 + 3.4, H.l / 2 + 0.08); // wood front door
         var pw2 = porchWEff(), pd = porchDEff();
         aBox(mh, pw2, 0.3, pd, woodM, 0, y0 + 0.4, H.l / 2 + pd / 2);
@@ -5239,7 +5361,7 @@
         // ----- garage (center, angled) -----
         var gg = new THREE.Group(); gg.position.set(-6, 0, 30); gg.rotation.y = 0.56; aGroup.add(gg);
         aBox(gg, H.garageW + 2, 0.5, H.garageD + 2, conc, 0, 0.25, 0);
-        aBox(gg, H.garageW, 9, H.garageD, body, 0, y0 + 4.5, 0);
+        texBox(gg, H.garageW, 9, H.garageD, body, 0, y0 + 4.5, 0);
         aBox(gg, H.garageW + 0.3, 2, H.garageD + 0.3, stoneM, 0, y0 + 1, 0);
         var gr1 = aBox(gg, H.garageW + 2, 0.26, H.garageD / 2 + 2.8, seamM, 0, y0 + 11.1, -H.garageD / 4 - 0.3); gr1.rotation.x = 0.35;
         var gr2 = aBox(gg, H.garageW + 2, 0.26, H.garageD / 2 + 2.8, seamM, 0, y0 + 11.1, H.garageD / 4 + 0.3); gr2.rotation.x = -0.35;
@@ -5247,17 +5369,19 @@
         [-1, 1].forEach(function (sx) {
           var sh = new THREE.Shape(); sh.moveTo(-H.garageD / 2, y0 + 9); sh.lineTo(H.garageD / 2, y0 + 9); sh.lineTo(0, y0 + 13.2); sh.closePath();
           var gm = new THREE.Mesh(new THREE.ShapeGeometry(sh), body); gm.rotation.y = Math.PI / 2; gm.position.x = sx * H.garageW / 2; gm.castShadow = true; gg.add(gm);
+          var guv2 = gm.geometry.attributes.uv; if (guv2) for (var gi4 = 0; gi4 < guv2.count; gi4++) guv2.setXY(gi4, guv2.getX(gi4) / SID_TILE, guv2.getY(gi4) / SID_TILE); // siding course scale on the garage gables
         });
         for (var g3 = 0; g3 < 3; g3++) { var g3x = (g3 - 1) * (H.garageW / 3); aBox(gg, H.garageW / 3 - 1.6, 7.5, 0.1, dark, g3x, y0 + 3.75, H.garageD / 2 + 0.03); aBox(gg, H.garageW / 3 - 2.4, 7, 0.14, glass, g3x, y0 + 3.75, H.garageD / 2 + 0.08); }
         // ----- guest house (left, angled the other way) -----
         var gh = new THREE.Group(); gh.position.set(-64, 0, -2); gh.rotation.y = -0.56; aGroup.add(gh);
         aBox(gh, H.guestW + 2, 0.5, H.guestL + 2, conc, 0, 0.25, 0);
-        aBox(gh, H.guestW, 9, H.guestL, body, 0, y0 + 4.5, 0);
+        texBox(gh, H.guestW, 9, H.guestL, body, 0, y0 + 4.5, 0);
+        cornerBoards(gh, H.guestW, 9, H.guestL, y0, trim);
         aBox(gh, H.guestW + 0.3, 2, H.guestL + 0.3, stoneM, 0, y0 + 1, 0);
         roofPrism(gh, H.guestW, H.guestL, y0 + 9, (H.guestW / 2) * (H.pitch / 12), seamM, body);
         aBox(gh, 2.2, 11, 2.2, stoneM, -H.guestW * 0.3, y0 + 5.5, -H.guestL * 0.2); // guest stone chimney
         aBox(gh, 3, 6.8, 0.18, doorM, 2, y0 + 3.4, H.guestL / 2 + 0.08);
-        for (var gi = 0; gi < 3; gi++) { var gx2 = -H.guestW / 2 + 4.5 + gi * ((H.guestW - 9) / 2); aBox(gh, 2.6, 3, 0.15, glass, gx2, y0 + 4.6, H.guestL / 2 + 0.06); }
+        for (var gi = 0; gi < 3; gi++) { var gx2 = -H.guestW / 2 + 4.5 + gi * ((H.guestW - 9) / 2); aBox(gh, 3, 3.4, 0.24, trim, gx2, y0 + 4.6, H.guestL / 2 + 0.07); aBox(gh, 2.6, 3, 0.15, glass, gx2, y0 + 4.6, H.guestL / 2 + 0.06); }
         aBox(gh, H.guestW * 0.8, 0.3, 5, woodM, 0, y0 + 0.4, H.guestL / 2 + 2.5);
         // ----- concrete driveway + court -----
         var court = aBox(aGroup, 62, 0.12, 34, conc, -2, 0.06, 54); court.rotation.y = 0.56;
@@ -5275,32 +5399,36 @@
           if (altViewMode === 'inside' || altViewMode === 'cutaway') { buildHouseInterior(altViewMode); return; }
           var d = houseDerived(), wallH = 9 * H.stories, rise = (H.w / 2) * (H.pitch / 12) * (H.roofStyle === 'gambrel' ? 1.3 : 1);
           var body = aMat(H.color, H.siding === 'brick' ? 0.95 : 0.6);
+          var sidMat = houseSidingMat(); // defined siding texture (lap / board-and-batten / brick) in the picked color
           var roofM = aMat(H.roofMat === 'shingle' ? '#3a3f44' : H.color === '#33373b' ? '#54595e' : '#33373b', 0.6);
           aBox(aGroup, H.w + 2, 0.5, H.l + 2, conc, 0, 0.25, 0);
           if (H.found === 'basement') aBox(aGroup, H.w + 0.4, 2.2, H.l + 0.4, conc, 0, 1.1, 0);
           var y0 = H.found === 'basement' ? 2.2 : 0.5;
-          if (H.strategy === 'blackfarm') { buildBlackfarm3D(body, roofM, trim, dark, glass, conc, y0); return; }
+          if (H.strategy === 'blackfarm') { buildBlackfarm3D(sidMat, roofM, trim, dark, glass, conc, y0); return; }
           var isL = H.strategy === 'lshape' && H.stories === 1;
           if (isL) {
             // true L footprint: front strip the full length + a back leg at one end, covered patio in the notch
             var wA = H.w * 0.52, wB = H.w * 0.48, lB = H.l * 0.73;
             var gA = new THREE.Group(); gA.position.set(H.w * 0.24, 0, 0); aGroup.add(gA);
-            aBox(gA, wA, wallH, H.l, body, 0, y0 + wallH / 2, 0);
-            roofPrism(gA, wA, H.l, y0 + wallH, (wA / 2) * (H.pitch / 12), roofM, body);
+            texBox(gA, wA, wallH, H.l, sidMat, 0, y0 + wallH / 2, 0);
+            cornerBoards(gA, wA, wallH, H.l, y0, trim);
+            roofPrism(gA, wA, H.l, y0 + wallH, (wA / 2) * (H.pitch / 12), roofM, sidMat);
             var gB = new THREE.Group(); gB.position.set(-H.w * 0.26, 0, -H.l / 2 + lB / 2); aGroup.add(gB);
-            aBox(gB, wB, wallH, lB, body, 0, y0 + wallH / 2, 0);
-            roofPrism(gB, wB, lB, y0 + wallH, (wB / 2) * (H.pitch / 12), roofM, body);
+            texBox(gB, wB, wallH, lB, sidMat, 0, y0 + wallH / 2, 0);
+            cornerBoards(gB, wB, wallH, lB, y0, trim);
+            roofPrism(gB, wB, lB, y0 + wallH, (wB / 2) * (H.pitch / 12), roofM, sidMat);
             var deckM2 = aMat('#8a6b4a', 0.85);
             aBox(aGroup, wB, 0.3, H.l * 0.27, deckM2, -H.w * 0.26, y0 + 0.35, H.l / 2 - H.l * 0.135);
             [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (pp) { aBox(aGroup, 0.5, 7.4, 0.5, deckM2, -H.w * 0.26 + pp[0] * (wB / 2 - 0.8), y0 + 4, H.l / 2 - H.l * 0.135 + pp[1] * (H.l * 0.135 - 0.8)); });
             aBox(aGroup, wB + 0.8, 0.22, H.l * 0.27 + 0.8, roofM, -H.w * 0.26, y0 + 7.9, H.l / 2 - H.l * 0.135);
           } else {
-            aBox(aGroup, H.w, wallH, H.l, body, 0, y0 + wallH / 2, 0);
+            texBox(aGroup, H.w, wallH, H.l, sidMat, 0, y0 + wallH / 2, 0);
+            cornerBoards(aGroup, H.w, wallH, H.l, y0, trim);
             if (H.roofStyle === 'hip') {
               var hip = new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(H.w, H.l) / 2 * 0.78, rise + 2, 4), roofM);
               hip.rotation.y = Math.PI / 4; hip.scale.set(H.w / Math.max(H.w, H.l) * 1.15, 1, H.l / Math.max(H.w, H.l) * 1.15);
               hip.position.y = y0 + wallH + (rise + 2) / 2; hip.castShadow = true; aGroup.add(hip);
-            } else roofPrism(aGroup, H.w, H.l, y0 + wallH, rise, roofM, body);
+            } else roofPrism(aGroup, H.w, H.l, y0 + wallH, rise, roofM, sidMat);
           }
           if (H.styleBF && !isL) {
             var stoneM = aMat('#7d7468', 0.95);
@@ -5324,9 +5452,10 @@
           // windows + front door on the front face
           var nw = Math.min(H.windows, 8);
           var wSpan0 = isL ? -H.w * 0.02 + 3 : -H.w / 2 + 4, wSpan1 = H.w / 2 - 4;
-          for (var i = 0; i < nw; i++) { var wx = nw === 1 ? (wSpan0 + wSpan1) / 2 : wSpan0 + i * ((wSpan1 - wSpan0) / (nw - 1)); aBox(aGroup, 2.6, 3, 0.15, glass, wx, y0 + 4.6, H.l / 2 + 0.06); aBox(aGroup, 3, 3.4, 0.1, trim, wx, y0 + 4.6, H.l / 2 + 0.02); if (H.shutters) { aBox(aGroup, 0.95, 3.3, 0.12, trim, wx - 2.05, y0 + 4.6, H.l / 2 + 0.05); aBox(aGroup, 0.95, 3.3, 0.12, trim, wx + 2.05, y0 + 4.6, H.l / 2 + 0.05); } }
+          for (var i = 0; i < nw; i++) { var wx = nw === 1 ? (wSpan0 + wSpan1) / 2 : wSpan0 + i * ((wSpan1 - wSpan0) / (nw - 1)); aBox(aGroup, 2.6, 3, 0.15, glass, wx, y0 + 4.6, H.l / 2 + 0.06); aBox(aGroup, 3, 3.4, 0.24, trim, wx, y0 + 4.6, H.l / 2 + 0.07); if (H.shutters) { aBox(aGroup, 0.95, 3.3, 0.12, trim, wx - 2.05, y0 + 4.6, H.l / 2 + 0.05); aBox(aGroup, 0.95, 3.3, 0.12, trim, wx + 2.05, y0 + 4.6, H.l / 2 + 0.05); } }
           // front door — single or double, in the picked door color (wood tone for the Black Farmhouse style)
           var doorMatF = aMat(H.styleBF ? '#8a5a33' : H.doorColor, 0.6);
+          aBox(aGroup, ((H.doorType === 'double' && !H.styleBF) ? 5.52 : 3) + 1.1, 7.4, 0.14, trim, 0, y0 + 3.7, H.l / 2 + 0.05); // door trim surround, standing proud of the siding
           if (H.doorType === 'double' && !H.styleBF) {
             aBox(aGroup, 2.65, 6.8, 0.18, doorMatF, -1.38, y0 + 3.4, H.l / 2 + 0.08);
             aBox(aGroup, 2.65, 6.8, 0.18, doorMatF, 1.38, y0 + 3.4, H.l / 2 + 0.08);
@@ -5366,8 +5495,22 @@
             }
           }
           if (H.garage) {
-            var gw = H.garageW, gd = H.garageD, gx = 0, gz = -H.l / 2 - gd / 2 - 1;
-            aBox(aGroup, gw, 8.5, gd, body, gx, y0 + 4.25, gz);
+            var gw = H.garageW, gd = H.garageD, gx = 0, gz = -H.l / 2 - gd / 2 - 1, garSide3D = null;
+            if (garageOnSide()) {
+              // 1-story / ranch: attached on the SIDE of the house, front
+              // edge flush with the house front — unless something already
+              // runs along that stretch of the side (rear wing on the left,
+              // wraparound porch on the right, the L-shape patio notch),
+              // then the garage sits right behind it along the same side
+              var gs = garageSideSign(), obs = 0;
+              if (gs < 0 && H.wing) obs = H.wingL;
+              if (gs > 0 && !isL && H.porch !== 'none' && H.porchStyle === 'wrap') obs = Math.round(H.l * 0.6);
+              if (isL && gs < 0) obs = H.l * 0.27;
+              gx = gs * (H.w / 2 + gw / 2); gz = H.l / 2 - obs - gd / 2;
+              garSide3D = { gx: gx, gz: gz, side: gs };
+              aBox(aGroup, gw + 2, 0.5, gd + 2, conc, gx, 0.25, gz); // slab under the side garage
+            }
+            texBox(aGroup, gw, 8.5, gd, sidMat, gx, y0 + 4.25, gz);
             var gr1 = aBox(aGroup, gw / 2 + 2.4, 0.26, gd + 1.6, roofM, gx - gw / 4 - 0.4, y0 + 10.1, gz); gr1.rotation.z = 0.32;
             var gr2 = aBox(aGroup, gw / 2 + 2.4, 0.26, gd + 1.6, roofM, gx + gw / 4 + 0.4, y0 + 10.1, gz); gr2.rotation.z = -0.32;
             if (H.garage === 3) {
@@ -5392,12 +5535,17 @@
             } else {
               aBox(aGroup, gw - 3, 6.8, 0.18, aMat('#d8dcde', 0.5), gx, y0 + 3.4, gz + gd / 2 + 0.1);
             }
+            if (garSide3D) { // entry door from the garage into the house, on the shared wall
+              aBox(aGroup, 0.16, 6.8, 3, dark, gx - garSide3D.side * (gw / 2 + 0.05), y0 + 3.4, gz);
+              aBox(aGroup, 0.22, 0.35, 3.7, trim, gx - garSide3D.side * (gw / 2 + 0.05), y0 + 6.95, gz);
+            }
           }
           if (H.wing) {
             var wg2 = new THREE.Group(); wg2.position.set(-H.w / 2 - H.wingW / 2, 0, H.l / 2 - H.wingL / 2); aGroup.add(wg2);
             aBox(wg2, H.wingW + 1.5, 0.5, H.wingL + 1.5, conc, 0, 0.25, 0);
-            aBox(wg2, H.wingW, 9, H.wingL, body, 0, y0 + 4.5, 0);
-            roofPrism(wg2, H.wingW, H.wingL, y0 + 9, (H.wingW / 2) * (H.pitch / 12), roofM, body);
+            texBox(wg2, H.wingW, 9, H.wingL, sidMat, 0, y0 + 4.5, 0);
+            cornerBoards(wg2, H.wingW, 9, H.wingL, y0, trim);
+            roofPrism(wg2, H.wingW, H.wingL, y0 + 9, (H.wingW / 2) * (H.pitch / 12), roofM, sidMat);
             aBox(wg2, 0.1, 3.4, 3.8, trim, -H.wingW / 2 - 0.03, y0 + 4.8, 0);
             aBox(wg2, 0.15, 3, 3.4, glass, -H.wingW / 2 - 0.06, y0 + 4.8, 0);
           }
@@ -5407,7 +5555,7 @@
             for (var di = 0; di < nd; di++) {
               var dz = nd === 1 ? 0 : -H.l / 2 + H.l * (di + 1) / (nd + 1);
               var dg = new THREE.Group(); dg.position.set(H.w * 0.30, y0 + wallH + rise * 0.42, dz); aGroup.add(dg);
-              aBox(dg, 3.0, 3.6, 3.6, body, 0, 0, 0);
+              texBox(dg, 3.0, 3.6, 3.6, sidMat, 0, 0, 0);
               aBox(dg, 0.14, 2.2, 2.2, glass, 1.55, 0.1, 0);
               aBox(dg, 0.16, 2.6, 2.6, trim, 1.5, 0.1, 0);
               var drf = aBox(dg, 4.4, 0.22, 2.6, roofM, 0.3, 2.15, 0); drf.rotation.z = -0.62;
@@ -5428,7 +5576,8 @@
           if (H.yard) {
             var pdY = H.porch !== 'none' ? porchDEff() : 0;
             aBox(aGroup, 4.2, 0.14, 15, conc, 0, 0.1, H.l / 2 + pdY + 7.5);
-            if (H.garage) aBox(aGroup, H.garageW, 0.12, 9, conc, 0, 0.08, -H.l / 2 - H.garageD - 5.5);
+            if (H.garage && garSide3D) aBox(aGroup, H.garageW, 0.12, 9, conc, garSide3D.gx, 0.08, garSide3D.gz + H.garageD / 2 + 4.5); // apron in front of the side garage doors
+            else if (H.garage) aBox(aGroup, H.garageW, 0.12, 9, conc, 0, 0.08, -H.l / 2 - H.garageD - 5.5);
             var shrubM = aMat('#3f6b2f', 1);
             [-0.38, -0.2, 0.2, 0.38].forEach(function (fx) {
               var sh = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 8), shrubM);
@@ -5439,8 +5588,8 @@
               sh2.position.set(H.w * fx, y0 + 0.9, -H.l / 2 - 1.4); sh2.castShadow = true; aGroup.add(sh2);
             });
           }
-          // driveway
-          var drv = new THREE.Mesh(new THREE.PlaneGeometry(12, 26), aMat('#9aa0a3', 1)); drv.rotation.x = -Math.PI / 2; drv.position.set(0, 0.04, H.l / 2 + 16); drv.receiveShadow = true; aGroup.add(drv);
+          // driveway — runs to the side garage doors when a 1-story house has one
+          var drv = new THREE.Mesh(new THREE.PlaneGeometry(garSide3D ? Math.min(Math.max(H.garageW, 12), 28) : 12, 26), aMat('#9aa0a3', 1)); drv.rotation.x = -Math.PI / 2; drv.position.set(garSide3D ? garSide3D.gx : 0, 0.04, garSide3D ? garSide3D.gz + H.garageD / 2 + 13 : H.l / 2 + 16); drv.receiveShadow = true; aGroup.add(drv);
           aCam.position.set(H.l * 0.95 + 18, 24, H.l * 0.95 + 18); aCtl.target.set(0, 7, 0);
         } else if (active === 'garage') {
           var gb = aMat(G.color, 0.55), gr = aMat('#33373b', 0.5);
@@ -5686,7 +5835,7 @@
       bindSel('hlDoorType', H, 'doorType'); bindSel('hlDoorColor', H, 'doorColor'); bindSel('hlGarageDoorStyle', H, 'garageDoorStyle');
       $('hlShutters').addEventListener('change', function () { H.shutters = $('hlShutters').value === 'on'; refreshAlt(); });
       $('hlYard').addEventListener('change', function () { H.yard = $('hlYard').value === 'on'; refreshAlt(); });
-      bindSel('hGarage', H, 'garage', true); bindSel('hFinish', H, 'finish'); bindSel('hKitchen', H, 'kitchen'); bindSel('hHeat', H, 'heat');
+      bindSel('hGarage', H, 'garage', true); bindSel('hGarageSide', H, 'garageSide'); bindSel('hFinish', H, 'finish'); bindSel('hKitchen', H, 'kitchen'); bindSel('hHeat', H, 'heat');
       bindSel('gH', G, 'h', true); bindSel('gDoorSize', G, 'doorSize'); bindSel('gRoof', G, 'roof'); bindSel('gColor', G, 'color'); bindSel('gSlab', G, 'slab'); bindSel('gElec', G, 'elec');
       bindSel('sDoor', S, 'door'); bindSel('sRamp', S, 'ramp'); bindSel('sLoft', S, 'loft'); bindSel('sRoof', S, 'roof'); bindSel('sColor', S, 'color'); bindSel('sBase', S, 'base');
       bindSel('cH', C, 'h', true); bindSel('cStyle', C, 'style'); bindSel('cRoofMat', C, 'roofMat'); bindSel('cColor', C, 'color'); bindSel('cPad', C, 'pad'); bindSel('cSides', C, 'sides', true);
@@ -5848,7 +5997,7 @@
         });
         var sels = [
           ['hStories', H, 'stories'], ['hBaths', H, 'baths'], ['hRoofStyle', H, 'roofStyle'], ['hPitch', H, 'pitch'], ['hRoofMat', H, 'roofMat'],
-          ['hSiding', H, 'siding'], ['hFound', H, 'found'], ['hPorch', H, 'porch'], ['hGarage', H, 'garage'], ['hFinish', H, 'finish'], ['hKitchen', H, 'kitchen'], ['hHeat', H, 'heat'],
+          ['hSiding', H, 'siding'], ['hFound', H, 'found'], ['hPorch', H, 'porch'], ['hGarage', H, 'garage'], ['hGarageSide', H, 'garageSide'], ['hFinish', H, 'finish'], ['hKitchen', H, 'kitchen'], ['hHeat', H, 'heat'],
           ['hlPorchStyle', H, 'porchStyle'], ['hlDeck', H, 'deck'], ['hlChimney', H, 'chimney'], ['hlDoorType', H, 'doorType'], ['hlDoorColor', H, 'doorColor'], ['hlGarageDoorStyle', H, 'garageDoorStyle'],
           ['gH', G, 'h'], ['gDoorSize', G, 'doorSize'], ['gRoof', G, 'roof'], ['gColor', G, 'color'], ['gSlab', G, 'slab'], ['gElec', G, 'elec'], ['gBump', G, 'bump'],
           ['sDoor', S, 'door'], ['sRamp', S, 'ramp'], ['sLoft', S, 'loft'], ['sRoof', S, 'roof'], ['sColor', S, 'color'], ['sBase', S, 'base'], ['sLean', S, 'lean'],
@@ -6581,11 +6730,17 @@
             return finishFootprint(pieces, 81);
           }
           pieces.push(P(0, 0, H.l, H.w, 'House ' + H.l + '\u00D7' + H.w));
-          if (H.garage > 0) { pieces.push(P(H.l, 0, H.garageD, H.garageW, 'Garage', 'piece')); driveX = H.l + H.garageD / 2; }
+          var garLeftLot = H.garage > 0 && H.stories === 1 && H.garageSide === 'left';
+          if (H.garage > 0) {
+            // garage width runs across its front (door) face, depth runs
+            // front-to-back — same orientation as the 3D and the Blueprint
+            if (garLeftLot) { pieces.push(P(-H.garageW, 0, H.garageW, H.garageD, 'Garage', 'piece')); driveX = -H.garageW / 2; }
+            else { pieces.push(P(H.l, 0, H.garageW, H.garageD, 'Garage', 'piece')); driveX = H.l + H.garageW / 2; }
+          }
           if (H.wing) pieces.push(P((H.l - H.wingL) / 2, H.w, H.wingL, H.wingW, 'Wing', 'piece'));
           if (H.deck && H.deck !== 'none') { var dkW3 = Math.round(H.w * 0.6 / 2) * 2; pieces.push(P((H.l - dkW3) / 2, H.w + (H.wing ? H.wingW : 0), dkW3, 10, 'Deck', 'piece')); }
           if (H.porch !== 'none') pieces.push(P((H.l - BFAlt.porchWEff()) / 2, -BFAlt.porchDEff(), BFAlt.porchWEff(), BFAlt.porchDEff(), 'Porch', 'porch'));
-          if (H.guest) pieces.push(P(-H.guestL - 14, 2, H.guestL, H.guestW, 'Guest house', 'piece'));
+          if (H.guest) pieces.push(P(garLeftLot ? H.l + 14 : -H.guestL - 14, 2, H.guestL, H.guestW, 'Guest house', 'piece'));
           if (driveX === null) driveX = H.l / 2;
         } else if (s === 'garage') {
           var G = BFAlt.states.garage;
