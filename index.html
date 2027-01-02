@@ -105,6 +105,33 @@
       .walkpad .wlab { grid-column: 1 / 4; grid-row: 3; color: #eef3f5; font-size: 11.5px; font-weight: 700; text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
       .cadbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border-top: 1px solid var(--line); background: var(--field); }
       .cadbar .vbtn.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+      .adjbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border-top: 1px solid var(--line); background: var(--card); }
+      .adjbar .lbl { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-right: 2px; }
+      .adjbar .vbtn.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+      .adjbar .vbtn.dis { opacity: .45; pointer-events: none; }
+      .adjbar select { min-height: 42px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); color: var(--ink); font-weight: 600; font-size: 15px; padding: 6px 12px; }
+      .adj-help { flex-basis: 100%; font-size: 13.5px; color: var(--muted); padding: 2px 2px 0; line-height: 1.45; }
+      .adj-sizeval { font-weight: 700; min-width: 74px; text-align: center; font-size: 15px; }
+      .mdlbar { padding: 8px 10px; border-top: 1px solid var(--line); background: var(--card); }
+      .mdl-line { font-size: 13.5px; color: var(--muted); padding-bottom: 6px; }
+      .mdl-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 3px 0; }
+      .mdl-row .lbl { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-right: 2px; }
+      .mdl-partname { font-weight: 700; font-size: 15.5px; }
+      .mdl-edits { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 2px 0 4px; }
+      .mdl-edits:empty { display: none; }
+      .mdl-grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .mdl-grp .glab { font-size: 13px; font-weight: 700; color: var(--muted); }
+      .mdl-sw { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); padding: 0; cursor: pointer; flex: none; }
+      .mdl-sw.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+      .mdl-stepper { display: inline-flex; align-items: center; gap: 2px; }
+      .mdl-stepper .val { font-weight: 700; min-width: 64px; text-align: center; font-size: 15px; }
+      .mdl-edits select { min-height: 42px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); color: var(--ink); font-weight: 600; font-size: 15px; padding: 6px 12px; }
+      .mdl-addrow { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+      .mdl-expval { font-weight: 700; min-width: 44px; }
+      .miniplan { border-top: 1px solid var(--line); background: var(--field); padding: 8px 10px 10px; }
+      .miniplan-head { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 14.5px; padding-bottom: 6px; }
+      .miniplan-sel { color: var(--muted); font-weight: 600; font-size: 13.5px; text-align: right; }
+      .miniplan svg { max-width: 100%; height: auto; display: block; border-radius: 8px; }
       .cad-read { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-left: 4px; }
       .prow-note { font-size: 13px; color: var(--muted); }
       .dims {
@@ -445,6 +472,25 @@
           <button class="vbtn" type="button" data-season="fall">Fall</button>
           <button class="vbtn" type="button" data-season="snow">Snow</button>
         </div>
+        <div class="mdlbar" id="barnModelBar">
+          <div class="link-line">3D Model &mdash; tap a part of the barn to select it. The model and the footprint plan below are built from the same design &mdash; change either one, the other follows.</div>
+          <div class="mdl-part" id="bMdlPartName">Tap a part of the model &mdash; a wall, the roof, a door, the lean-to &mdash; to select it.</div>
+          <div class="mdl-edits" id="bMdlEdits"></div>
+          <div class="mdl-row">
+            <span class="lbl">Fly to</span>
+            <button class="vbtn" type="button" data-bfly="front">Front</button>
+            <button class="vbtn" type="button" data-bfly="corner">Corner</button>
+            <button class="vbtn" type="button" data-bfly="top">Top</button>
+            <button class="vbtn" type="button" data-bfly="close">Close-up</button>
+          </div>
+          <div class="mdl-row"><span class="lbl">+ Add</span><span id="bMdlAddRow" style="display:contents;"></span></div>
+          <div class="mdl-row"><span class="lbl">Exploded view</span><input type="range" id="bMdlExplode" min="0" max="100" step="1" value="0" aria-label="Exploded view amount"><span class="val" id="bMdlExplodeVal">0%</span>
+            <button class="vbtn on" type="button" id="bMdlPlanToggle">Plan link: On</button></div>
+        </div>
+        <div class="miniplan" id="bMiniPlanPanel">
+          <div class="miniplan-head"><span>Footprint plan &mdash; tap a piece to find it in the model</span><span id="bMiniPlanSel"></span></div>
+          <div id="bMiniPlanHolder"></div>
+        </div>
       </div>
       <div class="dims" id="dimsLine"></div>
 
@@ -514,6 +560,24 @@
             <span class="wlab">Walk &middot; drag to look</span>
           </div>
         </div>
+        <div class="mdlbar" id="modelBar" style="display:none;">
+          <div class="mdl-line">The 3D model is built from your blueprint &mdash; change either one, the other follows.</div>
+          <div class="mdl-row"><span class="lbl">Model</span><span class="mdl-partname" id="mdlPartName">Tap a part of the model &mdash; a wall, the roof, a door, the garage &mdash; to select it.</span></div>
+          <div class="mdl-edits" id="mdlEdits"></div>
+          <div class="mdl-row"><span class="lbl">Camera</span>
+            <button class="vbtn" type="button" data-mdlfly="front">Front</button>
+            <button class="vbtn" type="button" data-mdlfly="corner">Corner</button>
+            <button class="vbtn" type="button" data-mdlfly="top">Top</button>
+            <button class="vbtn" type="button" data-mdlfly="close">Close-up</button>
+          </div>
+          <div class="mdl-row"><span class="lbl">+ Add</span><span class="mdl-addrow" id="mdlAddRow"></span></div>
+          <div class="mdl-row"><span class="lbl">Exploded view</span><input type="range" id="mdlExplode" min="0" max="100" step="1" value="0" style="flex:1; min-width:120px;" /><span class="mdl-expval" id="mdlExplodeVal">0%</span></div>
+          <div class="mdl-row"><button class="vbtn on" type="button" id="mdlPlanToggle">Plan link: On</button><span class="prow-note">The plan under the model stays in step &mdash; tap a room or piece on it to find it in 3D.</span></div>
+        </div>
+        <div class="miniplan" id="miniPlanPanel" style="display:none;">
+          <div class="miniplan-head"><span>Linked blueprint</span><span class="miniplan-sel" id="miniPlanSel"></span></div>
+          <div id="miniPlanHolder"></div>
+        </div>
         <div id="bpHolder" class="bp-wrap" style="display:none;"></div>
         <div id="bpTitle" style="display:none;"></div>
         <div class="cadbar" id="cadBar" style="display:none;">
@@ -528,8 +592,6 @@
           <button class="vbtn" type="button" id="cadMeasBtn">Measure: Off</button>
           <button class="vbtn" type="button" id="cadRulerToolBtn">Drag ruler: Off</button>
           <button class="vbtn on" type="button" id="cadSnapBtn">Snap: On</button>
-          <button class="vbtn" type="button" id="cadAdjBtn">Adjust plan: Off</button>
-          <button class="vbtn" type="button" id="cadResetBtn" style="display:none;">Reset plan layout</button>
           <span id="elevBtns" style="display:none;">
             <button class="vbtn on" type="button" data-elev="front">Front</button>
             <button class="vbtn" type="button" data-elev="back">Back</button>
@@ -541,12 +603,60 @@
           <button class="vbtn" type="button" id="cadSvgBtn">Download SVG</button>
           <span class="cad-read" id="cadRead"></span>
         </div>
-        <div class="bp-note" id="bpAdjNote" style="display:none;">Adjust plan is on: drag the round handles to slide inside walls, doors and windows. Moving inside walls changes room sizes, not the price. Resizing outside walls reprices like the size steppers.</div>
+        <div class="adjbar" id="adjBar" style="display:none;">
+          <span class="lbl">Adjust</span>
+          <button class="vbtn on" type="button" data-adjtool="move">Move</button>
+          <button class="vbtn" type="button" data-adjtool="addwall" id="adjToolAddWall">Add Wall</button>
+          <button class="vbtn" type="button" data-adjtool="remwall" id="adjToolRemWall">Remove Wall</button>
+          <button class="vbtn" type="button" data-adjtool="adddoor" id="adjToolAddDoor">Add Door</button>
+          <button class="vbtn" type="button" data-adjtool="addwin" id="adjToolAddWin">Add Window</button>
+          <button class="vbtn" type="button" data-adjtool="delete" id="adjToolDelete">Delete</button>
+          <span id="adjNameWrap" style="display:none;"><span class="lbl">New room name</span>
+            <select id="adjRoomName" aria-label="Name for the new room">
+              <option value="extra" selected>Extra Room</option>
+              <option value="closet">Closet</option>
+              <option value="pantry">Pantry</option>
+              <option value="laundry">Laundry</option>
+              <option value="office">Office</option>
+              <option value="storage">Storage</option>
+              <option value="dining">Dining</option>
+              <option value="living">Living</option>
+            </select></span>
+          <span id="adjRoomWrap" style="display:none;"><span class="lbl">Re-designate room</span>
+            <select id="adjRoomType" aria-label="Re-designate the selected room">
+              <option value="bed">Bedroom</option>
+              <option value="bath">Bathroom</option>
+              <option value="half">Half Bath</option>
+              <option value="kitchen">Kitchen</option>
+              <option value="living">Living Room</option>
+              <option value="great">Great Room</option>
+              <option value="dining">Dining Room</option>
+              <option value="office">Office</option>
+              <option value="closet">Closet</option>
+              <option value="wic">Walk-In Closet</option>
+              <option value="pantry">Pantry</option>
+              <option value="laundry">Laundry</option>
+              <option value="mud">Mud Room</option>
+              <option value="storage">Storage</option>
+              <option value="extra">Extra Room</option>
+            </select></span>
+          <span id="adjFloorWrap" style="display:none;"><span class="lbl">Floor</span><button class="vbtn" type="button" data-adjfloor="1">1</button><button class="vbtn" type="button" data-adjfloor="2">2</button></span>
+          <button class="vbtn" type="button" id="adjSnapBtn">Snap: 1 ft</button>
+          <button class="vbtn" type="button" id="adjMirrorBtn">Mirror plan</button>
+          <button class="vbtn" type="button" id="adjUndoBtn">Undo</button>
+          <button class="vbtn" type="button" id="adjRedoBtn">Redo</button>
+          <button class="vbtn" type="button" id="adjResetBtn">Reset plan layout</button>
+          <span class="cad-read" id="adjSelInfo"></span>
+          <span id="adjSizeWrap" style="display:none;"><span class="lbl" id="adjSizeLab">Opening width</span><button class="vbtn" type="button" id="adjSizeMinus" aria-label="Narrower">&#8722;</button><span class="adj-sizeval" id="adjSizeVal"></span><button class="vbtn" type="button" id="adjSizePlus" aria-label="Wider">+</button></span>
+          <span id="adjNudgeWrap" style="display:none;"><span class="lbl">Nudge 6 in</span><button class="vbtn" type="button" id="adjNudgeA" aria-label="Nudge one way">&#9664;</button><button class="vbtn" type="button" id="adjNudgeB" aria-label="Nudge the other way">&#9654;</button></span>
+          <div class="adj-help" id="adjHelp"></div>
+        </div>
         <div class="viewbar" id="altViewbar">
           <span class="lbl">View</span>
-          <button class="vbtn on" type="button" data-aview="3d">Exterior 3D</button>
+          <button class="vbtn on" type="button" data-aview="3d">3D Model</button>
           <button class="vbtn" type="button" data-aview="bp1">Blueprint — Floor 1</button>
           <button class="vbtn" type="button" data-aview="bp2" id="bp2Btn" style="display:none;">Blueprint — Floor 2</button>
+          <button class="vbtn" type="button" data-aview="adj" id="adjTabBtn" style="display:none;">Adjust Plan</button>
           <button class="vbtn" type="button" data-aview="elev">Elevations</button>
           <button class="vbtn" type="button" data-aview="roof">Roof Plan</button>
           <button class="vbtn" type="button" data-aview="inside" id="hInsideBtn" style="display:none;">Inside</button>
@@ -4760,6 +4870,277 @@
           } catch (e) { cb([]); }
         }
       };
+      /* ================================================================
+         3D MODEL (barn) — same workspace as the other structures' tab:
+         tap-to-select parts through state-derived proxy boxes, an edit
+         strip writing to the barn's own state (the cards re-sync from
+         it), + Add shortcuts, fly-to, exploded view (roof group up,
+         right wall out — the same groups Cutaway already moves), and a
+         linked footprint plan. The barn has no room layout, so its plan
+         link is the footprint: main body / lean-to / porch.
+         ================================================================ */
+      var bMdlSel = null, bMdlParts = [], bMdlProxies = null, bMdlHl = null, bMdlPlanLink = true, bMdlTween = null, bMdlBasePos = null;
+      function bMdlPartsBuild() {
+        var s = state, W = s.width, L = s.length, Hh = s.height, fy = floorY();
+        var rise = (W / 2) * (s.pitch / 12), peak = fy + Hh + rise;
+        var parts = [];
+        function P(id, name, c, sz, plan, edits) { parts.push({ id: id, name: name, c: c, s: sz, plan: plan || null, edits: edits || [] }); }
+        function swB(key, label, get, set) { return { type: 'sw', key: key, label: label, get: get, set: set }; }
+        function selB(key, label, options, get, set) { return { type: 'sel', key: key, label: label, options: options, get: get, set: set }; }
+        function stepB(key, label, min, max, step, unit, get, set) { return { type: 'step', key: key, label: label, min: min, max: max, step: step, unit: unit, get: get, set: set }; }
+        P('walls', 'Walls & siding', [0, fy + Hh / 2, 0], [W, Hh, L], 'main', [
+          swB('siding', 'Siding color', function () { return s.colors.siding; }, function (hex) { s.colors.siding = hex; }),
+          swB('trim', 'Trim color', function () { return s.colors.trim; }, function (hex) { s.colors.trim = hex; }),
+          swB('wains', 'Wainscot color', function () { return s.colors.wainscot; }, function (hex) { s.colors.wainscot = hex; })
+        ]);
+        P('roof', 'Roof', [0, fy + Hh + rise / 2, 0], [W + 2.5, rise + 2.5, L + 2.5], 'main', [
+          swB('roofc', 'Roof color', function () { return s.colors.roof; }, function (hex) { s.colors.roof = hex; }),
+          selB('roofing', 'Roofing', [['metal', 'Metal panels'], ['shingle', 'Shingles']], function () { return s.roofing; }, function (v) { s.roofing = v; })
+        ]);
+        var ow = s.overhead.wall || 'front', dc, ds;
+        if (ow === 'front') { dc = [0, fy + 3.9, L / 2 + 0.4]; ds = [Math.max(8, W - 4), 8.2, 1.6]; }
+        else if (ow === 'back') { dc = [0, fy + 3.9, -L / 2 - 0.4]; ds = [Math.max(8, W - 4), 8.2, 1.6]; }
+        else if (ow === 'right') { dc = [W / 2 + 0.4, fy + 3.9, 0]; ds = [1.6, 8.2, Math.max(8, L - 4)]; }
+        else { dc = [-W / 2 - 0.4, fy + 3.9, 0]; ds = [1.6, 8.2, Math.max(8, L - 4)]; }
+        P('doors', 'Overhead doors (' + ow + ' wall)', dc, ds, null, [
+          stepB('ohct', 'Doors on this wall', 0, 4, 1, '', function () { return s.overhead.count; }, function (v) { s.overhead.count = v; })
+        ]);
+        if (s.leanto.side !== 'none') {
+          var sgn = s.leanto.side === 'right' ? 1 : -1;
+          P('leanto', 'Lean-to (' + s.leanto.side + ' side)', [sgn * (W / 2 + s.leanto.width / 2), fy + 4.2, 0], [s.leanto.width, 8.6, leanLenEff()], 'lean', [
+            stepB('leanw', 'Lean-to width', 8, 20, 2, 'ft', function () { return s.leanto.width; }, function (v) { s.leanto.width = v; }),
+            stepB('leanl', 'Lean-to length (0 = full)', 0, L, 2, 'ft', function () { return s.leanto.len; }, function (v) { s.leanto.len = v; })
+          ]);
+        }
+        if (s.porch.depth > 0) P('porch', 'Front porch', [0, fy + 4.2, L / 2 + s.porch.depth / 2], [porchWEff(), 8.8, s.porch.depth + 0.5], 'porch', [
+          stepB('porchd', 'Porch depth', 0, 12, 1, 'ft', function () { return s.porch.depth; }, function (v) { s.porch.depth = v; })
+        ]);
+        if (s.cupola > 0) P('cupola', 'Cupola', [0, peak + 2.2, 0], [3.6, 4.8, 3.6], null, [
+          selB('cup', 'Cupola size', [['24', '24 in'], ['36', '36 in'], ['0', 'None']], function () { return String(s.cupola); }, function (v) { s.cupola = parseInt(v, 10); })
+        ]);
+        return parts;
+      }
+      function bMdlPart(id) { for (var i = 0; i < bMdlParts.length; i++) if (bMdlParts[i].id === id) return bMdlParts[i]; return null; }
+      function bMdlChanged() {
+        requestRefresh();
+        if (typeof syncBarnUI === 'function') syncBarnUI();
+        setTimeout(bMdlAfterBuild, 160); // buildBarn runs on the next frame — re-proxy after it lands
+      }
+      function bMdlAfterBuild() {
+        if (!threeOK || !scene || !barn) return;
+        if (bMdlProxies) { scene.remove(bMdlProxies); bMdlProxies = null; }
+        if (bMdlHl) { scene.remove(bMdlHl); bMdlHl = null; }
+        bMdlParts = bMdlPartsBuild();
+        bMdlProxies = new THREE.Group();
+        var mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
+        bMdlParts.forEach(function (p) {
+          var m = new THREE.Mesh(new THREE.BoxGeometry(p.s[0], p.s[1], p.s[2]), mat);
+          m.position.set(p.c[0], p.c[1], p.c[2]);
+          m.userData.partId = p.id;
+          bMdlProxies.add(m);
+        });
+        scene.add(bMdlProxies);
+        if (bMdlSel && !bMdlPart(bMdlSel)) bMdlSel = null;
+        bMdlShowHl();
+        bMdlRenderBar();
+        bMdlRenderMini();
+        var ex = document.getElementById('bMdlExplode');
+        if (ex && parseInt(ex.value, 10) > 0) bMdlApplyExplode(parseInt(ex.value, 10) / 100);
+      }
+      function bMdlShowHl() {
+        if (bMdlHl) { scene.remove(bMdlHl); bMdlHl = null; }
+        var p = bMdlSel ? bMdlPart(bMdlSel) : null;
+        if (!p || !threeOK) return;
+        bMdlHl = new THREE.Group();
+        var fill = new THREE.Mesh(new THREE.BoxGeometry(p.s[0], p.s[1], p.s[2]), new THREE.MeshBasicMaterial({ color: 0xffb03a, transparent: true, opacity: 0.16, depthWrite: false }));
+        var edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(p.s[0], p.s[1], p.s[2])), new THREE.LineBasicMaterial({ color: 0xffb03a }));
+        bMdlHl.add(fill); bMdlHl.add(edge);
+        bMdlHl.position.set(p.c[0], p.c[1], p.c[2]);
+        scene.add(bMdlHl);
+      }
+      function bMdlSelect(id, fly) {
+        bMdlSel = id;
+        bMdlShowHl();
+        bMdlRenderBar();
+        bMdlRenderMini();
+        if (fly) bMdlFly('close');
+      }
+      function bMdlRenderBar() {
+        var nameEl = document.getElementById('bMdlPartName'), ed = document.getElementById('bMdlEdits'), addRow = document.getElementById('bMdlAddRow');
+        var p = bMdlSel ? bMdlPart(bMdlSel) : null;
+        if (nameEl) nameEl.textContent = p ? p.name : 'Tap a part of the model \u2014 a wall, the roof, a door, the lean-to \u2014 to select it.';
+        if (ed) {
+          ed.innerHTML = '';
+          if (p) p.edits.forEach(function (e) {
+            var g = document.createElement('span'); g.className = 'mdl-grp';
+            if (e.type === 'sw') {
+              g.innerHTML = '<span class="glab">' + e.label + '</span>' + COLORS.map(function (c) { return '<button type="button" class="mdl-sw' + (e.get() === c.hex ? ' on' : '') + '" data-bsw="' + e.key + '" data-hex="' + c.hex + '" title="' + c.name + '" aria-label="' + e.label + ': ' + c.name + '" style="background:' + c.hex + '"></button>'; }).join('');
+            } else if (e.type === 'sel') {
+              g.innerHTML = '<span class="glab">' + e.label + '</span><select data-bsel="' + e.key + '">' + e.options.map(function (o) { return '<option value="' + o[0] + '"' + (String(e.get()) === String(o[0]) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
+            } else if (e.type === 'step') {
+              g.innerHTML = '<span class="glab">' + e.label + '</span><span class="mdl-stepper"><button type="button" class="vbtn" data-bstep="' + e.key + '" data-dir="-1" aria-label="Less">\u2212</button><span class="val">' + e.get() + (e.unit ? ' ' + e.unit : '') + '</span><button type="button" class="vbtn" data-bstep="' + e.key + '" data-dir="1" aria-label="More">+</button></span>';
+            }
+            ed.appendChild(g);
+          });
+        }
+        if (addRow) {
+          addRow.innerHTML = '';
+          [
+            { label: 'Lean-to', part: 'leanto', on: function () { return state.leanto.side !== 'none'; }, toggle: function () { state.leanto.side = state.leanto.side === 'none' ? 'right' : 'none'; } },
+            { label: 'Porch', part: 'porch', on: function () { return state.porch.depth > 0; }, toggle: function () { state.porch.depth = state.porch.depth > 0 ? 0 : 8; } },
+            { label: 'Cupola', part: 'cupola', on: function () { return state.cupola > 0; }, toggle: function () { state.cupola = state.cupola > 0 ? 0 : 24; } },
+            { label: 'Wainscot', part: 'walls', on: function () { return !!state.wainscotOn; }, toggle: function () { state.wainscotOn = !state.wainscotOn; } }
+          ].forEach(function (it) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'vbtn' + (it.on() ? ' on' : '');
+            b.textContent = (it.on() ? '\u2713 ' : '+ ') + it.label;
+            b.addEventListener('click', function () {
+              var wasOn = it.on();
+              it.toggle();
+              bMdlChanged();
+              if (!wasOn) setTimeout(function () { bMdlSelect(it.part, true); }, 200);
+            });
+            addRow.appendChild(b);
+          });
+        }
+      }
+      function bMdlEditFor(key) {
+        var p = bMdlSel ? bMdlPart(bMdlSel) : null, found = null;
+        if (p) p.edits.forEach(function (e) { if (e.key === key) found = e; });
+        return found;
+      }
+      (function wireBarnModel() {
+        var bar = document.getElementById('barnModelBar');
+        if (bar) {
+          bar.addEventListener('click', function (e) {
+            var sw = e.target.closest('[data-bsw]');
+            if (sw) { var ed1 = bMdlEditFor(sw.getAttribute('data-bsw')); if (ed1) { ed1.set(sw.getAttribute('data-hex')); bMdlChanged(); } return; }
+            var st = e.target.closest('[data-bstep]');
+            if (st) {
+              var ed2 = bMdlEditFor(st.getAttribute('data-bstep'));
+              if (ed2) { var nv = Math.max(ed2.min, Math.min(ed2.max, ed2.get() + parseInt(st.getAttribute('data-dir'), 10) * ed2.step)); if (nv !== ed2.get()) { ed2.set(nv); bMdlChanged(); } }
+              return;
+            }
+            var fl = e.target.closest('[data-bfly]');
+            if (fl) bMdlFly(fl.getAttribute('data-bfly'));
+          });
+          bar.addEventListener('change', function (e) {
+            var sl = e.target.closest('[data-bsel]');
+            if (sl) { var ed3 = bMdlEditFor(sl.getAttribute('data-bsel')); if (ed3) { ed3.set(sl.value); bMdlChanged(); } }
+          });
+        }
+        var ex = document.getElementById('bMdlExplode');
+        if (ex) ex.addEventListener('input', function () {
+          var v = document.getElementById('bMdlExplodeVal'); if (v) v.textContent = ex.value + '%';
+          bMdlApplyExplode(parseInt(ex.value, 10) / 100);
+        });
+        var pt = document.getElementById('bMdlPlanToggle');
+        if (pt) pt.addEventListener('click', function () {
+          bMdlPlanLink = !bMdlPlanLink;
+          pt.classList.toggle('on', bMdlPlanLink);
+          pt.textContent = 'Plan link: ' + (bMdlPlanLink ? 'On' : 'Off');
+          bMdlRenderMini();
+        });
+        var downAt = null;
+        document.addEventListener('pointerdown', function (e) {
+          if (!renderer || !renderer.domElement || e.target !== renderer.domElement) return;
+          downAt = { x: e.clientX, y: e.clientY, t: Date.now() };
+        });
+        document.addEventListener('pointerup', function (e) {
+          if (!downAt) return;
+          var moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y), dt = Date.now() - downAt.t;
+          downAt = null;
+          if (moved > 7 || dt > 600 || !renderer || e.target !== renderer.domElement || !bMdlProxies) return;
+          if (typeof viewMode !== 'undefined' && viewMode !== 'outside') return;
+          var rect = renderer.domElement.getBoundingClientRect();
+          var ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+          var rc = new THREE.Raycaster();
+          rc.setFromCamera(ndc, camera);
+          var hits = rc.intersectObjects(bMdlProxies.children, false);
+          var best = null;
+          hits.forEach(function (h) {
+            var p = bMdlPart(h.object.userData.partId); if (!p) return;
+            var vol = p.s[0] * p.s[1] * p.s[2];
+            var score = h.distance + vol * 0.002;
+            if (!best || score < best.score) best = { id: p.id, score: score };
+          });
+          if (best) bMdlSelect(best.id, false);
+          else { bMdlSel = null; bMdlShowHl(); bMdlRenderBar(); bMdlRenderMini(); }
+        });
+        var holder = document.getElementById('bMiniPlanHolder');
+        if (holder) holder.addEventListener('click', function (e) {
+          var r = e.target.closest('[data-bpart]');
+          if (r) bMdlSelect(r.getAttribute('data-bpart'), true);
+        });
+      })();
+      function bMdlFly(view) {
+        if (!threeOK || !camera) return;
+        var p = bMdlSel ? bMdlPart(bMdlSel) : null;
+        var s = state;
+        var c = p ? p.c : [0, s.height / 2 + 2, 0];
+        var maxDim = p ? Math.max(p.s[0], p.s[1], p.s[2]) : Math.max(s.width, s.length);
+        var dist = Math.max(22, maxDim * 1.7 + 18);
+        var tgt = new THREE.Vector3(c[0], Math.max(3, c[1] * 0.75), c[2]);
+        var pos;
+        if (view === 'front') pos = new THREE.Vector3(c[0], c[1] + 5, c[2] + dist);
+        else if (view === 'corner') pos = new THREE.Vector3(c[0] + dist * 0.72, c[1] + dist * 0.45, c[2] + dist * 0.72);
+        else if (view === 'top') pos = new THREE.Vector3(c[0] + 0.01, dist * 1.45, c[2] + 0.01);
+        else {
+          var dir = camera.position.clone().sub(controls.target); dir.y = Math.max(dir.y, dist * 0.25); dir.normalize();
+          pos = new THREE.Vector3(c[0] + dir.x * dist * 0.62, c[1] + dir.y * dist * 0.62 + 3, c[2] + dir.z * dist * 0.62);
+        }
+        bMdlTween = { p0: camera.position.clone(), p1: pos, t0: controls.target.clone(), t1: tgt, start: null, dur: 650 };
+        requestAnimationFrame(bMdlTweenStep);
+      }
+      function bMdlTweenStep(ts) {
+        if (!bMdlTween) return;
+        if (!bMdlTween.start) bMdlTween.start = ts;
+        var k = Math.min(1, (ts - bMdlTween.start) / bMdlTween.dur), e2 = 1 - Math.pow(1 - k, 3);
+        camera.position.lerpVectors(bMdlTween.p0, bMdlTween.p1, e2);
+        controls.target.lerpVectors(bMdlTween.t0, bMdlTween.t1, e2);
+        controls.update();
+        if (k < 1) requestAnimationFrame(bMdlTweenStep); else bMdlTween = null;
+      }
+      function bMdlApplyExplode(t) {
+        if (!roofGroupRef || !rightWallGroupRef) return;
+        if (!bMdlBasePos) bMdlBasePos = { roof: roofGroupRef.position.clone(), wall: rightWallGroupRef.position.clone() };
+        roofGroupRef.position.set(bMdlBasePos.roof.x, bMdlBasePos.roof.y + t * 9, bMdlBasePos.roof.z);
+        rightWallGroupRef.position.set(bMdlBasePos.wall.x + t * 5, bMdlBasePos.wall.y, bMdlBasePos.wall.z);
+      }
+      function bMdlRenderMini() {
+        var panel = document.getElementById('bMiniPlanPanel'), holder = document.getElementById('bMiniPlanHolder'), sel = document.getElementById('bMiniPlanSel');
+        if (!panel || !holder) return;
+        if (!bMdlPlanLink) { panel.style.display = 'none'; return; }
+        panel.style.display = '';
+        var s = state, W = s.width, L = s.length;
+        var leanW = s.leanto.side !== 'none' ? s.leanto.width : 0;
+        var leanX = s.leanto.side === 'left' ? -leanW : W;
+        var porchD = s.porch.depth > 0 ? s.porch.depth : 0;
+        var pw = porchWEff();
+        var x0 = Math.min(0, leanX) - 3, x1 = Math.max(W, leanX + leanW) + 3;
+        var y1 = L + porchD + 3;
+        var sc = Math.min(560 / (x1 - x0), 300 / (y1 + 3));
+        var ox = -x0 * sc + 6, oy = 6;
+        function R(x, y, w, h, part, fill) {
+          var on = bMdlSel === part;
+          return '<rect data-bpart="' + part + '" x="' + (ox + x * sc) + '" y="' + (oy + y * sc) + '" width="' + (w * sc) + '" height="' + (h * sc) + '" fill="' + (on ? 'rgba(255,176,58,0.35)' : fill) + '" stroke="' + (on ? '#ffb03a' : '#9fb4c8') + '" stroke-width="' + (on ? 3 : 1.5) + '" style="cursor:pointer;"/>';
+        }
+        var svg = '<svg viewBox="0 0 ' + (ox + x1 * sc + 6) + ' ' + (oy + y1 * sc + 6) + '" style="width:100%;height:auto;display:block;background:#10161d;border-radius:8px;">';
+        svg += R(0, 0, W, L, 'walls', 'rgba(143,178,214,0.16)');
+        if (s.leanto.side !== 'none') svg += R(leanX, (L - leanLenEff()) / 2, leanW, leanLenEff(), 'leanto', 'rgba(143,214,164,0.20)');
+        if (porchD > 0) svg += R((W - pw) / 2, L, pw, porchD, 'porch', 'rgba(255,217,138,0.20)');
+        svg += '<text x="' + (ox + W * sc / 2) + '" y="' + (oy + L * sc / 2) + '" fill="#dfe9f5" font-size="11" text-anchor="middle">' + W + ' \u00D7 ' + L + ' ft</text>';
+        svg += '</svg>';
+        holder.innerHTML = svg;
+        if (sel) { var p = bMdlSel ? bMdlPart(bMdlSel) : null; sel.textContent = p ? 'Selected: ' + p.name : ''; }
+      }
+      window.BFBarnModel = {
+        select: function (id) { bMdlSelect(id, false); },
+        selected: function () { return bMdlSel; },
+        parts: function () { return bMdlParts.map(function (p) { return p.id; }); },
+        refresh: function () { bMdlAfterBuild(); }
+      };
+      setTimeout(bMdlAfterBuild, 400);
     })();
     </script>
     <script>
@@ -4958,9 +5339,10 @@
         lines.push(L('Drywall, hung and finished', fmt(d.living) + ' sq ft', d.living * 2.5, d.living * 3.5));
         var K = KITCHEN_RATES[H.kitchen];
         lines.push(L('Kitchen \u2014 cabinets, counters, sink (' + H.kitchen + ')', 'flat', K.m, K.l));
-        var full = Math.floor(H.baths), half = (H.baths % 1) ? 1 : 0;
+        var bathC = effBathCounts(); // designated rooms move the counts; the rates below are the app's own
+        var full = bathC.full, half = bathC.half;
         if (full) lines.push(L('Bathrooms \u2014 full (tub/shower, toilet, vanity)', full + ' \u00D7 full bath', full * 4500, full * 3500));
-        if (half) lines.push(L('Half bath (toilet + sink)', '1 \u00D7 half bath', 2500, 1800));
+        if (half) lines.push(L('Half bath (toilet + sink)', half + ' \u00D7 half bath', half * 2500, half * 1800));
         var FL = FLOOR_RATES[H.finish];
         lines.push(L('Flooring (' + H.finish + ' level)', fmt(d.living) + ' sq ft', d.living * FL.m, d.living * FL.l));
         var HT = HEAT_RATES[H.heat];
@@ -5025,14 +5407,14 @@
         var dimsT = fmt(d.living) + ' sq ft of living space \u00B7 ' + fmt(d.foot) + ' sq ft footprint \u00B7 ' + H.finish + ' finish';
         if (d.wingSq) dimsT += ' \u00B7 incl. rear wing ' + fmt(d.wingSq) + ' sq ft';
         if (d.guestSq) dimsT += ' \u00B7 incl. guest house ' + fmt(d.guestSq) + ' sq ft';
-        return sumRes('House \u2014 ' + H.w + ' \u00D7 ' + H.l + ' ft, ' + H.stories + (H.stories === 2 ? ' stories' : ' story') + ', ' + H.beds + ' bed / ' + String(H.baths).replace('.5', '\u00BD') + ' bath',
+        return sumRes('House \u2014 ' + H.w + ' \u00D7 ' + H.l + ' ft, ' + H.stories + (H.stories === 2 ? ' stories' : ' story') + ', ' + effBeds() + ' bed / ' + bathsText(effBaths()) + ' bath',
           dimsT, d.living, lines);
       }
       function houseSpec() {
         var d = houseDerived();
         var rows = [
           ['Structure', 'House'], ['Size', H.w + ' \u00D7 ' + H.l + ' ft footprint, ' + H.stories + (H.stories === 2 ? ' stories' : ' story') + ' (' + fmt(d.living) + ' sq ft living)'],
-          ['Bedrooms / bathrooms', H.beds + ' bed \u00B7 ' + String(H.baths).replace('.5', ' and a half') + ' bath'],
+          ['Bedrooms / bathrooms', effBeds() + ' bed \u00B7 ' + String(effBaths()).replace('.5', ' and a half') + ' bath'],
           ['Roof', H.roofStyle + ', ' + H.pitch + '/12, ' + ROOF_RATES[H.roofMat].n.toLowerCase()],
           ['Siding', SIDING_RATES[H.siding].n + ' \u2014 ' + H.colorName],
           ['Foundation', FOUND_RATES[H.found].n], ['Porch', H.porch === 'none' ? 'None' : ((H.porch === 'front' ? 'Front porch' : 'Wrap-around porch') + ' \u2014 ' + porchWEff() + ' \u00D7 ' + porchDEff() + ' ft (' + fmt(porchSqEff()) + ' sq ft)')],
@@ -5311,13 +5693,15 @@
         var lay = houseLayout(floor);
         var title = isF2 ? 'HOUSE \u2014 FLOOR 2 (bedrooms up)' : (H.stories === 2 ? 'HOUSE \u2014 FLOOR 1 (living down)' : (H.plan && ranchPlanById(H.plan) ? ranchPlanById(H.plan).name.toUpperCase() + ' \u2014 RANCH FLOOR PLAN' : 'HOUSE \u2014 FLOOR PLAN'));
         var ext = null;
+        var planMirrored = !!(H.adj && H.adj.sig === adjSig() && H.adj.mirror);
         if (!isF2 && H.wing) {
           ext = { top: H.wingW, outline: function (mx, myM, pw, ph, sc) {
-            var fx0 = 1 - H.wingL / H.l, wy = myM - H.wingW * sc;
-            return '<path d="M ' + mx + ' ' + myM + ' L ' + (mx + fx0 * pw) + ' ' + myM + ' L ' + (mx + fx0 * pw) + ' ' + wy + ' L ' + (mx + pw) + ' ' + wy + ' L ' + (mx + pw) + ' ' + (myM + ph) + ' L ' + mx + ' ' + (myM + ph) + ' Z" fill="none" stroke="#ffffff" stroke-width="4"/>';
+            var fx0 = planMirrored ? 0 : 1 - H.wingL / H.l, wy = myM - H.wingW * sc; // a mirrored plan puts the wing on the other end
+            return '<path d="M ' + mx + ' ' + myM + ' L ' + (mx + fx0 * pw) + ' ' + myM + ' L ' + (mx + fx0 * pw) + ' ' + wy + ' L ' + (mx + (fx0 + H.wingL / H.l) * pw) + ' ' + wy + ' L ' + (mx + (fx0 + H.wingL / H.l) * pw) + ' ' + (myM + ph) + ' L ' + mx + ' ' + (myM + ph) + ' Z" fill="none" stroke="#ffffff" stroke-width="4"/>';
           } };
         } else if (!isF2 && H.strategy === 'lshape' && H.stories === 1) {
           ext = { outline: function (mx, myM, pw, ph, sc) {
+            if (planMirrored) return '<path d="M ' + (mx + 0.73 * pw) + ' ' + myM + ' L ' + mx + ' ' + myM + ' L ' + mx + ' ' + (myM + ph) + ' L ' + (mx + pw) + ' ' + (myM + ph) + ' L ' + (mx + pw) + ' ' + (myM + 0.48 * ph) + ' L ' + (mx + 0.73 * pw) + ' ' + (myM + 0.48 * ph) + ' Z" fill="none" stroke="#ffffff" stroke-width="4"/>';
             return '<path d="M ' + (mx + 0.27 * pw) + ' ' + myM + ' L ' + (mx + pw) + ' ' + myM + ' L ' + (mx + pw) + ' ' + (myM + ph) + ' L ' + mx + ' ' + (myM + ph) + ' L ' + mx + ' ' + (myM + 0.48 * ph) + ' L ' + (mx + 0.27 * pw) + ' ' + (myM + 0.48 * ph) + ' Z" fill="none" stroke="#ffffff" stroke-width="4"/>';
           } };
         }
@@ -5331,15 +5715,20 @@
         return planFrame(H.w, H.l, title, function (mx, my, pw, ph, sc) {
           var out = '';
           lay.rooms.forEach(function (r) { out += roomRect(mx + r.fx * pw, my + r.fy * ph, r.fw * pw, r.fh * ph, r.name, r.sub, r.fill); });
-          lay.doors.forEach(function (dr) { if (!dr.hide && dr.rFt) out += doorSwing(mx + dr.fx * pw + (dr.px || 0), my + dr.fy * ph + (dr.py || 0), sc * dr.rFt, dr.flip); });
+          lay.doors.forEach(function (dr) {
+            if (dr.hide || !dr.rFt) return;
+            var hx2 = mx + dr.fx * pw + (dr.px || 0), hy2 = my + dr.fy * ph + (dr.py || 0);
+            if (dr.wall === 'h') out += '<g transform="rotate(90 ' + hx2 + ' ' + hy2 + ')">' + doorSwing(hx2, hy2, sc * dr.rFt, dr.flip) + '</g>'; // doors added on across-walls swing the other way
+            else out += doorSwing(hx2, hy2, sc * dr.rFt, dr.flip);
+          });
           out += bpFurniture(lay, mx, my, pw, ph, sc);
           out += bpPoints(lay, mx, my, pw, ph, sc);
           if (!isF2 && H.stories === 1) out += '<text x="' + (mx + pw * 0.77) + '" y="' + (my + 14) + '" fill="#cfe2f5" font-size="11" text-anchor="middle" font-family="Barlow, sans-serif">closets along hallway</text>';
           bpWinList(floor).forEach(function (wn) { // window marks come from the (adjustable) window list, so the plan, the handles and the saved build all agree
-            if (wn.wall === 'back') out += winMark(mx + wn.at * pw, my, sc * 4, true);
-            else if (wn.wall === 'front') out += winMark(mx + wn.at * pw, my + ph, sc * 4, true);
-            else if (wn.wall === 'left') out += winMark(mx, my + wn.at * ph, sc * 4, false);
-            else out += winMark(mx + pw, my + wn.at * ph, sc * 4, false);
+            if (wn.wall === 'back') out += winMark(mx + wn.at * pw, my, sc * (wn.wFt || 4), true);
+            else if (wn.wall === 'front') out += winMark(mx + wn.at * pw, my + ph, sc * (wn.wFt || 4), true);
+            else if (wn.wall === 'left') out += winMark(mx, my + wn.at * ph, sc * (wn.wFt || 4), false);
+            else out += winMark(mx + pw, my + wn.at * ph, sc * (wn.wFt || 4), false);
           });
           if (!isF2 && H.deck !== 'none' && deckInTop) out += '<g><rect x="' + (mx + pw / 2 - deckW() / H.l * pw / 2) + '" y="' + (my - 10 * sc) + '" width="' + (deckW() / H.l * pw) + '" height="' + (10 * sc) + '" fill="rgba(255,217,138,0.16)" stroke="#ffd98a" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (mx + pw / 2) + '" y="' + (my - 5 * sc + 4) + '" fill="#ffd98a" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">BACK DECK \u2014 ' + deckW() + ' \u00D7 10 FT (' + (H.deck === 'composite' ? 'COMPOSITE' : 'WOOD') + ', WITH STEPS)</text></g>';
           else if (!isF2 && H.deck !== 'none') out += '<text x="' + (mx + pw / 2) + '" y="' + (my + ph + 38) + '" fill="#ffd98a" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">BACK DECK \u2014 ' + deckW() + ' \u00D7 10 FT ALONG THE BACK (see 3D view)</text>';
@@ -5879,9 +6268,7 @@
         var brSafe = (typeof bpRuler !== 'undefined' && bpRuler) ? bpRuler : { on: false, snap: true };
         b = $('cadRulerToolBtn'); if (b) { b.classList.toggle('on', brSafe.on); b.textContent = brSafe.on ? 'Drag ruler: drag the bar or its ends' : 'Drag ruler: Off'; }
         b = $('cadSnapBtn'); if (b) { b.classList.toggle('on', brSafe.snap); b.textContent = 'Snap: ' + (brSafe.snap ? 'On' : 'Off'); }
-        b = $('cadAdjBtn'); if (b) { b.classList.toggle('on', adjOn); b.textContent = 'Adjust plan: ' + (adjOn ? 'On — drag the handles' : 'Off'); }
-        b = $('cadResetBtn'); if (b) b.style.display = (adjOn && adjHasEdits()) ? '' : 'none';
-        b = $('bpAdjNote'); if (b) b.style.display = adjOn ? '' : 'none';
+        if (typeof syncAdjBar === 'function') syncAdjBar();
         var eb = $('elevBtns'); if (eb) { eb.style.display = altViewMode === 'elev' ? '' : 'none'; if (altViewMode === 'elev') eb.querySelectorAll('[data-elev]').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-elev') === elevSide); }); }
       }
       function bpDecorate() {
@@ -6051,8 +6438,8 @@
          - Elevations + roof plan: CAD-style sheet drawings per structure.
          - Drag ruler: a movable / rotatable ruler bar on the plan.
          ================================================================ */
-      function isPlanMode() { return altViewMode === 'bp1' || altViewMode === 'bp2' || altViewMode === 'elev' || altViewMode === 'roof'; }
-      function bpFloorNow() { return altViewMode === 'bp2' ? 2 : 1; }
+      function isPlanMode() { return altViewMode === 'bp1' || altViewMode === 'bp2' || altViewMode === 'elev' || altViewMode === 'roof' || altViewMode === 'adj'; }
+      function bpFloorNow() { if (altViewMode === 'bp2') return 2; if (altViewMode === 'adj') return adjFloor; return 1; }
       function rerenderBp() {
         if (!isPlanMode()) return;
         if (altViewMode === 'elev') $('bpHolder').innerHTML = elevationSVG(elevSide);
@@ -6072,14 +6459,44 @@
       function adjSig() { return [H.strategy || '', H.plan || '', H.beds, H.baths, H.stories, H.wing ? 1 : 0, H.wingUse || ''].join('|'); }
       function adjDataFor(floor, create) {
         if (active !== 'house') return null;
-        if (!H.adj || H.adj.sig !== adjSig()) { if (!create) return null; H.adj = { sig: adjSig(), f1: null, f2: null }; }
+        if (!H.adj || H.adj.sig !== adjSig()) { if (!create) return null; H.adj = { sig: adjSig(), f1: null, f2: null, mirror: false, bedDelta: 0, fullDelta: 0, halfDelta: 0 }; }
         var k = floor === 2 ? 'f2' : 'f1';
-        if (!H.adj[k]) { if (!create) return null; H.adj[k] = { walls: {}, doors: {}, wins: {} }; }
+        if (!H.adj[k]) { if (!create) return null; H.adj[k] = adjBlankStore(); }
+        adjNormalize(H.adj[k]);
         return H.adj[k];
       }
+      function adjBlankStore() { return { walls: {}, doors: {}, wins: {}, addWalls: [], remWalls: {}, addDoors: [], delDoors: {}, doorW: {}, winW: {}, delWins: {}, addWins: [], rooms: {} }; }
+      function adjNormalize(s) { // older saved builds carry the smaller store — fill the rest in place
+        if (!s.walls) s.walls = {}; if (!s.doors) s.doors = {}; if (!s.wins) s.wins = {};
+        if (!s.addWalls) s.addWalls = []; if (!s.remWalls) s.remWalls = {}; if (!s.addDoors) s.addDoors = [];
+        if (!s.delDoors) s.delDoors = {}; if (!s.doorW) s.doorW = {}; if (!s.winW) s.winW = {};
+        if (!s.delWins) s.delWins = {}; if (!s.addWins) s.addWins = []; if (!s.rooms) s.rooms = {};
+        return s;
+      }
+      /* Re-designation deltas: how far the designated rooms move the bed /
+         bath counts from the picks. effBeds / effBathCounts feed the SAME
+         price lines and readouts the picks feed — no new rates anywhere. */
+      function adjCounts() {
+        if (active !== 'house' || !H.adj || H.adj.sig !== adjSig()) return { bed: 0, full: 0, half: 0 };
+        return { bed: H.adj.bedDelta || 0, full: H.adj.fullDelta || 0, half: H.adj.halfDelta || 0 };
+      }
+      function effBeds() { return Math.max(0, H.beds + adjCounts().bed); }
+      function effBathCounts() {
+        var c = adjCounts();
+        return { full: Math.max(0, Math.floor(H.baths) + c.full), half: Math.max(0, ((H.baths % 1) ? 1 : 0) + c.half) };
+      }
+      function effBaths() { var bc = effBathCounts(); return bc.full + bc.half * 0.5; }
+      function bathsText(b) { return String(b).replace('.5', '\u00BD'); }
       function adjHasEdits() {
         if (active !== 'house' || !H.adj || H.adj.sig !== adjSig()) return false;
-        return ['f1', 'f2'].some(function (k) { var s = H.adj[k]; return s && (Object.keys(s.walls || {}).length || Object.keys(s.doors || {}).length || Object.keys(s.wins || {}).length); });
+        if (H.adj.mirror || H.adj.bedDelta || H.adj.fullDelta || H.adj.halfDelta) return true;
+        return ['f1', 'f2'].some(function (k) {
+          var s = H.adj[k]; if (!s) return false;
+          return Object.keys(s.walls || {}).length || Object.keys(s.doors || {}).length || Object.keys(s.wins || {}).length
+            || (s.addWalls || []).length || Object.keys(s.remWalls || {}).length || (s.addDoors || []).length
+            || Object.keys(s.delDoors || {}).length || Object.keys(s.doorW || {}).length || Object.keys(s.winW || {}).length
+            || Object.keys(s.delWins || {}).length || (s.addWins || []).length || Object.keys(s.rooms || {}).length;
+        });
       }
       function moveLayoutEdge(lay, axis, oldAt, newAt) {
         var eps = 0.0015, d = newAt - oldAt;
@@ -6105,27 +6522,153 @@
         });
         lay.rooms.forEach(function (r) { if (r.sub && /^\d+ \u00D7 \d+ ft$/.test(r.sub)) r.sub = ftLabel(H.l * r.fw, H.w * r.fh); });
       }
+      /* The two rooms a wall segment separates (either side, overlapping
+         most of its span) — used for selection labels and for merging. */
+      function adjWallRooms(lay, w) {
+        var a = null, b = null, span = Math.max(0.01, w.to - w.from);
+        lay.rooms.forEach(function (r) {
+          var lo, hi, ov;
+          if (w.axis === 'v') { lo = r.fy; hi = r.fy + r.fh; ov = Math.min(hi, w.to) - Math.max(lo, w.from); if (ov < span * 0.5) return;
+            if (Math.abs(r.fx + r.fw - w.at) < 0.002) a = r; else if (Math.abs(r.fx - w.at) < 0.002) b = r;
+          } else { lo = r.fx; hi = r.fx + r.fw; ov = Math.min(hi, w.to) - Math.max(lo, w.from); if (ov < span * 0.5) return;
+            if (Math.abs(r.fy + r.fh - w.at) < 0.002) a = r; else if (Math.abs(r.fy - w.at) < 0.002) b = r;
+          }
+        });
+        return [a, b];
+      }
+      function adjSplitRoom(lay, aw) {
+        for (var i = 0; i < lay.rooms.length; i++) {
+          var r = lay.rooms[i];
+          var hit = aw.axis === 'v'
+            ? (aw.at > r.fx + 0.01 && aw.at < r.fx + r.fw - 0.01 && Math.abs(aw.from - r.fy) < 0.01 && Math.abs(aw.to - (r.fy + r.fh)) < 0.01)
+            : (aw.at > r.fy + 0.01 && aw.at < r.fy + r.fh - 0.01 && Math.abs(aw.from - r.fx) < 0.01 && Math.abs(aw.to - (r.fx + r.fw)) < 0.01);
+          if (!hit) continue;
+          var r2 = { fx: r.fx, fy: r.fy, fw: r.fw, fh: r.fh, name: aw.name, sub: null, fill: (aw.kind === 'pantry' || aw.kind === 'closet') ? 'rgba(255,217,138,0.08)' : null, kind: aw.kind, ari: aw.id };
+          if (aw.axis === 'v') { r2.fx = aw.at; r2.fw = r.fx + r.fw - aw.at; r.fw = aw.at - r.fx; }
+          else { r2.fy = aw.at; r2.fh = r.fy + r.fh - aw.at; r.fh = aw.at - r.fy; }
+          if (!r.sub || /^\d+ \u00D7 \d+ ft$/.test(r.sub)) { r.sub = ftLabel(H.l * r.fw, H.w * r.fh); r2.sub = ftLabel(H.l * r2.fw, H.w * r2.fh); }
+          lay.rooms.splice(i + 1, 0, r2);
+          lay.walls.push({ axis: aw.axis, at: aw.at, from: aw.from, to: aw.to, gaps: [], addedId: aw.id });
+          return true;
+        }
+        return false;
+      }
+      /* Remove one original wall segment and merge the two rooms it split.
+         Doors that hung on it are marked in dropDoors (original indices). */
+      function adjMergeWall(lay, oi, dropDoors) {
+        var wi = -1;
+        lay.walls.forEach(function (w, i) { if (w.oi === oi) wi = i; });
+        if (wi < 0) return false;
+        var w = lay.walls[wi];
+        var pr = adjWallRooms(lay, w), A = pr[0], B = pr[1];
+        if (!A || !B || A === B) return false;
+        var aligned = w.axis === 'v' ? (Math.abs(A.fy - B.fy) < 0.002 && Math.abs(A.fh - B.fh) < 0.002) : (Math.abs(A.fx - B.fx) < 0.002 && Math.abs(A.fw - B.fw) < 0.002);
+        if (!aligned) return false;
+        var big = (A.fw * A.fh >= B.fw * B.fh) ? A : B, small = big === A ? B : A;
+        if (w.axis === 'v') { big.fx = Math.min(A.fx, B.fx); big.fw = A.fw + B.fw; } else { big.fy = Math.min(A.fy, B.fy); big.fh = A.fh + B.fh; }
+        if (!big.sub || /^\d+ \u00D7 \d+ ft$/.test(big.sub)) big.sub = ftLabel(H.l * big.fw, H.w * big.fh);
+        lay.rooms.splice(lay.rooms.indexOf(small), 1);
+        lay.walls.splice(wi, 1);
+        lay.doors.forEach(function (d, di) {
+          if (w.axis === 'v' && d.wall === 'v' && Math.abs(d.fx - w.at) < 0.01) dropDoors[di] = true;
+          if (w.axis === 'h' && d.wall === 'h' && Math.abs(d.fy - w.at) < 0.01) dropDoors[di] = true;
+        });
+        return true;
+      }
+      function adjMirrorLayout(lay) {
+        lay.rooms.forEach(function (r) { r.fx = 1 - r.fx - r.fw; });
+        lay.walls.forEach(function (w) {
+          if (w.axis === 'v') { w.at = 1 - w.at; }
+          else { var f = w.from; w.from = 1 - w.to; w.to = 1 - f; w.gaps.forEach(function (g) { g.cFt = H.l - g.cFt; }); }
+        });
+        lay.doors.forEach(function (d) {
+          if (d.wall === 'v') { d.fx = 1 - d.fx; d.flip = !d.flip; d.px = -(d.px || 0); }
+          else if (d.wall === 'front') { d.fx = 1 - d.fx - (d.rFt || 3) / H.l; d.flip = !d.flip; d.px = -(d.px || 0); }
+          else if (d.wall === 'h') { d.fx = 1 - d.fx - (d.wFt || 3) / H.l; d.flip = !d.flip; }
+        });
+      }
       function applyAdj(lay, floor) {
         var st = adjDataFor(floor, false);
-        if (!st) return lay;
-        var snap = lay.doors.map(function (d) { return d.fy * H.w + (d.offFt || 0.4) + 1.5; });
-        Object.keys(st.walls || {}).forEach(function (k) {
-          var wseg = lay.walls[parseInt(k.slice(1), 10)]; if (!wseg) return;
-          if (Math.abs(st.walls[k] - wseg.at) > 1e-9) moveLayoutEdge(lay, wseg.axis, wseg.at, st.walls[k]);
-        });
-        Object.keys(st.doors || {}).forEach(function (k) {
-          var d = lay.doors[parseInt(k.slice(1), 10)]; if (!d) return;
-          if (d.wall === 'front') d.fx = st.doors[k]; else d.offFt = st.doors[k];
-        });
-        lay.walls.forEach(function (wseg) { // door openings follow the doors that made them
-          if (wseg.axis !== 'v') return;
-          wseg.gaps.forEach(function (g) {
-            for (var i = 0; i < lay.doors.length; i++) {
-              var d = lay.doors[i];
-              if (d.wall === 'v' && Math.abs(d.fx - wseg.at) < 0.01 && Math.abs(snap[i] - g.cFt) < 0.6) { g.cFt = d.fy * H.w + (d.offFt || 0.4) + 1.5; break; }
-            }
+        var mir = !!(H.adj && H.adj.sig === adjSig() && H.adj.mirror);
+        if (!st && !mir) return lay;
+        // tag originals with their build-order index — merges/splices below
+        // must never renumber the keys the saved edits point at
+        lay.walls.forEach(function (w, i) { w.oi = i; });
+        lay.doors.forEach(function (d, i) { d.oi = i; });
+        lay.rooms.forEach(function (r, i) { r.ri = i; });
+        if (st) {
+          // room re-designations: a new name + type on the very same room —
+          // the Blueprint, the mini-plan, the Inside view and the furniture
+          // all read kind/name from here, so they all follow at once
+          Object.keys(st.rooms || {}).forEach(function (k) {
+            var r = lay.rooms[parseInt(k.slice(1), 10)]; if (!r) return;
+            var dg = st.rooms[k];
+            r.name = dg.name; r.kind = dg.kind;
+            r.fill = (dg.kind === 'bath' || dg.kind === 'half') ? 'rgba(159,216,255,0.13)' : dg.kind === 'kitchen' ? 'rgba(255,217,138,0.10)' : null;
           });
-        });
+          var snap = lay.doors.map(function (d) { return d.fy * H.w + (d.offFt || 0.4) + 1.5; });
+          Object.keys(st.walls || {}).forEach(function (k) {
+            var wseg = lay.walls[parseInt(k.slice(1), 10)]; if (!wseg) return;
+            if (Math.abs(st.walls[k] - wseg.at) > 1e-9) moveLayoutEdge(lay, wseg.axis, wseg.at, st.walls[k]);
+          });
+          (st.addWalls || []).forEach(function (aw) { adjSplitRoom(lay, aw); });
+          var dropDoors = {};
+          Object.keys(st.delDoors || {}).forEach(function (k) { dropDoors[parseInt(k.slice(1), 10)] = true; });
+          Object.keys(st.remWalls || {}).map(function (k) { return parseInt(k.slice(1), 10); }).sort(function (a, b) { return b - a; }).forEach(function (oi) { adjMergeWall(lay, oi, dropDoors); });
+          Object.keys(st.doors || {}).forEach(function (k) {
+            var d = lay.doors[parseInt(k.slice(1), 10)]; if (!d) return;
+            if (d.wall === 'front') d.fx = st.doors[k]; else if (d.wall === 'h') d.fx = st.doors[k]; else d.offFt = st.doors[k];
+          });
+          lay.walls.forEach(function (wseg) { // door openings follow the doors that made them
+            if (wseg.axis !== 'v') return;
+            wseg.gaps.forEach(function (g) {
+              for (var i = 0; i < lay.doors.length; i++) {
+                var d = lay.doors[i];
+                if (d.wall === 'v' && Math.abs(d.fx - wseg.at) < 0.01 && Math.abs(snap[i] - g.cFt) < 0.6) { g.cFt = d.fy * H.w + (d.offFt || 0.4) + 1.5; break; }
+              }
+            });
+          });
+          // door widths set by hand: swing + the wall opening follow
+          Object.keys(st.doorW || {}).forEach(function (k) {
+            var d = lay.doors[parseInt(k.slice(1), 10)]; if (!d || d.wall !== 'v') return;
+            var wFt = st.doorW[k], hinge = d.fy * H.w + (d.offFt || 0.4);
+            lay.walls.forEach(function (wseg) {
+              if (wseg.axis !== 'v' || Math.abs(wseg.at - d.fx) > 0.01) return;
+              wseg.gaps.forEach(function (g) { if (Math.abs(g.cFt - (hinge + 1.5)) < 0.7) { g.cFt = hinge + wFt / 2; g.wFt = wFt; } });
+            });
+            d.rFt = wFt; d.wFt = wFt;
+          });
+          // deleted doors drop out, and their wall openings close up
+          if (Object.keys(dropDoors).length) {
+            lay.doors.forEach(function (d, di) {
+              if (!dropDoors[di] || d.wall !== 'v') return;
+              var hinge2 = d.fy * H.w + (d.offFt || 0.4), ctr = hinge2 + (d.rFt || 3) / 2;
+              lay.walls.forEach(function (wseg) {
+                if (wseg.axis !== 'v' || Math.abs(wseg.at - d.fx) > 0.01) return;
+                wseg.gaps = wseg.gaps.filter(function (g) { return Math.abs(g.cFt - ctr) >= 0.7; });
+              });
+            });
+            lay.doors = lay.doors.filter(function (d, di) { return !dropDoors[di]; });
+          }
+          // doors added by hand: into the layout + a real opening in their wall
+          (st.addDoors || []).forEach(function (ad) {
+            var wFt = ad.wFt || 3, nd;
+            if (ad.wall === 'front') {
+              nd = { fx: ad.posFt / H.l, fy: 1, wall: 'front', rFt: wFt, flip: false, px: 0, py: -2, addedId: ad.id, wFt: wFt };
+            } else if (ad.wall === 'h') {
+              nd = { fx: ad.posFt / H.l, fy: ad.at, wall: 'h', offFt: 0, rFt: wFt, flip: false, px: 0, py: 4, addedId: ad.id, wFt: wFt };
+              lay.walls.forEach(function (wseg) { if (wseg.axis === 'h' && Math.abs(wseg.at - ad.at) < 0.01 && ad.posFt >= wseg.from * H.l - 0.01 && ad.posFt + wFt <= wseg.to * H.l + 0.01) wseg.gaps.push({ cFt: ad.posFt + wFt / 2, wFt: wFt, hFt: 6.8, addedId: ad.id }); });
+            } else {
+              nd = { fx: ad.at, fy: ad.posFt / H.w, wall: 'v', offFt: 0, rFt: wFt, flip: false, px: 4, py: 0, addedId: ad.id, wFt: wFt };
+              lay.walls.forEach(function (wseg) { if (wseg.axis === 'v' && Math.abs(wseg.at - ad.at) < 0.01 && ad.posFt >= wseg.from * H.w - 0.01 && ad.posFt + wFt <= wseg.to * H.w + 0.01) wseg.gaps.push({ cFt: ad.posFt + wFt / 2, wFt: wFt, hFt: 6.8, addedId: ad.id }); });
+            }
+            lay.doors.push(nd);
+          });
+        }
+        // plain BEDROOM labels number themselves when there is more than one
+        var plainBeds = lay.rooms.filter(function (r) { return r.kind === 'bed' && r.name === 'BEDROOM'; });
+        if (plainBeds.length > 1) plainBeds.forEach(function (r, i) { if (i > 0) r.name = 'BEDROOM ' + (i + 1); });
+        if (mir) adjMirrorLayout(lay);
         return lay;
       }
       /* Window marks on the plan, as data — defaults match the marks the
@@ -6135,13 +6678,21 @@
         var defs = floor === 2
           ? [{ wall: 'back', at: 0.2 }, { wall: 'back', at: 0.7 }, { wall: 'front', at: 0.2 }, { wall: 'front', at: 0.7 }]
           : [{ wall: 'back', at: 0.15 }, { wall: 'back', at: 0.62 }, { wall: 'front', at: 0.15 }, { wall: 'front', at: 0.62 }, { wall: 'left', at: 0.3 }, { wall: 'right', at: 0.3 }];
-        var st = adjDataFor(floor, false), counts = {};
-        var out = defs.map(function (d) {
+        var st = adjDataFor(floor, false), counts = {}, out = [];
+        defs.forEach(function (d) {
           var idx = counts[d.wall] || 0; counts[d.wall] = idx + 1;
           var key = d.wall + ':' + idx;
-          return { wall: d.wall, at: (st && st.wins && st.wins[key] != null) ? st.wins[key] : d.at, key: key };
+          if (st && st.delWins && st.delWins[key]) return;
+          out.push({ wall: d.wall, at: (st && st.wins && st.wins[key] != null) ? st.wins[key] : d.at, key: key, wFt: (st && st.winW && st.winW[key]) || 4 });
         });
-        if ((floor === 2) === (altViewMode === 'bp2')) bpWins = out;
+        if (st && st.addWins) st.addWins.forEach(function (aw) { out.push({ wall: aw.wall, at: aw.at, key: 'add' + aw.id, wFt: aw.wFt || 4, addedId: aw.id }); });
+        if (H.adj && H.adj.sig === adjSig() && H.adj.mirror) {
+          out.forEach(function (wn) {
+            if (wn.wall === 'back' || wn.wall === 'front') wn.at = 1 - wn.at - (wn.wFt || 4) / H.l;
+            else wn.wall = wn.wall === 'left' ? 'right' : 'left';
+          });
+        }
+        if (floor === bpFloorNow()) bpWins = out;
         return out;
       }
 
@@ -6169,39 +6720,212 @@
         var rd = $('cadRead'); if (rd && !adjDrag) rd.textContent = 'Ruler: ' + ftIn(dist) + ' (' + dist.toFixed(2) + ' ft). Drag the bar to move it; drag an end to stretch or turn it.';
       }
 
-      /* ---------- Adjust handles + pointer dragging ---------- */
+      /* ---------- Adjust Plan tab: tools, selection, undo ---------- */
       var adjDrag = null, rulerDrag = null;
+      var adjFloor = 1;               // floor on show in the Adjust tab
+      var adjTool = 'move';           // move | addwall | remwall | adddoor | addwin | delete
+      var adjSel = null;              // {kind:'wall'|'addwall'|'door'|'adddoor'|'win', ...} current selection
+      var adjSnapFt = 1;              // drag snap: 1 ft, 0.5 ft, or 0 = off
+      var adjUndoStack = [], adjRedoStack = [], adjDragSnap = null, adjDraw = null;
+      var ADJ_ROOM_KINDS = { extra: 'EXTRA ROOM', closet: 'CLOSET', pantry: 'PANTRY', laundry: 'LAUNDRY', office: 'OFFICE', storage: 'STORAGE', dining: 'DINING', living: 'LIVING ROOM' };
+      var ADJ_HELP = {
+        move: 'Drag the handles: orange = walls, blue = doors, green = windows, orange bars on the edges resize the whole building (reprices like the size steppers). Tap anything to select it \u2014 then nudge a wall 6 inches at a time or step a door / window wider or narrower. Tap a room to select it and re-designate it: bed &amp; bath counts \u2014 and the price \u2014 follow the room designations. Moving inside walls changes room sizes, not the price.',
+        addwall: 'Tap inside a room and drag across it to draw a partition \u2014 the room splits in two and the new part takes the name picked above. Bed &amp; bath counts and the price follow the room designations: re-designate any room (tap it in Move) and the counts update.',
+        remwall: 'Tap an inside wall to remove it \u2014 the two rooms merge and the bigger room\u2019s name stays. Outside walls can\u2019t be removed.',
+        adddoor: 'Tap a wall to hang a standard 3 ft door there, then slide it along the wall in Move. Added doors show on the plan, open in the Inside view, and land in the Door &amp; Window Schedule.',
+        addwin: 'Tap an outside wall to add a window mark. Added windows update the blueprint and the Door &amp; Window Schedule \u2014 the 3D exterior windows still come from the Windows count pick.',
+        delete: 'Tap a door, a window, or a wall you added to take it off the plan. Original walls come out with Remove Wall. Reset plan layout brings everything back.'
+      };
+      function adjSnapVal(ft) { return adjSnapFt > 0 ? Math.round(ft / adjSnapFt) * adjSnapFt : ft; }
+      function adjSnapshot() {
+        return JSON.stringify({ adj: H.adj || null, gs: H.garageSide, hw: H.w, hl: H.l, bw: B.w, bl: B.l, live: B.liveLen });
+      }
+      function adjPushUndo(snapStr) {
+        if (snapStr == null) snapStr = adjSnapshot();
+        if (adjUndoStack.length && adjUndoStack[adjUndoStack.length - 1] === snapStr) return;
+        adjUndoStack.push(snapStr); if (adjUndoStack.length > 60) adjUndoStack.shift();
+        adjRedoStack = [];
+      }
+      function adjRestore(snapStr) {
+        try {
+          var s = JSON.parse(snapStr);
+          H.adj = s.adj; H.garageSide = s.gs; H.w = s.hw; H.l = s.hl; B.w = s.bw; B.l = s.bl; B.liveLen = s.live;
+        } catch (e) { return; }
+        adjSel = null;
+        syncSizeInputs();
+        refreshAlt(); syncAltUI();
+      }
+      function adjUndo() {
+        if (!adjUndoStack.length) return;
+        var cur = adjSnapshot(), prev = adjUndoStack.pop();
+        if (prev === cur && adjUndoStack.length) prev = adjUndoStack.pop();
+        adjRedoStack.push(cur);
+        adjRestore(prev);
+        adjNote('Undone.');
+      }
+      function adjRedo() {
+        if (!adjRedoStack.length) return;
+        var cur = adjSnapshot(), nxt = adjRedoStack.pop();
+        adjUndoStack.push(cur);
+        adjRestore(nxt);
+        adjNote('Redone.');
+      }
+      function adjNote(msg) { var rd = $('cadRead'); if (rd) rd.textContent = msg; }
+      function adjSelWallObj() { // the layout wall segment the selection points at (fresh layout)
+        if (!adjSel || (adjSel.kind !== 'wall' && adjSel.kind !== 'addwall')) return null;
+        var lay = houseLayout(adjFloor), found = null;
+        lay.walls.forEach(function (w) {
+          if (adjSel.kind === 'wall' && w.oi === adjSel.oi) found = w;
+          if (adjSel.kind === 'addwall' && w.addedId === adjSel.id) found = w;
+        });
+        return found;
+      }
+      function adjSelDoorObj() {
+        if (!adjSel || (adjSel.kind !== 'door' && adjSel.kind !== 'adddoor')) return null;
+        var lay = houseLayout(adjFloor), found = null;
+        lay.doors.forEach(function (d) {
+          if (adjSel.kind === 'door' && d.oi === adjSel.oi) found = d;
+          if (adjSel.kind === 'adddoor' && d.addedId === adjSel.id) found = d;
+        });
+        return found;
+      }
+      var ROOM_TYPES = {
+        bed: { name: 'BEDROOM', kind: 'bed' }, bath: { name: 'BATHROOM', kind: 'bath' }, half: { name: 'HALF BATH', kind: 'half' },
+        kitchen: { name: 'KITCHEN', kind: 'kitchen' }, living: { name: 'LIVING ROOM', kind: 'living' }, great: { name: 'GREAT ROOM', kind: 'great' },
+        dining: { name: 'DINING ROOM', kind: 'dining' }, office: { name: 'OFFICE', kind: 'office' }, closet: { name: 'CLOSET', kind: 'closet' },
+        wic: { name: 'WALK-IN CLOSET', kind: 'closet' }, pantry: { name: 'PANTRY', kind: 'pantry' }, laundry: { name: 'LAUNDRY', kind: 'laundry' },
+        mud: { name: 'MUD ROOM', kind: 'mud' }, storage: { name: 'STORAGE', kind: 'storage' }, extra: { name: 'EXTRA ROOM', kind: 'extra' }
+      };
+      function roomTypeKey(r) { // the pick-list value matching a room's current designation
+        if (!r) return 'extra';
+        if (r.kind === 'closet' && r.name === 'WALK-IN CLOSET') return 'wic';
+        var k = r.kind === 'suite' ? 'bed' : r.kind === 'family' ? 'living' : r.kind;
+        return ROOM_TYPES[k] ? k : 'extra';
+      }
+      function adjSelRoomObj() {
+        if (!adjSel || adjSel.kind !== 'room') return null;
+        var lay = houseLayout(adjFloor), found = null;
+        lay.rooms.forEach(function (r) {
+          if (adjSel.ri != null && r.ri === adjSel.ri) found = r;
+          if (adjSel.ari && r.ari === adjSel.ari) found = r;
+        });
+        return found;
+      }
+      function adjSelLabel() {
+        if (!adjSel) return 'Nothing selected \u2014 tap a wall, door, window or room on the plan.';
+        if (adjSel.kind === 'room') {
+          var rr = adjSelRoomObj(); if (!rr) return 'Room';
+          return 'Room \u2014 ' + rr.name + ' \u00B7 ' + (rr.sub || ftLabel(H.l * rr.fw, H.w * rr.fh)) + ' \u00B7 counts now: ' + effBeds() + ' bed / ' + bathsText(effBaths()) + ' bath';
+        }
+        if (adjSel.kind === 'wall' || adjSel.kind === 'addwall') {
+          var w = adjSelWallObj(); if (!w) return 'Wall';
+          var pr = adjWallRooms(houseLayout(adjFloor), w);
+          var nm = function (r) { return r ? r.name : 'outside'; };
+          return (adjSel.kind === 'addwall' ? 'Added wall \u2014 ' : 'Wall \u2014 ') + nm(pr[0]) + ' / ' + nm(pr[1]);
+        }
+        if (adjSel.kind === 'door' || adjSel.kind === 'adddoor') {
+          var d = adjSelDoorObj(); if (!d) return 'Door';
+          if (d.wall === 'front' && !d.addedId) return 'Front door \u2014 its size comes from the Door type pick';
+          return (adjSel.kind === 'adddoor' ? 'Added door \u2014 ' : 'Door \u2014 ') + ftIn(adjDoorWidth(d)) + ' wide';
+        }
+        if (adjSel.kind === 'win') {
+          var wn = null; (bpWins || []).forEach(function (x) { if (x.key === adjSel.key) wn = x; });
+          return (adjSel.added ? 'Added window \u2014 ' : 'Window \u2014 ') + ftIn(wn ? (wn.wFt || 4) : 4) + ' wide';
+        }
+        return '';
+      }
+      function adjDoorWidth(d) {
+        if (d.addedId) return d.wFt || 3;
+        var st = adjDataFor(adjFloor, false);
+        if (st && st.doorW && st.doorW['d' + d.oi] != null) return st.doorW['d' + d.oi];
+        return d.rFt || 3;
+      }
+      function syncAdjBar() {
+        var bar = $('adjBar'); if (!bar) return;
+        var isHouse = active === 'house';
+        bar.querySelectorAll('[data-adjtool]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-adjtool') === adjTool); });
+        ['adjToolAddWall', 'adjToolRemWall', 'adjToolAddDoor', 'adjToolAddWin', 'adjToolDelete'].forEach(function (id) { var el = $(id); if (el) el.style.display = isHouse ? '' : 'none'; });
+        var nw = $('adjNameWrap'); if (nw) nw.style.display = (isHouse && adjTool === 'addwall') ? '' : 'none';
+        var rw = $('adjRoomWrap');
+        if (rw) {
+          var rsel = isHouse && adjSel && adjSel.kind === 'room' ? adjSelRoomObj() : null;
+          rw.style.display = rsel ? '' : 'none';
+          if (rsel) { var rt = $('adjRoomType'); if (rt) rt.value = roomTypeKey(rsel); }
+        }
+        var fw = $('adjFloorWrap'); if (fw) { fw.style.display = (isHouse && H.stories === 2) ? '' : 'none'; fw.querySelectorAll('[data-adjfloor]').forEach(function (b) { b.classList.toggle('on', parseInt(b.getAttribute('data-adjfloor'), 10) === adjFloor); }); }
+        var sb = $('adjSnapBtn'); if (sb) { sb.style.display = isHouse ? '' : 'none'; sb.textContent = 'Snap: ' + (adjSnapFt === 1 ? '1 ft' : adjSnapFt === 0.5 ? '6 in' : 'Off'); }
+        var mb = $('adjMirrorBtn'); if (mb) mb.style.display = isHouse ? '' : 'none';
+        var ub = $('adjUndoBtn'); if (ub) ub.classList.toggle('dis', !(adjUndoStack || []).length);
+        var rb = $('adjRedoBtn'); if (rb) rb.classList.toggle('dis', !(adjRedoStack || []).length);
+        var info = $('adjSelInfo'); if (info) info.textContent = altViewMode === 'adj' ? adjSelLabel() : '';
+        var sw = $('adjSizeWrap'), nwt = $('adjNudgeWrap');
+        var showSize = false, showNudge = false;
+        if (adjSel && altViewMode === 'adj') {
+          if (adjSel.kind === 'door' || adjSel.kind === 'adddoor') { var d2 = adjSelDoorObj(); if (d2 && (d2.wall !== 'front' || d2.addedId)) { showSize = true; $('adjSizeVal').textContent = ftIn(adjDoorWidth(d2)); $('adjSizeLab').textContent = 'Door width'; } }
+          else if (adjSel.kind === 'win') { var wn2 = null; (bpWins || []).forEach(function (x) { if (x.key === adjSel.key) wn2 = x; }); if (wn2) { showSize = true; $('adjSizeVal').textContent = ftIn(wn2.wFt || 4); $('adjSizeLab').textContent = 'Window width'; } }
+          else if (adjSel.kind === 'wall' || adjSel.kind === 'addwall') {
+            var w2 = adjSelWallObj();
+            if (w2) { showNudge = true; $('adjNudgeA').innerHTML = w2.axis === 'v' ? '&#9664;' : '&#9650;'; $('adjNudgeB').innerHTML = w2.axis === 'v' ? '&#9654;' : '&#9660;'; }
+          }
+        }
+        if (sw) sw.style.display = showSize ? '' : 'none';
+        if (nwt) nwt.style.display = showNudge ? '' : 'none';
+        var hp = $('adjHelp'); if (hp) hp.innerHTML = isHouse ? ADJ_HELP[adjTool] : 'Drag the orange bars on the edges to resize the building, and the round handle to move the shop / living split. Resizing reprices like the size steppers.';
+      }
+      function adjSetTool(t) {
+        adjTool = t;
+        if (t !== 'move') adjSel = null;
+        syncAdjBar();
+      }
+      /* ---------- Adjust handles + selection rings ---------- */
       function adjDecorate() {
         var holder = $('bpHolder'); if (!holder) return;
-        holder.classList.toggle('adj-on', !!(adjOn && isPlanMode()));
+        holder.classList.toggle('adj-on', altViewMode === 'adj');
         rulerDraw();
-        if (!adjOn || !isPlanMode() || (altViewMode !== 'bp1' && altViewMode !== 'bp2')) return;
+        if (altViewMode !== 'adj' || !isPlanMode()) return;
         var svgs = holder.querySelectorAll('svg'); if (!svgs.length || !bpMetric) return;
         var svg = svgs[svgs.length - 1];
         var mx = bpMetric.mx, my = bpMetric.my, sc = bpMetric.sc, pw = bpMetric.L * sc, ph = bpMetric.W * sc;
         var out = '';
+        function ring(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 5) + '" fill="none" stroke="#ffffff" stroke-width="2.5"/>'; }
         if (active === 'house') {
-          var lay = houseLayout(bpFloorNow());
-          lay.walls.forEach(function (w, i) {
+          var lay = houseLayout(adjFloor);
+          if (adjSel && adjSel.kind === 'room') {
+            lay.rooms.forEach(function (r) {
+              if ((adjSel.ri != null && r.ri === adjSel.ri) || (adjSel.ari && r.ari === adjSel.ari))
+                out += '<rect x="' + (mx + r.fx * pw) + '" y="' + (my + r.fy * ph) + '" width="' + (r.fw * pw) + '" height="' + (r.fh * ph) + '" fill="rgba(255,255,255,0.14)" stroke="#ffffff" stroke-width="2.5"/>';
+            });
+          }
+          lay.walls.forEach(function (w) {
             var x1, y1, x2, y2, gx, gy;
             if (w.axis === 'v') { x1 = x2 = mx + w.at * pw; y1 = my + w.from * ph; y2 = my + w.to * ph; gx = x1; gy = (y1 + y2) / 2; }
             else { y1 = y2 = my + w.at * ph; x1 = mx + w.from * pw; x2 = mx + w.to * pw; gx = (x1 + x2) / 2; gy = y1; }
-            out += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#ffb03a" stroke-width="3" stroke-dasharray="7 5" opacity="0.8"/>';
-            out += '<circle class="adj-handle" data-adj="wall" data-i="' + i + '" cx="' + gx + '" cy="' + gy + '" r="10" fill="#ffb03a" stroke="#7a4a00" stroke-width="2"/>';
+            var isAdd = !!w.addedId, sel = adjSel && ((adjSel.kind === 'wall' && !isAdd && adjSel.oi === w.oi) || (adjSel.kind === 'addwall' && isAdd && adjSel.id === w.addedId));
+            var col = isAdd ? '#c792ff' : '#ffb03a', dk = isAdd ? '#4b2a7a' : '#7a4a00';
+            out += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="rgba(0,0,0,0)" stroke-width="20" data-adj="' + (isAdd ? 'addwall' : 'wall') + '" data-i="' + (isAdd ? '' : w.oi) + '" data-id="' + (isAdd ? w.addedId : '') + '" style="cursor:pointer;"/>';
+            out += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="3" stroke-dasharray="7 5" opacity="0.8"/>';
+            if (sel) out += ring(gx, gy, 10);
+            out += '<circle class="adj-handle" data-adj="' + (isAdd ? 'addwall' : 'wall') + '" data-i="' + (isAdd ? '' : w.oi) + '" data-id="' + (isAdd ? w.addedId : '') + '" cx="' + gx + '" cy="' + gy + '" r="10" fill="' + col + '" stroke="' + dk + '" stroke-width="2"/>';
           });
-          lay.doors.forEach(function (d, i) {
+          lay.doors.forEach(function (d) {
             var hx, hy;
             if (d.wall === 'front') { hx = mx + d.fx * pw; hy = my + ph; }
+            else if (d.wall === 'h') { hx = mx + d.fx * pw; hy = my + d.fy * ph; }
             else { hx = mx + d.fx * pw; hy = my + d.fy * ph + (d.offFt || 0.4) * sc; }
-            out += '<circle class="adj-handle" data-adj="door" data-i="' + i + '" cx="' + hx + '" cy="' + hy + '" r="8.5" fill="#7fd4ff" stroke="#14507a" stroke-width="2"/>';
+            if (d.addedId) hx = mx + d.fx * pw, hy = d.wall === 'h' ? my + d.fy * ph : (d.wall === 'front' ? my + ph : my + d.fy * ph);
+            var selD = adjSel && ((adjSel.kind === 'door' && !d.addedId && adjSel.oi === d.oi) || (adjSel.kind === 'adddoor' && d.addedId && adjSel.id === d.addedId));
+            if (selD) out += ring(hx, hy, 8.5);
+            out += '<circle class="adj-handle" data-adj="' + (d.addedId ? 'adddoor' : 'door') + '" data-i="' + (d.addedId ? '' : d.oi) + '" data-id="' + (d.addedId ? d.addedId : '') + '" cx="' + hx + '" cy="' + hy + '" r="8.5" fill="#7fd4ff" stroke="#14507a" stroke-width="2"/>';
           });
           (bpWins || []).forEach(function (wn, i) {
             var hx, hy;
-            if (wn.wall === 'back') { hx = mx + wn.at * pw + 2 * sc; hy = my; }
-            else if (wn.wall === 'front') { hx = mx + wn.at * pw + 2 * sc; hy = my + ph; }
-            else if (wn.wall === 'left') { hx = mx; hy = my + wn.at * ph + 2 * sc; }
-            else { hx = mx + pw; hy = my + wn.at * ph + 2 * sc; }
-            out += '<circle class="adj-handle" data-adj="win" data-i="' + i + '" cx="' + hx + '" cy="' + hy + '" r="8" fill="#b6ff9e" stroke="#2c6e1e" stroke-width="2"/>';
+            if (wn.wall === 'back') { hx = mx + wn.at * pw + (wn.wFt || 4) / 2 * sc; hy = my; }
+            else if (wn.wall === 'front') { hx = mx + wn.at * pw + (wn.wFt || 4) / 2 * sc; hy = my + ph; }
+            else if (wn.wall === 'left') { hx = mx; hy = my + wn.at * ph + (wn.wFt || 4) / 2 * sc; }
+            else { hx = mx + pw; hy = my + wn.at * ph + (wn.wFt || 4) / 2 * sc; }
+            var selW = adjSel && adjSel.kind === 'win' && adjSel.key === wn.key;
+            if (selW) out += ring(hx, hy, 8);
+            out += '<circle class="adj-handle" data-adj="win" data-i="' + i + '" data-key="' + wn.key + '" cx="' + hx + '" cy="' + hy + '" r="8" fill="#b6ff9e" stroke="#2c6e1e" stroke-width="2"/>';
           });
         }
         if (active === 'house' || active === 'barndo') {
@@ -6217,28 +6941,159 @@
           g.innerHTML = out;
           svg.appendChild(g);
         }
+        syncAdjBar();
       }
       function svgPtOf(svg, e) {
         var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
         var m = svg.getScreenCTM(); return m ? pt.matrixTransform(m.inverse()) : { x: 0, y: 0 };
       }
-      function adjSetMode(on) {
-        adjOn = !!on;
-        if (adjOn) { bpOpts.measure = false; bpRuler.on = false; }
-        var holder = $('bpHolder'); if (holder) holder.classList.toggle('adj-on', adjOn && isPlanMode());
-        if (isPlanMode()) rerenderBp(); else syncCadBar();
+      function adjSetMode(on) { // adjusting lives in its own tab now — this just routes there
+        if (on) setAltView('adj');
+        else if (altViewMode === 'adj') setAltView('bp1');
       }
       function rulerSetOn(on) {
         bpRuler.on = !!on;
         if (bpRuler.on) {
-          bpOpts.measure = false; adjSetModeSilent(false);
+          bpOpts.measure = false;
+          if (altViewMode === 'adj') { setAltView('bp1'); } // the drag ruler lives on the plain Blueprint
           if (bpMetric) { bpRuler.a = { fx: 1, fy: 1 }; bpRuler.b = { fx: Math.max(3, bpMetric.L - 1), fy: 1 }; }
         }
         if (isPlanMode()) rerenderBp(); else syncCadBar();
       }
-      function adjSetModeSilent(v) { adjOn = v; }
+      function adjSetModeSilent(v) { if (!v && altViewMode === 'adj') setAltView('bp1'); }
       (function wireAdj() {
         var holder = $('bpHolder'); if (!holder) return;
+        function layNow() { return houseLayout(adjFloor); }
+        function wallByOi(lay, oi) { var f = null; lay.walls.forEach(function (w) { if (w.oi === oi) f = w; }); return f; }
+        function wallDragBounds(lay, w) {
+          var mn = -0.6, mxv = 1.6;
+          lay.rooms.forEach(function (r) {
+            if (w.axis === 'v') {
+              if (Math.abs(r.fx + r.fw - w.at) < 0.0015) mn = Math.max(mn, r.fx + 6 / H.l);
+              if (Math.abs(r.fx - w.at) < 0.0015) mxv = Math.min(mxv, r.fx + r.fw - 6 / H.l);
+            } else {
+              if (Math.abs(r.fy + r.fh - w.at) < 0.0015) mn = Math.max(mn, r.fy + 6 / H.w);
+              if (Math.abs(r.fy - w.at) < 0.0015) mxv = Math.min(mxv, r.fy + r.fh - 6 / H.w);
+            }
+          });
+          return { min: mn, max: mxv };
+        }
+        function finishAction(msg) { // a completed tap action: reprice/save/schedule all follow the layout
+          refreshAlt(); syncAltUI();
+          if (msg) adjNote(msg);
+          syncAdjBar();
+        }
+        function deleteTarget(kind, oi, id, key) {
+          var st = adjDataFor(adjFloor, true); if (!st) return;
+          var before = adjSnapshot();
+          if (kind === 'door') { st.delDoors['d' + oi] = true; adjNote('Door taken off the plan.'); }
+          else if (kind === 'adddoor') { st.addDoors = st.addDoors.filter(function (a) { return a.id !== id; }); adjNote('Added door removed.'); }
+          else if (kind === 'win') {
+            var wn = null; (bpWins || []).forEach(function (x) { if (x.key === key) wn = x; });
+            if (wn && wn.addedId) st.addWins = st.addWins.filter(function (a) { return a.id !== wn.addedId; });
+            else st.delWins[key] = true;
+            adjNote('Window taken off the plan.');
+          }
+          else if (kind === 'addwall') { st.addWalls = st.addWalls.filter(function (a) { return a.id !== id; }); adjNote('Added wall removed \u2014 the room is whole again.'); }
+          else return;
+          adjSel = null;
+          adjPushUndo(before);
+          finishAction();
+        }
+        function removeWallTarget(kind, oi, id) {
+          var st = adjDataFor(adjFloor, true); if (!st) return;
+          if (kind === 'addwall') { deleteTarget('addwall', -1, id, null); return; }
+          var lay = layNow(), w = wallByOi(lay, oi); if (!w) return;
+          var pr = adjWallRooms(lay, w);
+          var ok = pr[0] && pr[1] && pr[0] !== pr[1] && (w.axis === 'v'
+            ? (Math.abs(pr[0].fy - pr[1].fy) < 0.002 && Math.abs(pr[0].fh - pr[1].fh) < 0.002)
+            : (Math.abs(pr[0].fx - pr[1].fx) < 0.002 && Math.abs(pr[0].fw - pr[1].fw) < 0.002));
+          if (!ok) { adjNote('That wall can\u2019t come out \u2014 the rooms on its two sides don\u2019t line up into one room.'); return; }
+          var big = (pr[0].fw * pr[0].fh >= pr[1].fw * pr[1].fh) ? pr[0] : pr[1];
+          var before = adjSnapshot();
+          st.remWalls['w' + oi] = true;
+          adjSel = null;
+          adjPushUndo(before);
+          adjNote('Wall removed \u2014 one ' + big.name.toLowerCase() + ' now.');
+          finishAction();
+        }
+        function placeDoor(feetX, feetY) {
+          var lay = layNow(), best = null;
+          lay.walls.forEach(function (w) {
+            var d, pos;
+            if (w.axis === 'v') { d = Math.abs(feetX - w.at * H.l); pos = feetY; if (pos < w.from * H.w || pos > w.to * H.w) return; }
+            else { d = Math.abs(feetY - w.at * H.w); pos = feetX; if (pos < w.from * H.l || pos > w.to * H.l) return; }
+            if (d < 1.4 && (!best || d < best.d)) best = { d: d, wall: w.axis, at: w.at, from: w.from, to: w.to, pos: pos };
+          });
+          if (!best && Math.abs(feetY - H.w) < 1.4 && feetX > 0 && feetX < H.l) best = { d: Math.abs(feetY - H.w), wall: 'front', at: 1, from: 0, to: 1, pos: feetX };
+          if (!best) { adjNote('Tap closer to a wall \u2014 the door hangs on the nearest one.'); return; }
+          var st = adjDataFor(adjFloor, true); if (!st) return;
+          var wFt = 3, spanFt = best.wall === 'h' || best.wall === 'front' ? H.l : H.w;
+          var lo = best.from * spanFt + 0.2, hi = best.to * spanFt - wFt - 0.2;
+          if (hi < lo) { adjNote('That wall run is too short for a door.'); return; }
+          var posFt = Math.max(lo, Math.min(hi, adjSnapVal(best.pos - wFt / 2)));
+          var before = adjSnapshot();
+          var id = 'ad' + Date.now().toString(36) + Math.floor(Math.random() * 999);
+          st.addDoors.push({ id: id, wall: best.wall, at: best.at, posFt: Math.round(posFt * 20) / 20, wFt: wFt });
+          adjSel = { kind: 'adddoor', id: id };
+          adjPushUndo(before);
+          adjNote('Door added \u2014 slide it in Move, or step its width above.');
+          finishAction();
+        }
+        function placeWin(feetX, feetY) {
+          if (H.strategy === 'blackfarm' && H.stories === 1) { adjNote('The Black Farmhouse site plan draws its own window marks \u2014 windows there come from the plan itself.'); return; }
+          var cands = [
+            { wall: 'back', d: Math.abs(feetY), pos: feetX, span: H.l },
+            { wall: 'front', d: Math.abs(feetY - H.w), pos: feetX, span: H.l },
+            { wall: 'left', d: Math.abs(feetX), pos: feetY, span: H.w },
+            { wall: 'right', d: Math.abs(feetX - H.l), pos: feetY, span: H.w }
+          ], best = null;
+          cands.forEach(function (c) { if (c.pos > -1 && c.pos < c.span + 1 && c.d < 1.4 && (!best || c.d < best.d)) best = c; });
+          if (!best) { adjNote('Tap closer to an outside wall \u2014 windows hang on the outside walls.'); return; }
+          var st = adjDataFor(adjFloor, true); if (!st) return;
+          var wFt = 4, posFt = Math.max(0.2, Math.min(best.span - wFt - 0.2, adjSnapVal(best.pos - wFt / 2)));
+          var before = adjSnapshot();
+          var id = 'aw' + Date.now().toString(36) + Math.floor(Math.random() * 999);
+          st.addWins.push({ id: id, wall: best.wall, at: Math.round((posFt / best.span) * 4000) / 4000, wFt: wFt });
+          adjSel = { kind: 'win', key: 'add' + id, added: true };
+          adjPushUndo(before);
+          adjNote('Window added to the plan and the schedule.');
+          finishAction();
+        }
+        function drawPreview() {
+          var holderSvg = holder.querySelectorAll('svg'); if (!holderSvg.length || !adjDraw || !bpMetric) return;
+          var svg = holderSvg[holderSvg.length - 1];
+          svg.querySelectorAll('.bp-adjtmp').forEach(function (el) { el.remove(); });
+          var mx = bpMetric.mx, my = bpMetric.my, sc = bpMetric.sc, r = adjDraw.room;
+          var horiz = Math.abs(adjDraw.cx - adjDraw.sx) >= Math.abs(adjDraw.cy - adjDraw.sy);
+          var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('class', 'bp-adjtmp');
+          if (horiz) {
+            var y = my + Math.max(r.fy * H.w + 2.5, Math.min((r.fy + r.fh) * H.w - 2.5, adjSnapVal(adjDraw.cy))) / H.w * (bpMetric.W * sc);
+            g.innerHTML = '<line x1="' + (mx + r.fx * bpMetric.L * sc) + '" y1="' + y + '" x2="' + (mx + (r.fx + r.fw) * bpMetric.L * sc) + '" y2="' + y + '" stroke="#c792ff" stroke-width="4"/>';
+          } else {
+            var x = mx + Math.max(r.fx * H.l + 2.5, Math.min((r.fx + r.fw) * H.l - 2.5, adjSnapVal(adjDraw.cx))) / H.l * (bpMetric.L * sc);
+            g.innerHTML = '<line x1="' + x + '" y1="' + (my + r.fy * bpMetric.W * sc) + '" x2="' + x + '" y2="' + (my + (r.fy + r.fh) * bpMetric.W * sc) + '" stroke="#c792ff" stroke-width="4"/>';
+          }
+          svg.appendChild(g);
+        }
+        function finishDraw() {
+          if (!adjDraw) return;
+          var dr = adjDraw; adjDraw = null;
+          var horiz = Math.abs(dr.cx - dr.sx) >= Math.abs(dr.cy - dr.sy);
+          var r = dr.room, axis, atFt;
+          if (horiz) { axis = 'h'; atFt = adjSnapVal(dr.cy); if (atFt < r.fy * H.w + 2.5 || atFt > (r.fy + r.fh) * H.w - 2.5) { adjNote('Draw the line a bit further from the room\u2019s edges \u2014 each side needs about 2\u00BD ft.'); rerenderBp(); return; } }
+          else { axis = 'v'; atFt = adjSnapVal(dr.cx); if (atFt < r.fx * H.l + 2.5 || atFt > (r.fx + r.fw) * H.l - 2.5) { adjNote('Draw the line a bit further from the room\u2019s edges \u2014 each side needs about 2\u00BD ft.'); rerenderBp(); return; } }
+          var sel = $('adjRoomName'), kindKey = sel ? sel.value : 'extra';
+          var st = adjDataFor(adjFloor, true); if (!st) { rerenderBp(); return; }
+          var before = adjSnapshot();
+          var id = 'awl' + Date.now().toString(36) + Math.floor(Math.random() * 999);
+          st.addWalls.push({ id: id, axis: axis, at: axis === 'v' ? Math.round(atFt / H.l * 4000) / 4000 : Math.round(atFt / H.w * 4000) / 4000, from: axis === 'v' ? r.fy : r.fx, to: axis === 'v' ? r.fy + r.fh : r.fx + r.fw, name: ADJ_ROOM_KINDS[kindKey] || 'EXTRA ROOM', kind: kindKey });
+          adjSel = { kind: 'addwall', id: id };
+          adjPushUndo(before);
+          adjNote('Room split \u2014 the new part is the ' + (ADJ_ROOM_KINDS[kindKey] || 'EXTRA ROOM').toLowerCase() + '.');
+          finishAction();
+        }
         holder.addEventListener('pointerdown', function (e) {
           var svg = e.target.closest('svg'); if (!svg) return;
           var rt = e.target.closest('[data-ruler]');
@@ -6249,40 +7104,90 @@
             e.preventDefault();
             return;
           }
-          if (!adjOn || !bpMetric) return;
-          var t = e.target.closest('[data-adj]'); if (!t) return;
-          var kind = t.getAttribute('data-adj'), i = parseInt(t.getAttribute('data-i') || '-1', 10);
-          adjDrag = { kind: kind, i: i, ext: false };
+          if (altViewMode !== 'adj' || !bpMetric) return;
+          var p1 = svgPtOf(svg, e);
+          var feetX = (p1.x - bpMetric.mx) / bpMetric.sc, feetY = (p1.y - bpMetric.my) / bpMetric.sc;
+          var t = e.target.closest('[data-adj]');
+          var kind = t ? t.getAttribute('data-adj') : null;
+          var oi = t ? parseInt(t.getAttribute('data-i') || '-1', 10) : -1;
+          var tid = t ? t.getAttribute('data-id') : null;
+          var tkey = t ? t.getAttribute('data-key') : null;
+          if (adjTool === 'delete' && t && active === 'house') {
+            if (kind === 'door' || kind === 'adddoor' || kind === 'win' || kind === 'addwall') { deleteTarget(kind, oi, tid, tkey); e.preventDefault(); }
+            else if (kind === 'wall') adjNote('That\u2019s an original wall \u2014 take it out with Remove Wall.');
+            return;
+          }
+          if (adjTool === 'remwall' && t && active === 'house') {
+            if (kind === 'wall' || kind === 'addwall') { removeWallTarget(kind, oi, tid); e.preventDefault(); }
+            return;
+          }
+          if (adjTool === 'adddoor' && active === 'house') { placeDoor(feetX, feetY); e.preventDefault(); return; }
+          if (adjTool === 'addwin' && active === 'house') { placeWin(feetX, feetY); e.preventDefault(); return; }
+          if (adjTool === 'addwall' && active === 'house' && !bpMetric.blackfarm) {
+            var lay0 = layNow(), room = null;
+            lay0.rooms.forEach(function (r) { if (r.kind !== 'patio' && r.kind !== 'stairs' && feetX / H.l > r.fx && feetX / H.l < r.fx + r.fw && feetY / H.w > r.fy && feetY / H.w < r.fy + r.fh) room = r; });
+            if (!room) { adjNote('Start the drag inside a room.'); return; }
+            adjDraw = { room: { fx: room.fx, fy: room.fy, fw: room.fw, fh: room.fh }, sx: feetX, sy: feetY, cx: feetX, cy: feetY };
+            try { holder.setPointerCapture(e.pointerId); } catch (err) {}
+            e.preventDefault();
+            return;
+          }
+          if (adjTool !== 'move') return;
+          if (!t) { // tap on open plan: select the room under the tap (or clear)
+            adjSel = null;
+            if (active === 'house') {
+              var layR = layNow(), hitR = null;
+              layR.rooms.forEach(function (r) { if (r.kind !== 'patio' && r.kind !== 'stairs' && feetX / H.l > r.fx && feetX / H.l < r.fx + r.fw && feetY / H.w > r.fy && feetY / H.w < r.fy + r.fh) hitR = r; });
+              if (hitR) adjSel = hitR.ari ? { kind: 'room', ari: hitR.ari } : { kind: 'room', ri: hitR.ri };
+              rerenderBp();
+            }
+            syncAdjBar();
+            return;
+          }
+          adjDragSnap = adjSnapshot();
+          adjDrag = { kind: kind, i: oi, id: tid, key: tkey, ext: false };
           if (kind === 'wall' && active === 'house') {
-            var lay = houseLayout(bpFloorNow()), w = lay.walls[i]; if (!w) { adjDrag = null; return; }
+            var lay = layNow(), w = wallByOi(lay, oi); if (!w) { adjDrag = null; return; }
             adjDrag.axis = w.axis; adjDrag.at = w.at;
-            var mn = -0.6, mxv = 1.6;
-            lay.rooms.forEach(function (r) {
-              if (w.axis === 'v') {
-                if (Math.abs(r.fx + r.fw - w.at) < 0.0015) mn = Math.max(mn, r.fx + 6 / H.l);
-                if (Math.abs(r.fx - w.at) < 0.0015) mxv = Math.min(mxv, r.fx + r.fw - 6 / H.l);
-              } else {
-                if (Math.abs(r.fy + r.fh - w.at) < 0.0015) mn = Math.max(mn, r.fy + 6 / H.w);
-                if (Math.abs(r.fy - w.at) < 0.0015) mxv = Math.min(mxv, r.fy + r.fh - 6 / H.w);
-              }
-            });
-            adjDrag.min = mn; adjDrag.max = mxv;
+            var bd = wallDragBounds(lay, w); adjDrag.min = bd.min; adjDrag.max = bd.max;
+            adjSel = { kind: 'wall', oi: oi };
+          } else if (kind === 'addwall' && active === 'house') {
+            var layA = layNow(), wa = null;
+            layA.walls.forEach(function (x) { if (x.addedId === tid) wa = x; });
+            if (!wa) { adjDrag = null; return; }
+            adjDrag.axis = wa.axis; adjDrag.at = wa.at;
+            var bdA = wallDragBounds(layA, wa); adjDrag.min = bdA.min; adjDrag.max = bdA.max;
+            adjSel = { kind: 'addwall', id: tid };
           } else if (kind === 'door' && active === 'house') {
-            var lay2 = houseLayout(bpFloorNow()), d = lay2.doors[i]; if (!d) { adjDrag = null; return; }
+            var lay2 = layNow(), d = null;
+            lay2.doors.forEach(function (x) { if (x.oi === oi) d = x; });
+            if (!d) { adjDrag = null; return; }
             adjDrag.door = d;
-            if (d.wall !== 'front') {
+            if (d.wall === 'v') {
               var room = null;
               lay2.rooms.forEach(function (r) { if (Math.abs(r.fx - d.fx) < 0.01 && Math.abs(r.fy - d.fy) < 0.01) room = r; });
               adjDrag.spanMin = room ? room.fy * H.w + 0.3 : 0.3;
               adjDrag.spanMax = room ? (room.fy + room.fh) * H.w - 3.3 : H.w - 3.3;
+            } else if (d.wall === 'h') {
+              adjDrag.spanMin = 0.3; adjDrag.spanMax = H.l - 3.3;
             }
+            adjSel = { kind: 'door', oi: oi };
+          } else if (kind === 'adddoor' && active === 'house') {
+            var stA = adjDataFor(adjFloor, false), ad = null;
+            if (stA) stA.addDoors.forEach(function (x) { if (x.id === tid) ad = x; });
+            if (!ad) { adjDrag = null; return; }
+            adjDrag.addDoor = ad;
+            adjSel = { kind: 'adddoor', id: tid };
           } else if (kind === 'win') {
-            adjDrag.win = (bpWins || [])[i]; if (!adjDrag.win) { adjDrag = null; return; }
+            adjDrag.win = (bpWins || [])[oi]; if (!adjDrag.win) { adjDrag = null; return; }
+            if (adjDrag.win.addedId) { adjDrag = null; adjSel = { kind: 'win', key: adjDrag.win.key, added: true }; syncAdjBar(); rerenderBp(); return; }
+            adjSel = { kind: 'win', key: adjDrag.win.key };
           } else if (kind === 'ext-l' || kind === 'ext-w' || kind === 'split') {
             adjDrag.ext = true;
-          } else { adjDrag = null; return; }
+          } else { adjDrag = null; adjDragSnap = null; return; }
           try { holder.setPointerCapture(e.pointerId); } catch (err) {}
           e.preventDefault();
+          syncAdjBar(); rerenderBp();
         });
         holder.addEventListener('pointermove', function (e) {
           var svgs = holder.querySelectorAll('svg'); if (!svgs.length || !bpMetric) return;
@@ -6305,28 +7210,43 @@
             rulerDraw();
             return;
           }
+          if (adjDraw) { adjDraw.cx = feetX; adjDraw.cy = feetY; drawPreview(); return; }
           if (!adjDrag) return;
           var st, val;
           if (adjDrag.kind === 'wall') {
-            val = adjDrag.axis === 'v' ? feetX / H.l : feetY / H.w;
+            val = adjDrag.axis === 'v' ? adjSnapVal(feetX) / H.l : adjSnapVal(feetY) / H.w;
             val = Math.max(adjDrag.min, Math.min(adjDrag.max, val));
-            st = adjDataFor(bpFloorNow(), true); if (!st) return;
+            st = adjDataFor(adjFloor, true); if (!st) return;
             st.walls['w' + adjDrag.i] = Math.round(val * 4000) / 4000;
             rerenderBp();
+          } else if (adjDrag.kind === 'addwall') {
+            val = adjDrag.axis === 'v' ? adjSnapVal(feetX) / H.l : adjSnapVal(feetY) / H.w;
+            val = Math.max(adjDrag.min, Math.min(adjDrag.max, val));
+            st = adjDataFor(adjFloor, true); if (!st) return;
+            st.addWalls.forEach(function (aw) { if (aw.id === adjDrag.id) aw.at = Math.round(val * 4000) / 4000; });
+            rerenderBp();
           } else if (adjDrag.kind === 'door') {
-            st = adjDataFor(bpFloorNow(), true); if (!st) return;
+            st = adjDataFor(adjFloor, true); if (!st) return;
             if (adjDrag.door.wall === 'front') {
-              st.doors['d' + adjDrag.i] = Math.max(1.8 / H.l, Math.min(1 - 1.8 / H.l, feetX / H.l));
+              st.doors['d' + adjDrag.i] = Math.max(1.8 / H.l, Math.min(1 - 1.8 / H.l, adjSnapVal(feetX) / H.l));
+            } else if (adjDrag.door.wall === 'h') {
+              st.doors['d' + adjDrag.i] = Math.max(0.02, Math.min(1 - 3.2 / H.l, adjSnapVal(feetX) / H.l));
             } else {
-              var hinge = Math.max(adjDrag.spanMin, Math.min(adjDrag.spanMax, feetY));
+              var hinge = Math.max(adjDrag.spanMin, Math.min(adjDrag.spanMax, adjSnapVal(feetY)));
               st.doors['d' + adjDrag.i] = Math.round((hinge - adjDrag.door.fy * H.w) * 20) / 20;
             }
             rerenderBp();
+          } else if (adjDrag.kind === 'adddoor') {
+            st = adjDataFor(adjFloor, true); if (!st) return;
+            var ad2 = adjDrag.addDoor, along = ad2.wall === 'v' ? feetY : feetX;
+            var span = ad2.wall === 'v' ? H.w : H.l;
+            ad2.posFt = Math.round(Math.max(0.2, Math.min(span - (ad2.wFt || 3) - 0.2, adjSnapVal(along - (ad2.wFt || 3) / 2))) * 20) / 20;
+            rerenderBp();
           } else if (adjDrag.kind === 'win') {
-            st = adjDataFor(bpFloorNow(), true); if (!st) return;
+            st = adjDataFor(adjFloor, true); if (!st) return;
             var wn = adjDrag.win;
-            if (wn.wall === 'back' || wn.wall === 'front') val = Math.max(2.2 / H.l, Math.min(1 - 2.2 / H.l, feetX / H.l));
-            else val = Math.max(2.2 / H.w, Math.min(1 - 2.2 / H.w, feetY / H.w));
+            if (wn.wall === 'back' || wn.wall === 'front') val = Math.max(2.2 / H.l, Math.min(1 - 2.2 / H.l, adjSnapVal(feetX - (wn.wFt || 4) / 2) / H.l));
+            else val = Math.max(2.2 / H.w, Math.min(1 - 2.2 / H.w, adjSnapVal(feetY - (wn.wFt || 4) / 2) / H.w));
             st.wins[wn.key] = Math.round(val * 4000) / 4000;
             rerenderBp();
           } else if (adjDrag.kind === 'ext-l') {
@@ -6342,12 +7262,96 @@
         });
         ['pointerup', 'pointercancel'].forEach(function (ev) {
           holder.addEventListener(ev, function () {
-            var wasExt = adjDrag && adjDrag.ext;
-            adjDrag = null; rulerDrag = null;
-            if (wasExt) { refreshAlt(); syncAltUI(); } // exterior resize reprices like the steppers
-            else if (adjOn) syncCadBar();
+            var wasDrag = adjDrag, snap0 = adjDragSnap;
+            adjDrag = null; rulerDrag = null; adjDragSnap = null;
+            if (adjDraw) { finishDraw(); return; }
+            if (!wasDrag) return;
+            if (snap0 != null && snap0 !== adjSnapshot()) adjPushUndo(snap0);
+            refreshAlt(); syncAltUI(); // exterior resize reprices; everything saves + the schedule follows
+            syncAdjBar();
           });
         });
+        /* ---------- Adjust toolbar wiring ---------- */
+        var bar = $('adjBar');
+        if (bar) {
+          bar.querySelectorAll('[data-adjtool]').forEach(function (b) { b.addEventListener('click', function () { adjSetTool(b.getAttribute('data-adjtool')); }); });
+          bar.querySelectorAll('[data-adjfloor]').forEach(function (b) { b.addEventListener('click', function () { adjFloor = parseInt(b.getAttribute('data-adjfloor'), 10); aFloor = adjFloor; adjSel = null; rerenderBp(); syncAdjBar(); }); });
+          var sb2 = $('adjSnapBtn'); if (sb2) sb2.addEventListener('click', function () { adjSnapFt = adjSnapFt === 1 ? 0.5 : adjSnapFt === 0.5 ? 0 : 1; syncAdjBar(); adjNote('Drag snap: ' + (adjSnapFt === 1 ? '1 ft' : adjSnapFt === 0.5 ? '6 in' : 'off') + '.'); });
+          var rtSel = $('adjRoomType');
+          if (rtSel) rtSel.addEventListener('change', function () {
+            var room = adjSelRoomObj(); if (!room || !adjSel) return;
+            var nt = ROOM_TYPES[rtSel.value]; if (!nt) return;
+            if (room.name === nt.name && room.kind === nt.kind) return;
+            var bv = function (k) { return k === 'bed' || k === 'suite' ? 1 : 0; };
+            var fv = function (k) { return k === 'bath' ? 1 : 0; }, hv = function (k) { return k === 'half' ? 1 : 0; };
+            var before = adjSnapshot();
+            var st = adjDataFor(adjFloor, true); if (!st) return;
+            if (!H.adj.bedDelta) H.adj.bedDelta = 0; if (!H.adj.fullDelta) H.adj.fullDelta = 0; if (!H.adj.halfDelta) H.adj.halfDelta = 0;
+            H.adj.bedDelta += bv(nt.kind) - bv(room.kind);
+            H.adj.fullDelta += fv(nt.kind) - fv(room.kind);
+            H.adj.halfDelta += hv(nt.kind) - hv(room.kind);
+            if (adjSel.ari) st.addWalls.forEach(function (aw) { if (aw.id === adjSel.ari) { aw.name = nt.name; aw.kind = nt.kind; } });
+            else st.rooms['r' + adjSel.ri] = { name: nt.name, kind: nt.kind };
+            adjPushUndo(before);
+            adjNote('Room re-designated: ' + nt.name.toLowerCase() + ' \u2014 counts now ' + effBeds() + ' bed / ' + bathsText(effBaths()) + ' bath, and the price sheets follow.');
+            finishAction();
+          });
+          var mb2 = $('adjMirrorBtn'); if (mb2) mb2.addEventListener('click', function () {
+            var before = adjSnapshot();
+            adjDataFor(1, true); if (!H.adj) return;
+            H.adj.mirror = !H.adj.mirror;
+            if (garageOnSide()) H.garageSide = H.garageSide === 'left' ? 'right' : 'left'; // the side garage flips with the plan
+            adjPushUndo(before);
+            adjNote(H.adj.mirror ? 'Plan mirrored \u2014 everything flipped left-right, garage side too.' : 'Mirror off \u2014 plan back the way it was drawn.');
+            finishAction();
+          });
+          var ub2 = $('adjUndoBtn'); if (ub2) ub2.addEventListener('click', adjUndo);
+          var rb2 = $('adjRedoBtn'); if (rb2) rb2.addEventListener('click', adjRedo);
+          var rs2 = $('adjResetBtn'); if (rs2) rs2.addEventListener('click', function () {
+            if (!adjHasEdits() && !(H.adj && H.adj.mirror)) { adjNote('Nothing to reset \u2014 the plan is already the original layout.'); return; }
+            var before = adjSnapshot();
+            H.adj = null; adjSel = null;
+            adjPushUndo(before);
+            adjNote('Plan layout reset \u2014 the original walls, doors and windows are back. Undo can still bring your edits back.');
+            finishAction();
+          });
+          function sizeStep(dir) {
+            if (!adjSel) return;
+            var before = adjSnapshot(), st = adjDataFor(adjFloor, true); if (!st) return;
+            if (adjSel.kind === 'door' || adjSel.kind === 'adddoor') {
+              var d = adjSelDoorObj(); if (!d || (d.wall === 'front' && !d.addedId)) return;
+              var nw = Math.max(2, Math.min(6, adjDoorWidth(d) + dir * 0.5));
+              if (d.addedId) st.addDoors.forEach(function (a) { if (a.id === d.addedId) a.wFt = nw; });
+              else st.doorW['d' + d.oi] = nw;
+            } else if (adjSel.kind === 'win') {
+              var wn3 = null; (bpWins || []).forEach(function (x) { if (x.key === adjSel.key) wn3 = x; });
+              if (!wn3) return;
+              var nw2 = Math.max(2, Math.min(8, (wn3.wFt || 4) + dir * 0.5));
+              if (wn3.addedId) st.addWins.forEach(function (a) { if (a.id === wn3.addedId) a.wFt = nw2; });
+              else st.winW[wn3.key] = nw2;
+            } else return;
+            adjPushUndo(before);
+            finishAction();
+          }
+          var sm2 = $('adjSizeMinus'); if (sm2) sm2.addEventListener('click', function () { sizeStep(-1); });
+          var sp2 = $('adjSizePlus'); if (sp2) sp2.addEventListener('click', function () { sizeStep(1); });
+          function nudgeStep(dir) {
+            var w = adjSelWallObj(); if (!w || !adjSel) return;
+            var lay = layNow(), bd = wallDragBounds(lay, w);
+            var dim = w.axis === 'v' ? H.l : H.w;
+            var nv = Math.max(bd.min, Math.min(bd.max, w.at + dir * 0.5 / dim));
+            if (Math.abs(nv - w.at) < 1e-9) { adjNote('That wall won\u2019t move further that way \u2014 the room next to it is at its smallest.'); return; }
+            var before = adjSnapshot(), st = adjDataFor(adjFloor, true); if (!st) return;
+            nv = Math.round(nv * 4000) / 4000;
+            if (adjSel.kind === 'addwall') st.addWalls.forEach(function (aw) { if (aw.id === adjSel.id) aw.at = nv; });
+            else st.walls['w' + adjSel.oi] = nv;
+            adjPushUndo(before);
+            adjNote('Wall nudged 6 in \u2014 ' + adjSelLabel() + '.');
+            finishAction();
+          }
+          var na2 = $('adjNudgeA'); if (na2) na2.addEventListener('click', function () { nudgeStep(-1); });
+          var nb2 = $('adjNudgeB'); if (nb2) nb2.addEventListener('click', function () { nudgeStep(1); });
+        }
       })();
       function syncSizeInputs() {
         if (active === 'house') { var a = $('hW'), b = $('hWR'), c = $('hL'), d = $('hLR'); if (a) a.value = H.w; if (b) b.value = H.w; if (c) c.value = H.l; if (d) d.value = H.l; }
@@ -6738,7 +7742,7 @@
           totals = { materials: bp.materials, built: bp.built };
         } else {
           var r = currentRes(); totals = { materials: r.materials, built: r.built };
-          if (active === 'house') size = H.w + ' \u00D7 ' + H.l + ' ft \u00B7 ' + H.stories + (H.stories === 2 ? ' stories' : ' story') + ' \u00B7 ' + H.beds + ' bd / ' + String(H.baths).replace('.5', '\u00BD') + ' ba';
+          if (active === 'house') size = H.w + ' \u00D7 ' + H.l + ' ft \u00B7 ' + H.stories + (H.stories === 2 ? ' stories' : ' story') + ' \u00B7 ' + effBeds() + ' bd / ' + bathsText(effBaths()) + ' ba';
           else if (active === 'garage') size = G.w + ' \u00D7 ' + G.l + ' ft \u00B7 ' + G.h + ' ft walls';
           else if (active === 'shed') size = S.w + ' \u00D7 ' + S.l + ' ft';
           else if (active === 'carport') size = C.w + ' \u00D7 ' + C.l + ' ft \u00B7 ' + C.h + ' ft walls';
@@ -6770,15 +7774,32 @@
           if (s.dutch) add('Dutch door', '4 ft \u00D7 7 ft', s.dutch.count, '');
           add('Window', String(s.windows.size).replace('x', ' ft \u00D7 ') + ' ft', s.windows.count, s.windows.wall === 'all' ? 'spread on all walls' : 'on the ' + s.windows.wall);
         } else if (active === 'house') {
-          var intDoors = 0;
-          [1, 2].forEach(function (fl) { if (fl === 2 && H.stories !== 2) return; houseLayout(fl).doors.forEach(function (d) { if (d.wall === 'v') intDoors++; }); });
+          var intDoors = 0, addDW = {}, resDW = {}, addWW = {}, resWW = {};
+          [1, 2].forEach(function (fl) {
+            if (fl === 2 && H.stories !== 2) return;
+            var stS = adjDataFor(fl, false);
+            houseLayout(fl).doors.forEach(function (d) {
+              if (d.wall !== 'v' && d.wall !== 'h') return;
+              if (d.addedId) { var k1 = ftIn(d.wFt || 3); addDW[k1] = (addDW[k1] || 0) + 1; }
+              else if (stS && stS.doorW && stS.doorW['d' + d.oi] != null) { var k2 = ftIn(stS.doorW['d' + d.oi]); resDW[k2] = (resDW[k2] || 0) + 1; }
+              else intDoors++;
+            });
+            if (stS) {
+              (stS.addWins || []).forEach(function (aw) { var k3 = ftIn(aw.wFt || 4); addWW[k3] = (addWW[k3] || 0) + 1; });
+              Object.keys(stS.winW || {}).forEach(function (k) { var k4 = ftIn(stS.winW[k]); resWW[k4] = (resWW[k4] || 0) + 1; });
+            }
+          });
           add('Front door', H.doorType === 'double' && !H.styleBF ? '5 ft 6 in \u00D7 6 ft 8 in (double)' : '3 ft \u00D7 6 ft 8 in', 1, 'front wall, as drawn on the plan');
           add('Entry door', '3 ft \u00D7 6 ft 8 in', Math.max(0, H.doors - 1), 'additional exterior doors in the picks');
           add('Interior door', '2 ft 6 in \u2013 3 ft, as drawn', intDoors, 'counted from the floor plan layout');
+          Object.keys(addDW).forEach(function (k) { add('Interior door \u2014 added in Adjust Plan', k + ' wide \u00D7 6 ft 8 in', addDW[k], 'placed by hand on the plan'); });
+          Object.keys(resDW).forEach(function (k) { add('Interior door \u2014 resized in Adjust Plan', k + ' wide \u00D7 6 ft 8 in', resDW[k], 'width set by hand on the plan'); });
           if (H.garage === 3) add('Overhead garage door', (Math.round((H.garageW / 3 - 1.6) * 10) / 10) + ' ft \u00D7 7 ft 6 in', 3, H.garageDoorStyle + ' style, glass-panel look on the plan');
           else if (H.garage > 0) add('Overhead garage door', (H.garageW - 3) + ' ft \u00D7 6 ft 10 in', 1, H.garageDoorStyle + ' style');
           if (garageOnSide()) add('Garage entry door (to the house)', '3 ft \u00D7 6 ft 8 in', 1, 'on the shared wall');
           add('Window', '4 ft \u00D7 3 ft 6 in typical, as drawn', H.windows, 'whole house \u2014 the plan marks show the locations');
+          Object.keys(addWW).forEach(function (k) { add('Window \u2014 added in Adjust Plan', k + ' wide \u00D7 3 ft 6 in', addWW[k], 'extra mark placed by hand on the plan'); });
+          Object.keys(resWW).forEach(function (k) { add('Window \u2014 resized in Adjust Plan', k + ' wide \u00D7 3 ft 6 in', resWW[k], 'width set by hand on the plan'); });
         } else if (active === 'garage') {
           add('Overhead door', String(G.doorSize).replace('x', ' ft \u00D7 ') + ' ft', G.doors, 'front');
           add('Walk-in door', '3 ft \u00D7 6 ft 8 in', G.walk, '');
@@ -7088,7 +8109,11 @@
         aCam = new THREE.PerspectiveCamera(45, 1, 0.5, 1200);
         aCam.position.set(46, 26, 50);
         aScene.add(new THREE.HemisphereLight(0xd6ecff, 0x66784f, 1.0));
-        var sun = new THREE.DirectionalLight(0xfff1da, 2.2); sun.position.set(60, 85, 40); sun.castShadow = true; aScene.add(sun);
+        var sun = new THREE.DirectionalLight(0xfff1da, 2.2); sun.position.set(60, 85, 40); sun.castShadow = true;
+        sun.shadow.mapSize.set(1024, 1024); // one 1024 shadow map for the whole yard — cheap on phones, and the camera bounds below are what make the building's shadow actually show
+        sun.shadow.camera.left = -120; sun.shadow.camera.right = 120; sun.shadow.camera.top = 120; sun.shadow.camera.bottom = -120; sun.shadow.camera.far = 320;
+        sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.5;
+        aScene.add(sun);
         var ground = new THREE.Mesh(new THREE.CircleGeometry(420, 40), aMat('#6f9a4e', 1)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; aScene.add(ground);
         aGroundMesh = ground;
         aCtl = new THREE.OrbitControls(aCam, aRen.domElement);
@@ -7389,7 +8414,7 @@
         aGroup = new THREE.Group(); aScene.add(aGroup);
         var trim = aMat(active === 'house' ? (H.trimColor || '#eef0ee') : '#eef0ee', 0.5), dark = aMat('#2b2f33', 0.6), glass = aMat('#87a9bc', 0.2), conc = aMat('#c6c6c3', 0.95);
         if (active === 'house') {
-          if (altViewMode === 'inside' || altViewMode === 'cutaway') { buildHouseInterior(altViewMode); return; }
+          if (altViewMode === 'inside' || altViewMode === 'cutaway') { buildHouseInterior(altViewMode); mdlAfterBuild(); return; }
           var d = houseDerived(), wallH = 9 * H.stories, rise = (H.w / 2) * (H.pitch / 12) * (H.roofStyle === 'gambrel' ? 1.3 : 1);
           var body = aMat(H.color, H.siding === 'brick' ? 0.95 : 0.6);
           var sidMat = houseSidingMat(); // defined siding texture (lap / board-and-batten / brick) in the picked color
@@ -7397,7 +8422,7 @@
           aBox(aGroup, H.w + 2, 0.5, H.l + 2, conc, 0, 0.25, 0);
           if (H.found === 'basement') aBox(aGroup, H.w + 0.4, 2.2, H.l + 0.4, conc, 0, 1.1, 0);
           var y0 = H.found === 'basement' ? 2.2 : 0.5;
-          if (H.strategy === 'blackfarm') { buildBlackfarm3D(sidMat, roofM, trim, dark, glass, conc, y0); return; }
+          if (H.strategy === 'blackfarm') { buildBlackfarm3D(sidMat, roofM, trim, dark, glass, conc, y0); mdlAfterBuild(); return; }
           var isL = H.strategy === 'lshape' && H.stories === 1;
           if (isL) {
             // true L footprint: front strip the full length + a back leg at one end, covered patio in the notch
@@ -7690,8 +8715,461 @@
           if (aXray) aXrayMats([bb, br]);
           aCam.position.set(B.l * 0.8 + 16, 24, B.l * 0.8 + 16); aCtl.target.set(0, 7, 0);
         }
+        mdlAfterBuild();
       }
 
+      /* ================================================================
+         3D MODEL TAB — the old Exterior 3D view as a modeling workspace.
+         Tap-to-select parts (invisible proxy boxes derived from the same
+         state the builders draw from), an edit strip whose controls write
+         to the SAME picks as the cards (one source of truth), + Add
+         shortcuts, fly-to camera, an exploded view, and a linked
+         mini-blueprint: the plan under the model highlights what the 3D
+         selects and vice versa. Nothing here has its own state.
+         ================================================================ */
+      var mdlSel = null, mdlRoomSel = null, mdlParts = [], mdlProxies = null, mdlHl = null;
+      var mdlExplode = 0, mdlBase = null, mdlClassifiedFor = null, mdlPlanLink = true, mdlMiniMetric = null, mdlTween = null;
+      function mdlNameOf(palette, hex) { for (var i = 0; i < palette.length; i++) if (palette[i].hex === hex) return palette[i].name; return hex; }
+      function mdlChanged() { refreshAlt(); syncAltUI(); }
+      function mdlPart(id) { for (var i = 0; i < mdlParts.length; i++) if (mdlParts[i].id === id) return mdlParts[i]; return null; }
+      function mdlSw(key, label, palette, get, set) { return { type: 'sw', key: key, label: label, palette: palette, get: get, set: set }; }
+      function mdlSelC(key, label, options, get, set) { return { type: 'sel', key: key, label: label, options: options, get: get, set: set }; }
+      function mdlStep(key, label, min, max, step, unit, get, set) { return { type: 'step', key: key, label: label, min: min, max: max, step: step, unit: unit, get: get, set: set }; }
+      function mdlBuildParts() {
+        var parts = [];
+        function P(id, name, c, s, plan, dir, edits) { parts.push({ id: id, name: name, c: c, s: s, plan: plan || null, dir: dir || [0, 0, 0], edits: edits || [] }); }
+        if (active === 'house' && H.strategy === 'blackfarm' && H.stories === 1) {
+          var sidE = [mdlSw('siding', 'Siding color', HOUSE_COLORS, function () { return H.color; }, function (hex) { H.color = hex; H.colorName = mdlNameOf(HOUSE_COLORS, hex); })];
+          P('bfmain', 'Main house', [56, 9, -4], [H.w + 6, 19, H.l + 14], { x: 112, y: 16, w: H.l, h: H.w }, [0, 0, 0], sidE);
+          P('bfgarage', 'Garage (angled, 3-car)', [-6, 6, 30], [56, 14, 30], { x: 51, y: 30, w: 50, h: 24 }, [0, 0, 1], [mdlSelC('gds', 'Garage door style', [['standard', 'Standard panels'], ['carriage', 'Carriage style'], ['glass', 'Glass panels']], function () { return H.garageDoorStyle; }, function (v) { H.garageDoorStyle = v; })]);
+          P('bfguest', 'Guest house', [-64, 8, -2], [H.guestW + 6, 17, H.guestL + 6], { x: 28 - H.guestL / 2, y: 38 - H.guestW / 2, w: H.guestL, h: H.guestW }, [-1, 0, 0], sidE);
+          return parts;
+        }
+        if (active === 'house') {
+          var y0 = H.found === 'basement' ? 2.2 : 0.5, wallH = 9 * H.stories, rise = (H.w / 2) * (H.pitch / 12) * (H.roofStyle === 'gambrel' ? 1.3 : 1);
+          var fdFx = 0.27; try { houseLayout(1).doors.forEach(function (d) { if (d.wall === 'front') fdFx = d.fx; }); } catch (e) {}
+          P('walls', 'Walls & siding', [0, y0 + wallH / 2, 0], [H.w, wallH, H.l], { x: 0, y: 0, w: H.l, h: H.w }, [0, 0, 0], [
+            mdlSw('siding', 'Siding color', HOUSE_COLORS, function () { return H.color; }, function (hex) { H.color = hex; H.colorName = mdlNameOf(HOUSE_COLORS, hex); }),
+            mdlSw('trim', 'Trim color', HOUSE_COLORS, function () { return H.trimColor; }, function (hex) { H.trimColor = hex; H.trimColorName = mdlNameOf(HOUSE_COLORS, hex); }),
+            mdlSelC('sidmat', 'Siding material', [['vinyl', 'Vinyl siding'], ['fiber', 'Fiber cement boards'], ['wood', 'Wood siding'], ['brick', 'Brick veneer'], ['steel', 'Steel panels']], function () { return H.siding; }, function (v) { H.siding = v; })
+          ]);
+          P('roof', 'Roof', [0, y0 + wallH + rise / 2 + 0.4, 0], [H.w + 3, rise + 2.5, H.l + 3], { x: 0, y: 0, w: H.l, h: H.w }, [0, 1, 0], [
+            mdlSelC('roofmat', 'Roof material', [['shingle', 'Shingles'], ['metal', 'Metal panels'], ['standing', 'Standing seam metal']], function () { return H.roofMat; }, function (v) { H.roofMat = v; }),
+            mdlSelC('roofstyle', 'Roof style', [['gable', 'Gable'], ['gambrel', 'Gambrel'], ['hip', 'Hip']], function () { return H.roofStyle; }, function (v) { H.roofStyle = v; })
+          ]);
+          P('windows', 'Front windows', [0, y0 + 4.6, H.l / 2 + 0.4], [Math.max(6, H.w - 6), 3.8, 1.6], { x: 1, y: H.w - 1, w: H.l - 2, h: 1 }, [0, 0, 1], [
+            mdlStep('winct', 'Windows', 4, 24, 1, '', function () { return H.windows; }, function (v) { H.windows = v; }),
+            mdlSelC('shut', 'Shutters', [['off', 'No shutters'], ['on', 'Shutters on']], function () { return H.shutters ? 'on' : 'off'; }, function (v) { H.shutters = v === 'on'; })
+          ]);
+          P('frontdoor', 'Front door', [0, y0 + 3.7, H.l / 2 + 0.4], [6.8, 7.8, 1.8], { x: fdFx * H.l - 2, y: H.w - 1, w: 4, h: 1 }, [0, 0, 1], [
+            mdlSw('doorcolor', 'Door color', HOUSE_COLORS, function () { return H.doorColor; }, function (hex) { H.doorColor = hex; }),
+            mdlSelC('doctype', 'Door type', [['single', 'Single door'], ['double', 'Double door']], function () { return H.doorType; }, function (v) { H.doorType = v; })
+          ]);
+          if (H.garage > 0) {
+            var gw = H.garageW, gd = H.garageD, gx, gz, gplan, gdir;
+            if (garageOnSide()) {
+              var gs = garageSideSign(), obs = 0, isL2 = H.strategy === 'lshape' && H.stories === 1;
+              if (gs < 0 && H.wing) obs = H.wingL;
+              if (gs > 0 && !isL2 && H.porch !== 'none' && H.porchStyle === 'wrap') obs = Math.round(H.l * 0.6);
+              if (isL2 && gs < 0) obs = H.l * 0.27;
+              gx = gs * (H.w / 2 + gw / 2); gz = H.l / 2 - obs - gd / 2;
+              gplan = { x: gs < 0 ? -gw : H.l, y: H.w - gd, w: gw, h: gd }; gdir = [gs, 0, 0];
+            } else { gx = 0; gz = -H.l / 2 - gd / 2 - 1; gplan = { x: (H.l - gw) / 2, y: -gd - 1, w: gw, h: gd }; gdir = [0, 0, -1]; }
+            P('garage', 'Attached garage', [gx, 4.4, gz], [gw, 8.8, gd], gplan, gdir, [
+              mdlStep('garw', 'Garage width', 10, 50, 2, 'ft', function () { return H.garageW; }, function (v) { H.garageW = v; }),
+              mdlStep('gard', 'Garage depth', 10, 50, 2, 'ft', function () { return H.garageD; }, function (v) { H.garageD = v; }),
+              mdlSelC('gds', 'Garage door style', [['standard', 'Standard panels'], ['carriage', 'Carriage style'], ['glass', 'Glass panels']], function () { return H.garageDoorStyle; }, function (v) { H.garageDoorStyle = v; })
+            ]);
+          }
+          if (H.porch !== 'none') {
+            var pw2 = H.porchStyle === 'full' ? H.w : porchWEff(), pd = porchDEff();
+            P('porch', 'Porch', [0, y0 + 4.2, H.l / 2 + pd / 2], [pw2, 8.8, pd + 0.6], { x: (H.l - pw2) / 2, y: H.w, w: pw2, h: pd }, [0, 0, 1], [
+              mdlSelC('porchstyle', 'Porch style', [['covered', 'Covered front porch'], ['full', 'Full-width porch'], ['wrap', 'Wraparound porch'], ['screened', 'Screened porch']], function () { return H.porchStyle; }, function (v) { H.porchStyle = v; }),
+              mdlStep('porchd', 'Porch depth', 0, 14, 1, 'ft', function () { return H.porchD; }, function (v) { H.porchD = v; }),
+              mdlStep('porchw', 'Porch width', 0, 60, 2, 'ft', function () { return H.porchW; }, function (v) { H.porchW = v; })
+            ]);
+          }
+          if (H.deck !== 'none') P('deck', 'Back deck', [0, y0 + 1.2, -H.l / 2 - 5], [deckW(), 2.6, 10.5], { x: (H.l - deckW()) / 2, y: -10, w: deckW(), h: 10 }, [0, 0, -1], [
+            mdlSelC('deckmat', 'Deck material', [['wood', 'Wood deck'], ['composite', 'Composite deck']], function () { return H.deck; }, function (v) { H.deck = v; })
+          ]);
+          if (H.wing) P('wing', 'Rear wing', [-H.w / 2 - H.wingW / 2, y0 + 4.5, H.l / 2 - H.wingL / 2], [H.wingW, 9.5, H.wingL], { x: (H.adj && H.adj.mirror) ? 0 : H.l - H.wingL, y: -H.wingW, w: H.wingL, h: H.wingW }, [-1, 0, 0], [
+            mdlStep('wingl', 'Wing length', 12, 40, 2, 'ft', function () { return H.wingL; }, function (v) { H.wingL = v; }),
+            mdlStep('wingw', 'Wing depth', 8, 24, 2, 'ft', function () { return H.wingW; }, function (v) { H.wingW = v; })
+          ]);
+          if (H.chimney !== 'none' || H.styleBF) P('chimney', 'Chimney', [H.w * 0.22, y0 + wallH * 0.6, -H.l * 0.14], [3.6, wallH + 4, 3.6], null, [0, 1, 0], H.styleBF ? [] : [
+            mdlSelC('chim', 'Chimney', [['brick', 'Brick chimney'], ['stone', 'Stone chimney'], ['none', 'No chimney']], function () { return H.chimney; }, function (v) { H.chimney = v; })
+          ]);
+          if (dormersEff() > 0) P('dormers', 'Dormers', [H.w * 0.30, y0 + wallH + rise * 0.42, 0], [4.6, 4.4, Math.max(5, H.l * 0.6)], null, [1, 0, 0], [
+            mdlStep('dormct', 'Dormers', 0, 4, 1, '', function () { return H.dormers; }, function (v) { H.dormers = v; })
+          ]);
+          return parts;
+        }
+        if (active === 'garage') {
+          var grise = (G.w / 2) * 0.33 * (G.roof === 'gambrel' ? 1.3 : 1);
+          P('walls', 'Garage walls', [0, 0.5 + G.h / 2, 0], [G.w, G.h, G.l], { x: 0, y: 0, w: G.l, h: G.w }, [0, 0, 0], [
+            mdlSelC('gcol', 'Siding color', [['#8e2f26', 'Barn Red'], ['#33373b', 'Charcoal'], ['#eef0ee', 'Bright White'], ['#2e4a38', 'Forest Green'], ['#c2a878', 'Tan'], ['#54687c', 'Slate Blue']], function () { return G.color; }, function (v) { G.color = v; })
+          ]);
+          P('roof', 'Roof', [0, 0.5 + G.h + grise / 2, 0], [G.w + 2, grise + 2, G.l + 2], { x: 0, y: 0, w: G.l, h: G.w }, [0, 1, 0], [
+            mdlSelC('groof', 'Roof style', [['gable', 'Gable'], ['gambrel', 'Gambrel']], function () { return G.roof; }, function (v) { G.roof = v; })
+          ]);
+          P('doors', 'Overhead doors', [0, 0.5 + 3.3, G.l / 2 + 0.4], [Math.max(6, G.w - 4), 7.2, 1.6], { x: 1, y: G.w - 1, w: G.l - 2, h: 1 }, [0, 0, 1], [
+            mdlStep('gdoors', 'Doors', 1, 3, 1, '', function () { return G.doors; }, function (v) { G.doors = v; }),
+            mdlSelC('gdsize', 'Door size', [['9x7', '9 \u00D7 7 ft (single)'], ['16x7', '16 \u00D7 7 ft (double)'], ['10x8', '10 \u00D7 8 ft'], ['12x10', '12 \u00D7 10 ft']], function () { return G.doorSize; }, function (v) { G.doorSize = v; })
+          ]);
+          if (G.bump === 'on') P('bump', 'Bump-out', [G.w / 2 + G.bumpW / 2 - 0.2, 0.5 + 3.5, 0], [G.bumpW, 7.4, G.bumpL], null, [1, 0, 0], [
+            mdlStep('bumpw', 'Bump-out width', 8, 20, 2, 'ft', function () { return G.bumpW; }, function (v) { G.bumpW = v; }),
+            mdlStep('bumpl', 'Bump-out length', 8, 30, 2, 'ft', function () { return G.bumpL; }, function (v) { G.bumpL = v; })
+          ]);
+          return parts;
+        }
+        if (active === 'shed') {
+          P('walls', 'Shed walls', [0, 0.3 + 3.5, 0], [S.w, 7, S.l], { x: 0, y: 0, w: S.l, h: S.w }, [0, 0, 0], [
+            mdlSelC('scol', 'Siding color', [['#8e2f26', 'Barn Red'], ['#5b4232', 'Brown'], ['#eef0ee', 'Bright White'], ['#2e4a38', 'Forest Green'], ['#c2a878', 'Tan'], ['#33373b', 'Charcoal']], function () { return S.color; }, function (v) { S.color = v; })
+          ]);
+          P('roof', 'Roof', [0, 7.3 + 1.3, 0], [S.w + 2, 3, S.l + 2], { x: 0, y: 0, w: S.l, h: S.w }, [0, 1, 0], [
+            mdlSelC('sroof', 'Roof', [['shingle', 'Shingles'], ['metal', 'Metal panels']], function () { return S.roof; }, function (v) { S.roof = v; })
+          ]);
+          P('door', 'Shed door', [0, 0.3 + 2.9, S.l / 2 + 0.4], [5.6, 6, 1.4], { x: S.l / 2 - 2, y: S.w - 1, w: 4, h: 1 }, [0, 0, 1], [
+            mdlSelC('sdoor', 'Door style', [['single', 'Single door'], ['double', 'Double doors'], ['ramp', 'Double doors + ramp']], function () { return S.door; }, function (v) { S.door = v; })
+          ]);
+          if (S.lean === 'on') P('lean', 'Lean-to', [S.w / 2 + S.leanW / 2 - 0.15, 0.3 + 2.9, 0], [S.leanW, 6.2, S.leanL], null, [1, 0, 0], [
+            mdlStep('leanw', 'Lean-to width', 4, 10, 1, 'ft', function () { return S.leanW; }, function (v) { S.leanW = v; }),
+            mdlStep('leanl', 'Lean-to length', 4, 16, 2, 'ft', function () { return S.leanL; }, function (v) { S.leanL = v; })
+          ]);
+          return parts;
+        }
+        if (active === 'carport') {
+          P('roof', 'Roof & posts', [0, C.h + 0.4, 0], [C.w + 2.4, C.h + 1, C.l + 1.6], { x: 0, y: 0, w: C.l, h: C.w }, [0, 1, 0], [
+            mdlSelC('ccol', 'Roof color', [['#33373b', 'Charcoal'], ['#8e2f26', 'Barn Red'], ['#c9ced2', 'Galvalume (silver)'], ['#2e4a38', 'Forest Green'], ['#eef0ee', 'Bright White']], function () { return C.color; }, function (v) { C.color = v; }),
+            mdlSelC('cmat', 'Roof material', [['metal', 'Metal panels'], ['standing', 'Standing seam']], function () { return C.roofMat; }, function (v) { C.roofMat = v; })
+          ]);
+          if (C.store === 'on') P('store', 'Storage room', [0, C.h * 0.41 + 0.15, -C.l / 2 + C.storeL / 2 + 0.3], [Math.min(C.storeW, C.w - 1), C.h * 0.82, C.storeL], null, [0, 0, -1], [
+            mdlStep('storew', 'Room width', 6, 14, 2, 'ft', function () { return C.storeW; }, function (v) { C.storeW = v; }),
+            mdlStep('storel', 'Room length', 6, 16, 2, 'ft', function () { return C.storeL; }, function (v) { C.storeL = v; })
+          ]);
+          return parts;
+        }
+        if (active === 'barndo') {
+          P('walls', 'Barn shell', [0, 0.5 + 6.5, 0], [B.w, 13, B.l], { x: 0, y: 0, w: B.l, h: B.w }, [0, 0, 0], [
+            mdlSw('bcol', 'Siding color', HOUSE_COLORS, function () { return B.color; }, function (hex) { B.color = hex; })
+          ]);
+          P('roof', 'Roof', [0, 13.5 + (B.w / 2) * 0.33 / 2, 0], [B.w + 2, (B.w / 2) * 0.33 + 2, B.l + 2], { x: 0, y: 0, w: B.l, h: B.w }, [0, 1, 0], []);
+          P('living', 'Living end', [0, 0.5 + 6.5, B.l / 2 - B.liveLen / 2], [B.w, 13, B.liveLen], { x: 0, y: 0, w: B.liveLen, h: B.w }, [0, 0, 1], [
+            mdlStep('livel', 'Living length', 8, B.l - 8, 1, 'ft', function () { return B.liveLen; }, function (v) { B.liveLen = v; })
+          ]);
+          P('shopdoors', 'Shop overhead doors', [0, 0.5 + 5.25, -B.l / 2 - 0.4], [Math.max(8, B.doors * 14), 11, 1.6], null, [0, 0, -1], [
+            mdlStep('bdoors', 'Shop doors', 1, 3, 1, '', function () { return B.doors; }, function (v) { B.doors = v; })
+          ]);
+          if (B.porch !== 'none') P('bporch', 'Porch', [0, 4.4, B.l / 2 + 3.5], [B.w * 0.7 + 1, 8.8, 8], null, [0, 0, 1], [
+            mdlSelC('bporchsel', 'Porch', [['front', 'Front porch at living end'], ['wrap', 'Wrap-around porch'], ['none', 'None']], function () { return B.porch; }, function (v) { B.porch = v; })
+          ]);
+          return parts;
+        }
+        return parts;
+      }
+      function mdlAddItems() {
+        if (active === 'house') {
+          if (H.strategy === 'blackfarm') return [];
+          return [
+            { label: 'Porch', part: 'porch', on: function () { return H.porch !== 'none'; }, toggle: function () { H.porch = H.porch === 'none' ? 'front' : 'none'; } },
+            { label: 'Back deck', part: 'deck', on: function () { return H.deck !== 'none'; }, toggle: function () { H.deck = H.deck === 'none' ? 'wood' : 'none'; } },
+            { label: 'Dormers', part: 'dormers', on: function () { return H.dormers > 0; }, toggle: function () { H.dormers = H.dormers > 0 ? 0 : 2; } },
+            { label: 'Chimney', part: 'chimney', on: function () { return H.chimney !== 'none'; }, toggle: function () { H.chimney = H.chimney === 'none' ? 'brick' : 'none'; } },
+            { label: 'Garage', part: 'garage', on: function () { return H.garage > 0; }, toggle: function () { H.garage = H.garage > 0 ? 0 : 2; } },
+            { label: 'Rear wing', part: 'wing', on: function () { return !!H.wing; }, toggle: function () { H.wing = !H.wing; } },
+            { label: 'Shutters', part: 'windows', on: function () { return !!H.shutters; }, toggle: function () { H.shutters = !H.shutters; } },
+            { label: 'Yard details', part: 'walls', on: function () { return !!H.yard; }, toggle: function () { H.yard = !H.yard; } }
+          ];
+        }
+        if (active === 'garage') return [{ label: 'Bump-out', part: 'bump', on: function () { return G.bump === 'on'; }, toggle: function () { G.bump = G.bump === 'on' ? 'off' : 'on'; } }];
+        if (active === 'shed') return [
+          { label: 'Lean-to', part: 'lean', on: function () { return S.lean === 'on'; }, toggle: function () { S.lean = S.lean === 'on' ? 'off' : 'on'; } },
+          { label: 'Ramp', part: 'door', on: function () { return S.ramp === 'yes'; }, toggle: function () { S.ramp = S.ramp === 'yes' ? 'no' : 'yes'; } }
+        ];
+        if (active === 'carport') return [
+          { label: 'Storage room', part: 'store', on: function () { return C.store === 'on'; }, toggle: function () { C.store = C.store === 'on' ? 'off' : 'on'; } },
+          { label: 'Side panels', part: 'roof', on: function () { return C.sides > 0; }, toggle: function () { C.sides = C.sides > 0 ? 0 : 2; } }
+        ];
+        if (active === 'barndo') return [
+          { label: 'Porch', part: 'bporch', on: function () { return B.porch !== 'none'; }, toggle: function () { B.porch = B.porch === 'none' ? 'front' : 'none'; } },
+          { label: 'Car lift pad', part: 'walls', on: function () { return !!B.lift; }, toggle: function () { B.lift = !B.lift; } }
+        ];
+        return [];
+      }
+      function mdlAfterBuild() {
+        if (!aOK || !aScene) return;
+        if (mdlProxies) { aScene.remove(mdlProxies); mdlProxies = null; }
+        if (mdlHl) { aScene.remove(mdlHl); mdlHl = null; }
+        mdlBase = null; mdlClassifiedFor = null;
+        if (altViewMode !== '3d' || active === 'barn') return;
+        mdlParts = mdlBuildParts();
+        mdlProxies = new THREE.Group();
+        var mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
+        mdlParts.forEach(function (p) {
+          var m = new THREE.Mesh(new THREE.BoxGeometry(p.s[0], p.s[1], p.s[2]), mat);
+          m.position.set(p.c[0], p.c[1], p.c[2]);
+          m.userData.partId = p.id;
+          mdlProxies.add(m);
+        });
+        aScene.add(mdlProxies);
+        if (mdlSel && !mdlPart(mdlSel)) mdlSel = null;
+        mdlShowHighlight();
+        mdlRenderBar();
+        mdlRenderMini();
+        var ex = $('mdlExplode'); if (ex && mdlExplode > 0) mdlApplyExplode();
+      }
+      function mdlShowHighlight() {
+        if (mdlHl) { aScene.remove(mdlHl); mdlHl = null; }
+        var p = mdlSel ? mdlPart(mdlSel) : null;
+        var box = null;
+        if (p) box = { c: [p.c[0] + p.dir[0] * mdlExplode * 9, p.c[1] + p.dir[1] * mdlExplode * 9, p.c[2] + p.dir[2] * mdlExplode * 9], s: p.s };
+        else if (mdlRoomSel && active === 'house') { // a room picked on the mini-plan: mark its footprint volume inside the house
+          var r = mdlRoomSel;
+          box = { c: [(r.fy + r.fh / 2 - 0.5) * H.w, 4.5, (r.fx + r.fw / 2 - 0.5) * H.l], s: [r.fh * H.w, 9, r.fw * H.l] };
+        }
+        if (!box || altViewMode !== '3d') return;
+        mdlHl = new THREE.Group();
+        var fill = new THREE.Mesh(new THREE.BoxGeometry(box.s[0], box.s[1], box.s[2]), new THREE.MeshBasicMaterial({ color: 0xffb03a, transparent: true, opacity: 0.16, depthWrite: false }));
+        var edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(box.s[0], box.s[1], box.s[2])), new THREE.LineBasicMaterial({ color: 0xffb03a }));
+        mdlHl.add(fill); mdlHl.add(edge);
+        mdlHl.position.set(box.c[0], box.c[1], box.c[2]);
+        aScene.add(mdlHl);
+      }
+      function mdlSelectPart(id, fly) {
+        mdlSel = id; mdlRoomSel = null;
+        mdlShowHighlight();
+        mdlRenderBar();
+        mdlDrawMiniHL();
+        if (fly) mdlFly('close');
+      }
+      function mdlRenderBar() {
+        var bar = $('modelBar'); if (!bar) return;
+        var nameEl = $('mdlPartName'), ed = $('mdlEdits'), addRow = $('mdlAddRow');
+        var p = mdlSel ? mdlPart(mdlSel) : null;
+        if (nameEl) nameEl.textContent = mdlRoomSel ? mdlRoomSel.name + ' \u2014 picked on the plan below; its spot is marked in the model.' : p ? p.name : 'Tap a part of the model \u2014 a wall, the roof, a door, the garage \u2014 to select it.';
+        if (ed) {
+          ed.innerHTML = '';
+          if (p) p.edits.forEach(function (e) {
+            var g = document.createElement('span'); g.className = 'mdl-grp';
+            if (e.type === 'sw') {
+              g.innerHTML = '<span class="glab">' + esc(e.label) + '</span>' + e.palette.map(function (c) { return '<button type="button" class="mdl-sw' + (e.get() === c.hex ? ' on' : '') + '" data-mdlsw="' + e.key + '" data-hex="' + c.hex + '" title="' + esc(c.name) + '" aria-label="' + esc(e.label + ': ' + c.name) + '" style="background:' + c.hex + '"></button>'; }).join('');
+            } else if (e.type === 'sel') {
+              g.innerHTML = '<span class="glab">' + esc(e.label) + '</span><select data-mdlsel="' + e.key + '">' + e.options.map(function (o) { return '<option value="' + o[0] + '"' + (String(e.get()) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+            } else if (e.type === 'step') {
+              g.innerHTML = '<span class="glab">' + esc(e.label) + '</span><span class="mdl-stepper"><button type="button" class="vbtn" data-mdlstep="' + e.key + '" data-dir="-1" aria-label="Less">\u2212</button><span class="val">' + e.get() + (e.unit ? ' ' + e.unit : '') + '</span><button type="button" class="vbtn" data-mdlstep="' + e.key + '" data-dir="1" aria-label="More">+</button></span>';
+            }
+            ed.appendChild(g);
+          });
+        }
+        if (addRow) {
+          addRow.innerHTML = '';
+          mdlAddItems().forEach(function (it) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'vbtn' + (it.on() ? ' on' : '');
+            b.textContent = (it.on() ? '\u2713 ' : '+ ') + it.label;
+            b.addEventListener('click', function () {
+              var wasOn = it.on();
+              it.toggle();
+              mdlChanged();
+              if (!wasOn && it.part) { mdlSelectPart(it.part, false); mdlFly('close'); }
+            });
+            addRow.appendChild(b);
+          });
+          if (!addRow.children.length) addRow.innerHTML = '<span class="prow-note">This plan\u2019s pieces come with it \u2014 colors and sizes are on the parts above.</span>';
+        }
+      }
+      function mdlEditFor(key) {
+        var p = mdlSel ? mdlPart(mdlSel) : null, found = null;
+        if (p) p.edits.forEach(function (e) { if (e.key === key) found = e; });
+        return found;
+      }
+      (function wireModelBar() {
+        var bar = $('modelBar'); if (!bar) return;
+        bar.addEventListener('click', function (e) {
+          var sw = e.target.closest('[data-mdlsw]');
+          if (sw) { var ed1 = mdlEditFor(sw.getAttribute('data-mdlsw')); if (ed1) { ed1.set(sw.getAttribute('data-hex')); mdlChanged(); } return; }
+          var st = e.target.closest('[data-mdlstep]');
+          if (st) {
+            var ed2 = mdlEditFor(st.getAttribute('data-mdlstep'));
+            if (ed2) { var nv = Math.max(ed2.min, Math.min(ed2.max, ed2.get() + parseInt(st.getAttribute('data-dir'), 10) * ed2.step)); if (nv !== ed2.get()) { ed2.set(nv); mdlChanged(); } }
+            return;
+          }
+          var fl = e.target.closest('[data-mdlfly]');
+          if (fl) { mdlFly(fl.getAttribute('data-mdlfly')); }
+        });
+        bar.addEventListener('change', function (e) {
+          var sl = e.target.closest('[data-mdlsel]');
+          if (sl) { var ed3 = mdlEditFor(sl.getAttribute('data-mdlsel')); if (ed3) { ed3.set(sl.value); mdlChanged(); } }
+        });
+        var ex = $('mdlExplode');
+        if (ex) ex.addEventListener('input', function () {
+          mdlExplode = parseInt(ex.value, 10) / 100;
+          var v = $('mdlExplodeVal'); if (v) v.textContent = ex.value + '%';
+          mdlApplyExplode();
+          mdlShowHighlight();
+        });
+        var pt = $('mdlPlanToggle');
+        if (pt) pt.addEventListener('click', function () {
+          mdlPlanLink = !mdlPlanLink;
+          pt.classList.toggle('on', mdlPlanLink);
+          pt.textContent = 'Plan link: ' + (mdlPlanLink ? 'On' : 'Off');
+          mdlRenderMini();
+        });
+      })();
+      /* ---------- tap-to-select on the 3D canvas ---------- */
+      (function wireModelTap() {
+        var downAt = null;
+        document.addEventListener('pointerdown', function (e) {
+          if (!aRen || altViewMode !== '3d' || active === 'barn') return;
+          if (e.target !== aRen.domElement) return;
+          downAt = { x: e.clientX, y: e.clientY, t: Date.now() };
+        });
+        document.addEventListener('pointerup', function (e) {
+          if (!downAt || !aRen || altViewMode !== '3d') { downAt = null; return; }
+          var moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y), dt = Date.now() - downAt.t;
+          downAt = null;
+          if (moved > 7 || dt > 600 || e.target !== aRen.domElement || !mdlProxies) return;
+          var rect = aRen.domElement.getBoundingClientRect();
+          var ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+          var rc = new THREE.Raycaster();
+          rc.setFromCamera(ndc, aCam);
+          var hits = rc.intersectObjects(mdlProxies.children, false);
+          // nearest part wins, but a hit on the big walls box shouldn't swallow taps that also cross a smaller piece in front of it
+          var best = null;
+          hits.forEach(function (h) {
+            var p = mdlPart(h.object.userData.partId); if (!p) return;
+            var vol = p.s[0] * p.s[1] * p.s[2];
+            var score = h.distance + vol * 0.002;
+            if (!best || score < best.score) best = { id: p.id, score: score };
+          });
+          if (best) mdlSelectPart(best.id, false);
+          else { mdlSel = null; mdlRoomSel = null; mdlShowHighlight(); mdlRenderBar(); mdlDrawMiniHL(); }
+        });
+      })();
+      /* ---------- fly-to camera ---------- */
+      function mdlFly(view) {
+        if (!aOK || !aCam) return;
+        var p = mdlSel ? mdlPart(mdlSel) : null;
+        var c = p ? p.c : [0, 6, 0];
+        var maxDim = p ? Math.max(p.s[0], p.s[1], p.s[2]) : Math.max(H.l || 40, H.w || 30);
+        var dist = Math.max(20, maxDim * 1.7 + 16);
+        var tgt = new THREE.Vector3(c[0], Math.max(3, c[1] * 0.75), c[2]);
+        var pos;
+        if (view === 'front') pos = new THREE.Vector3(c[0], c[1] + 5, c[2] + dist);
+        else if (view === 'corner') pos = new THREE.Vector3(c[0] + dist * 0.72, c[1] + dist * 0.45, c[2] + dist * 0.72);
+        else if (view === 'top') pos = new THREE.Vector3(c[0] + 0.01, dist * 1.45, c[2] + 0.01);
+        else { // close-up: keep the current viewing direction, just move in on the part
+          var dir = aCam.position.clone().sub(aCtl.target); dir.y = Math.max(dir.y, dist * 0.25); dir.normalize();
+          pos = new THREE.Vector3(c[0] + dir.x * dist * 0.62, c[1] + dir.y * dist * 0.62 + 3, c[2] + dir.z * dist * 0.62);
+        }
+        mdlTween = { p0: aCam.position.clone(), p1: pos, t0: aCtl.target.clone(), t1: tgt, start: null, dur: 650 };
+        requestAnimationFrame(mdlTweenStep);
+      }
+      function mdlTweenStep(ts) {
+        if (!mdlTween) return;
+        if (!mdlTween.start) mdlTween.start = ts;
+        var k = Math.min(1, (ts - mdlTween.start) / mdlTween.dur), e2 = 1 - Math.pow(1 - k, 3);
+        aCam.position.lerpVectors(mdlTween.p0, mdlTween.p1, e2);
+        aCtl.target.lerpVectors(mdlTween.t0, mdlTween.t1, e2);
+        if (k < 1) requestAnimationFrame(mdlTweenStep); else mdlTween = null;
+      }
+      /* ---------- exploded view ---------- */
+      function mdlClassify() {
+        mdlBase = [];
+        if (!aGroup) return;
+        var boxes = mdlParts.map(function (p) {
+          return { id: p.id, dir: p.dir, vol: p.s[0] * p.s[1] * p.s[2], min: [p.c[0] - p.s[0] / 2 - 1.5, p.c[1] - p.s[1] / 2 - 1.5, p.c[2] - p.s[2] / 2 - 1.5], max: [p.c[0] + p.s[0] / 2 + 1.5, p.c[1] + p.s[1] / 2 + 1.5, p.c[2] + p.s[2] / 2 + 1.5] };
+        });
+        aGroup.children.forEach(function (ch) {
+          var bb, ctr;
+          try { bb = new THREE.Box3().setFromObject(ch); ctr = bb.getCenter(new THREE.Vector3()); } catch (e) { return; }
+          var bestB = null;
+          boxes.forEach(function (b) {
+            if (ctr.x >= b.min[0] && ctr.x <= b.max[0] && ctr.y >= b.min[1] && ctr.y <= b.max[1] && ctr.z >= b.min[2] && ctr.z <= b.max[2]) {
+              if (!bestB || b.vol < bestB.vol) bestB = b;
+            }
+          });
+          mdlBase.push({ obj: ch, pos: ch.position.clone(), dir: bestB ? bestB.dir : [0, 0, 0] });
+        });
+        mdlClassifiedFor = aGroup;
+      }
+      function mdlApplyExplode() {
+        if (!aGroup || altViewMode !== '3d') return;
+        if (!mdlBase || mdlClassifiedFor !== aGroup) mdlClassify();
+        if (!mdlBase) return;
+        mdlBase.forEach(function (b) {
+          b.obj.position.set(b.pos.x + b.dir[0] * mdlExplode * 9, b.pos.y + b.dir[1] * mdlExplode * 9, b.pos.z + b.dir[2] * mdlExplode * 9);
+        });
+      }
+      /* ---------- linked mini-blueprint ---------- */
+      function mdlRenderMini() {
+        var panel = $('miniPlanPanel'), holder = $('miniPlanHolder');
+        if (!panel || !holder) return;
+        if (!mdlPlanLink || altViewMode !== '3d' || active === 'barn') { panel.style.display = 'none'; return; }
+        panel.style.display = '';
+        holder.innerHTML = active === 'house' ? housePlan(1) : simplePlan(active);
+        var svgs = holder.querySelectorAll('svg');
+        if (!svgs.length) { mdlMiniMetric = null; return; }
+        if (active === 'house' && H.strategy === 'blackfarm' && H.stories === 1) {
+          var scB = Math.min(900 / 178, 640 / 108);
+          mdlMiniMetric = { sc: scB, mx: 46, my: 54, svg: svgs[0] };
+        } else {
+          mdlMiniMetric = { sc: bpMetric.sc, mx: bpMetric.mx, my: bpMetric.my, svg: svgs[svgs.length - 1] };
+        }
+        mdlDrawMiniHL();
+      }
+      function mdlDrawMiniHL() {
+        var sel = $('miniPlanSel');
+        if (!mdlMiniMetric || !mdlMiniMetric.svg) { if (sel) sel.textContent = ''; return; }
+        var svg = mdlMiniMetric.svg;
+        svg.querySelectorAll('.mini-hl').forEach(function (el) { el.remove(); });
+        var rect = null, label = '';
+        var p = mdlSel ? mdlPart(mdlSel) : null;
+        if (p && p.plan) { rect = p.plan; label = p.name; }
+        else if (mdlRoomSel) { rect = { x: mdlRoomSel.fx * H.l, y: mdlRoomSel.fy * H.w, w: mdlRoomSel.fw * H.l, h: mdlRoomSel.fh * H.w }; label = mdlRoomSel.name; }
+        if (sel) sel.textContent = label ? 'Selected: ' + label : '';
+        if (!rect) return;
+        var m = mdlMiniMetric;
+        var r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        r.setAttribute('class', 'mini-hl');
+        r.setAttribute('x', m.mx + rect.x * m.sc); r.setAttribute('y', m.my + rect.y * m.sc);
+        r.setAttribute('width', Math.max(6, rect.w * m.sc)); r.setAttribute('height', Math.max(6, rect.h * m.sc));
+        r.setAttribute('fill', 'rgba(255,176,58,0.30)'); r.setAttribute('stroke', '#ffb03a'); r.setAttribute('stroke-width', '3');
+        svg.appendChild(r);
+      }
+      (function wireMiniPlan() {
+        var holder = $('miniPlanHolder'); if (!holder) return;
+        holder.addEventListener('click', function (e) {
+          if (!mdlMiniMetric || altViewMode !== '3d') return;
+          var svg = e.target.closest('svg'); if (!svg || svg !== mdlMiniMetric.svg) return;
+          var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+          var ctm = svg.getScreenCTM(); if (!ctm) return;
+          var loc = pt.matrixTransform(ctm.inverse());
+          var fx = (loc.x - mdlMiniMetric.mx) / mdlMiniMetric.sc, fy = (loc.y - mdlMiniMetric.my) / mdlMiniMetric.sc;
+          var cands = mdlParts.filter(function (p) { return p.plan; }).sort(function (a, b) { return (a.plan.w * a.plan.h) - (b.plan.w * b.plan.h); });
+          for (var i = 0; i < cands.length; i++) {
+            var r = cands[i].plan;
+            if (fx >= r.x - 0.5 && fx <= r.x + r.w + 0.5 && fy >= r.y - 0.5 && fy <= r.y + r.h + 0.5) { mdlSelectPart(cands[i].id, true); return; }
+          }
+          if (active === 'house' && H.strategy !== 'blackfarm') {
+            var lay = houseLayout(1), hit = null;
+            lay.rooms.forEach(function (rm) { if (fx / H.l > rm.fx && fx / H.l < rm.fx + rm.fw && fy / H.w > rm.fy && fy / H.w < rm.fy + rm.fh) hit = rm; });
+            if (hit) {
+              mdlRoomSel = hit; mdlSel = null;
+              mdlShowHighlight(); mdlRenderBar(); mdlDrawMiniHL();
+              mdlFly('close');
+            }
+          }
+        });
+      })();
+      window.BFModel = {
+        select: function (id) { mdlSelectPart(id, false); },
+        selected: function () { return mdlSel; },
+        parts: function () { return mdlParts.map(function (p) { return p.id; }); },
+        explode: function (t) { mdlExplode = t; mdlApplyExplode(); mdlShowHighlight(); },
+        fly: function (v) { mdlFly(v); },
+        room: function () { return mdlRoomSel ? mdlRoomSel.name : null; }
+      };
       /* ---------- BUILD STEPS (generated, with computed numbers) ---------- */
       function stepHTML(n, title, bullets, yours) {
         var engNote = (n === 1 && window.BFPro && BFPro.engineered) ? '<div class="yours"><b>Engineered package on</b> With the Engineered drawings &amp; permits package (in the Price Sheets), this step starts from stamped engineered plans, and your permit fees are covered by the package allowance.</div>' : '';
@@ -7704,7 +9182,7 @@
         if (active === 'house') {
           var concY = (d.foot * 4 / 12 / 27 * 1.1).toFixed(1);
           var steps = [
-            ['Permits, plans & site prep', ['Get a permitted plan set: floor plans (use the Blueprint views above as your starting layout), elevations, and truss/foundation engineering where your county requires it.', 'Check zoning, setbacks, septic/sewer and well rules before you stake anything. Call 811 before digging.'], 'Your house is ' + H.w + ' \u00D7 ' + H.l + ' ft, ' + H.stories + (H.stories === 2 ? ' stories' : ' story') + ' \u2014 ' + fmt(d.living) + ' sq ft of living space, ' + H.beds + ' bed / ' + String(H.baths).replace('.5', '\u00BD') + ' bath.'],
+            ['Permits, plans & site prep', ['Get a permitted plan set: floor plans (use the Blueprint views above as your starting layout), elevations, and truss/foundation engineering where your county requires it.', 'Check zoning, setbacks, septic/sewer and well rules before you stake anything. Call 811 before digging.'], 'Your house is ' + H.w + ' \u00D7 ' + H.l + ' ft, ' + H.stories + (H.stories === 2 ? ' stories' : ' story') + ' \u2014 ' + fmt(d.living) + ' sq ft of living space, ' + effBeds() + ' bed / ' + bathsText(effBaths()) + ' bath.'],
             ['Excavation', ['Strip topsoil, dig to undisturbed soil, and grade so water runs away from the house on all sides.', H.found === 'basement' ? 'A full basement dig goes about 8\u20139 ft deep with working room outside the walls.' : 'Dig footing trenches below the local frost line (36\u201348 in across Michigan).'], 'Footprint is ' + fmt(d.foot) + ' sq ft; perimeter is ' + fmt(d.perim) + ' lin ft of footing trench' + (H.found === 'basement' ? ', plus the full basement excavation' : '') + '.'],
             ['Foundation \u2014 ' + FOUND_RATES[H.found].n, [H.found === 'slab' ? 'Form the slab with a thickened edge, lay vapor barrier and plumbing stubs, then pour.' : H.found === 'crawl' ? 'Pour footings, build the stem walls, cap with a sill plate, and add vents and an access door.' : 'Pour footings and basement walls, waterproof the outside, add drain tile, then backfill in lifts.', 'Anchor bolts and sill sealer go on before framing starts.'], H.found === 'slab' ? 'Your 4 in slab takes about ' + concY + ' cubic yards of concrete.' : 'Foundation type: ' + FOUND_RATES[H.found].n.toLowerCase() + ' under a ' + fmt(d.foot) + ' sq ft footprint.'],
             ['Framing', ['Frame floors (or the second floor), walls and the roof system; stand walls plumb and braced.', 'Frame window and door openings to the rough sizes on the plan; add house wrap before siding.'], 'Framing covers ' + fmt(d.living) + ' sq ft of living space with a ' + H.roofStyle + ' roof at ' + H.pitch + '/12.'],
@@ -7794,7 +9272,16 @@
         var wp = $('aWalkPad');
         if (wp) wp.classList.toggle('show', altViewMode === 'inside');
         var cb = $('cadBar');
-        if (cb) cb.style.display = (altViewMode === 'bp1' || altViewMode === 'bp2' || altViewMode === 'elev' || altViewMode === 'roof') ? '' : 'none';
+        if (cb) cb.style.display = isPlanMode() ? '' : 'none';
+        var atb = $('adjTabBtn');
+        if (atb) atb.style.display = (active === 'house' || active === 'barndo') ? '' : 'none';
+        var ab = $('adjBar');
+        if (ab) ab.style.display = altViewMode === 'adj' ? '' : 'none';
+        if (altViewMode === 'adj' && typeof syncAdjBar === 'function') syncAdjBar();
+        var mb2 = $('modelBar');
+        if (mb2) mb2.style.display = altViewMode === '3d' ? '' : 'none';
+        if (altViewMode === '3d' && typeof mdlRenderMini === 'function') mdlRenderMini();
+        else { var mpp = $('miniPlanPanel'); if (mpp) mpp.style.display = 'none'; }
       }
       function refreshAlt() {
         if (active === 'barn') return;
@@ -7821,8 +9308,15 @@
       }
       function setAltView(v) {
         if ((v === 'inside' || v === 'cutaway') && active !== 'house') v = '3d';
+        if (v === 'adj' && active !== 'house' && active !== 'barndo') v = 'bp1';
         if (v === 'bp1') aFloor = 1; else if (v === 'bp2') aFloor = 2;
         altViewMode = v;
+        adjOn = (v === 'adj');
+        if (adjOn) { // the Adjust tab owns the pointer: measure + drag ruler stand down
+          bpOpts.measure = false; bpMeas = []; bpRuler.on = false;
+          adjFloor = (active === 'house' && H.stories === 2 && aFloor === 2) ? 2 : 1;
+          adjSel = null;
+        }
         document.querySelectorAll('[data-aview]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-aview') === v); });
         var isBp = isPlanMode();
         $('altCanvasWrap').style.display = isBp ? 'none' : '';
